@@ -1,8 +1,72 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">E03 车机助手</string>
+    <string name="app_version">0.1.0</string>
     <string name="notification_channel_name">核心服务</string>
     <string name="notification_channel_desc">驾驶模式记忆、启停守护与胎压监测常驻服务</string>
     <string name="notification_title">E03 车机助手</string>
     <string name="notification_text">核心服务运行中</string>
+
+    <string name="brand_title">领克 03 · E03 车机助手</string>
+    <string name="status_disconnected">未连接</string>
+    <string name="status_service_stopped">服务未运行</string>
+    <string name="label_speed_short">车速 --</string>
+
+    <string name="nav_vehicle">车辆</string>
+    <string name="nav_mode">模式</string>
+    <string name="nav_settings">设置</string>
+
+    <string name="title_vehicle_status">车辆状态</string>
+    <string name="car_placeholder_title">车模占位</string>
+    <string name="car_placeholder_subtitle">未连接车辆 · 不加载网络模型</string>
+    <string name="tyre_fl">左前</string>
+    <string name="tyre_fr">右前</string>
+    <string name="tyre_rl">左后</string>
+    <string name="tyre_rr">右后</string>
+    <string name="value_placeholder">--</string>
+    <string name="unit_bar">bar</string>
+    <string name="tyre_temp_placeholder">温度 --°C</string>
+    <string name="title_fuel_range">油量 / 续航</string>
+    <string name="status_not_connected">未接入</string>
+    <string name="fuel_placeholder">油量 --</string>
+    <string name="range_placeholder">续航 -- km</string>
+    <string name="tank_placeholder">油箱 -- L</string>
+    <string name="data_updated_placeholder">数据更新 --</string>
+
+    <string name="title_drive_mode">驾驶模式</string>
+    <string name="label_current_mode">当前模式</string>
+    <string name="mode_unknown">未知</string>
+    <string name="hint_parking_only">停车后可切换</string>
+    <string name="mode_economy">经济</string>
+    <string name="mode_comfort">舒适</string>
+    <string name="mode_sport">运动</string>
+    <string name="label_mode_memory">驾驶模式记忆</string>
+    <string name="hint_mode_memory">仅在停车时写入</string>
+    <string name="label_iss_guard">启停守护</string>
+    <string name="hint_iss_guard">仅写 0，不开启</string>
+    <string name="label_speed">车速</string>
+    <string name="speed_placeholder">-- km/h</string>
+    <string name="write_result_placeholder">写前读 / 写后回读：--</string>
+    <string name="hint_car_static">未连接车控 · 静态占位</string>
+
+    <string name="title_settings">设置</string>
+    <string name="section_display_unit">显示单位</string>
+    <string name="unit_psi">psi</string>
+    <string name="unit_kpa">kPa</string>
+    <string name="label_threshold">低压报警阈值</string>
+    <string name="threshold_placeholder">-- bar</string>
+    <string name="section_tpms_pairing">蓝牙传感器配对</string>
+    <string name="pairing_source">来源：未配对</string>
+    <string name="action_quick_pairing">快速设置（导入配置）</string>
+    <string name="action_manual_pairing">手动设置（逐轮扫描）</string>
+    <string name="hint_pairing_parking">停车后可操作</string>
+    <string name="action_enter">选择</string>
+    <string name="section_core_service">核心服务</string>
+    <string name="service_status_stopped">服务状态：未运行</string>
+    <string name="action_start_service">启动服务</string>
+    <string name="section_about">关于</string>
+    <string name="label_version">版本</string>
+    <string name="label_log_diagnostics">日志诊断</string>
+    <string name="action_view">查看</string>
+    <string name="hint_static_preview">静态骨架 · 未接入车控 / BLE</string>
 </resources>

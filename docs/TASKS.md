@@ -2,7 +2,7 @@
 
 > 一次只做一个任务。任务卡在 `docs/tasks/Sx.md`，验收用例在 `docs/testcases/Sx.md`。
 > 状态：`TODO` / `DOING` / `BLOCKED` / `DONE`
-> 最后更新：2026-12-29
+> 最后更新：2026-12-30
 
 ## 1. 阶段总览
 
@@ -23,7 +23,7 @@
 | S0-2 | 构建/安装/校验脚本与签名 | S0-1 | DONE | [S0.md#s0-2](tasks/S0.md#s0-2) |
 | S0-3 | `AppLog` / `FileLog` 日志 | S0-1 | DONE | [S0.md#s0-3](tasks/S0.md#s0-3) |
 | S0-4 | `NotificationHelper` + `CoreService` 空壳 | S0-2/S0-3 | DONE | [S0.md#s0-4](tasks/S0.md#s0-4) |
-| S0-5 | 主界面静态骨架（1280×720） | S0-1 | TODO | [S0.md#s0-5](tasks/S0.md#s0-5) |
+| S0-5 | 主界面静态骨架（1280×720） | S0-1 | DONE | [S0.md#s0-5](tasks/S0.md#s0-5) |
 | S0-6 | 真机安装、启动、卸载验证 | S0-2~S0-5 | TODO | [S0.md#s0-6](tasks/S0.md#s0-6) |
 | S0-7 | Git 基线 Tag `v0.1.0` | S0-6 | TODO | [S0.md#s0-7](tasks/S0.md#s0-7) |
 

@@ -1,0 +1,16 @@
+XML parse OK: layout/activity_main.xml
+XML parse OK: layout/card_vehicle.xml
+XML parse OK: layout/card_drive_mode.xml
+XML parse OK: layout/card_settings.xml
+include found: @layout/card_vehicle
+include found: @layout/card_drive_mode
+include found: @layout/card_settings
+dimens: top_bar_height=64dp, nav_width=64dp, touch_target=48dp
+placeholder present: 未连接
+placeholder present: 未运行
+placeholder present: 未配对
+placeholder present: 未知
+placeholder present: --
+no fabricated numeric sensor values in strings.xml
+placeholder labels: 车模占位 / 未接入车控 present
+STATIC LAYOUT CHECK PASS (L3 screenshot/touch remains pending)

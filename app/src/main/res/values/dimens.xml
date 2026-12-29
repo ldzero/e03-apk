@@ -2,7 +2,8 @@
 <resources>
     <dimen name="top_bar_height">64dp</dimen>
     <dimen name="nav_width">64dp</dimen>
-    <dimen name="nav_item_height">72dp</dimen>
+    <dimen name="nav_item_width">52dp</dimen>
+    <dimen name="nav_item_height">64dp</dimen>
     <dimen name="content_margin_h">20dp</dimen>
     <dimen name="content_margin_top">8dp</dimen>
     <dimen name="content_margin_bottom">16dp</dimen>
@@ -14,14 +15,27 @@
     <dimen name="section_lower_min_height">240dp</dimen>
     <dimen name="touch_target">48dp</dimen>
     <dimen name="mode_button_height">56dp</dimen>
+    <dimen name="setting_row_height">48dp</dimen>
+    <dimen name="segmented_height">48dp</dimen>
+    <dimen name="status_capsule_height">36dp</dimen>
     <dimen name="tyre_box_height">88dp</dimen>
+    <dimen name="car_placeholder_min_height">140dp</dimen>
     <dimen name="progress_height">8dp</dimen>
     <dimen name="dot_size">8dp</dimen>
 
+    <dimen name="space_2">2dp</dimen>
+    <dimen name="space_4">4dp</dimen>
+    <dimen name="space_8">8dp</dimen>
+    <dimen name="space_12">12dp</dimen>
+    <dimen name="space_16">16dp</dimen>
+
+    <dimen name="text_brand">18sp</dimen>
     <dimen name="text_title">16sp</dimen>
     <dimen name="text_section">14sp</dimen>
     <dimen name="text_body">13sp</dimen>
     <dimen name="text_caption">11sp</dimen>
+    <dimen name="text_mode">20sp</dimen>
     <dimen name="text_value">24sp</dimen>
-    <dimen name="text_brand">18sp</dimen>
+    <dimen name="text_value_small">18sp</dimen>
+    <dimen name="text_nav">12sp</dimen>
 </resources>

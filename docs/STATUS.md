@@ -9,11 +9,11 @@
 |---|---|
 | 当前阶段 | S0 工程骨架（进行中） |
 | 当前任务 | 无 |
-| 下一任务 | `S0-5` 主界面静态骨架（1280×720） |
-| 代码状态 | `app/` 骨架；`scripts/` 全套；日志模块与 L2 测试；`NotificationHelper`/`CoreService`/`ServiceController` 前台服务空壳 |
+| 下一任务 | `S0-6` 真机安装、启动、卸载验证（需设备在线） |
+| 代码状态 | `app/` 骨架；`scripts/` 全套；日志模块与 L2 测试；`NotificationHelper`/`CoreService`/`ServiceController` 前台服务空壳；1280×720 主界面静态骨架（三列布局、占位 `--`、未接车控/BLE） |
 | 构建状态 | `build.sh` 可用；`verify.sh` 通过；`test.sh` 4 个 L2 用例通过 |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，**未推送** |
-| 最近提交 | 待提交 S0-4（父提交 `82bb566`） |
+| 最近提交 | 待提交 S0-5（父提交 `4ac9899`） |
 
 ## 2. 已完成
 
@@ -25,6 +25,7 @@
 - S0-2：`build.sh`、`install.sh`、`verify.sh`、`test.sh`、`device-check.sh`、`common.sh`；干净构建 -> 签名 APK -> 静态校验通过
 - S0-3：`AppLog`（内存环形 2000 + audit + 导出）、`FileLog`（异步 5MB 轮转 `app.log.1`）、`Clock`；L2 4 用例通过
 - S0-4：`NotificationHelper`（通道 `e03_core` / LOW / ID 1001）、`CoreService`（手动启动、`startForeground`、`START_STICKY`、幂等）、`ServiceController`；静态/L2 通过
+- S0-5：主界面静态骨架（顶栏 64dp、左导航 64dp、车辆状态/驾驶模式/设置三列、占位 `--`、触控目标 ≥48dp 静态核对）；静态/L2 通过，设备截图与触控实测待 S0-6
 
 ## 3. 待人工确认 / 阻塞
 
@@ -48,12 +49,12 @@
 | 2026-12-29 | S0-2 构建可复现/静态红线 | `docs/evidence/S0/TC-S0-01/20261229-2301/`、`docs/evidence/S0/TC-S0-03/20261229-2301/` |
 | 2026-12-29 | S0-3 日志 L2/轮转/导出 | `docs/evidence/S0/TC-S0-04/20261229-2304/` |
 | 2026-12-30 | S0-4 服务静态/L2（L3 待设备） | `docs/evidence/S0/TC-S0-05/20261230-0306/` |
+| 2026-12-30 | S0-5 主界面静态/布局校验（L3 截图待设备） | `docs/evidence/S0/TC-S0-06/20261230-0308/` |
 
 ## 5. 下一步
 
-1. 执行 `S0-5`：主界面静态骨架（1280×720）。
-2. 设备在线后执行 `S0-6`，并补 S0-3/S0-4/S0-5 的 L3 证据。
-3. 全部通过后执行 `S0-7` 打标签 `v0.1.0`。
+1. 设备在线后执行 `S0-6`：真机安装、启动、手动服务、截图、卸载清理，并补 S0-3/S0-4/S0-5 的 L3 证据。
+2. 全部通过后执行 `S0-7` 打标签 `v0.1.0`。
 
 ## 6. 已知风险提醒
 
