@@ -1,7 +1,7 @@
 # 项目状态（STATUS）
 
 > 单一滚动状态源。**每个任务结束时由 AI 更新**，下一次会话先读这里。
-> 最后更新：2026-12-29
+> 最后更新：2026-12-30
 
 ## 1. 当前快照
 
@@ -9,11 +9,11 @@
 |---|---|
 | 当前阶段 | S0 工程骨架（进行中） |
 | 当前任务 | 无 |
-| 下一任务 | `S0-4` 前台服务空壳 |
-| 代码状态 | `app/` 骨架；`scripts/` 全套；`util/AppLog`、`FileLog`、`Clock` 与 L2 测试已实现 |
+| 下一任务 | `S0-5` 主界面静态骨架（1280×720） |
+| 代码状态 | `app/` 骨架；`scripts/` 全套；日志模块与 L2 测试；`NotificationHelper`/`CoreService`/`ServiceController` 前台服务空壳 |
 | 构建状态 | `build.sh` 可用；`verify.sh` 通过；`test.sh` 4 个 L2 用例通过 |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，**未推送** |
-| 最近提交 | 待提交 S0-3（父提交 `58440a2`） |
+| 最近提交 | 待提交 S0-4（父提交 `82bb566`） |
 
 ## 2. 已完成
 
@@ -23,7 +23,8 @@
 - 工具链本地验证：JDK、aapt2、adb、Python 3.10 可用
 - S0-1：`app/` 工程骨架、Manifest、最小资源、矢量图标、`version.properties`
 - S0-2：`build.sh`、`install.sh`、`verify.sh`、`test.sh`、`device-check.sh`、`common.sh`；干净构建 -> 签名 APK -> 静态校验通过
-- S0-3：`AppLog`（内存环形 2000 + audit + 导出）、`FileLog`（异步 5MB 轮转 `app.log.1`）、`Clock`；L2 4 用例通过；`test.sh` 改为仅编译纯逻辑类
+- S0-3：`AppLog`（内存环形 2000 + audit + 导出）、`FileLog`（异步 5MB 轮转 `app.log.1`）、`Clock`；L2 4 用例通过
+- S0-4：`NotificationHelper`（通道 `e03_core` / LOW / ID 1001）、`CoreService`（手动启动、`startForeground`、`START_STICKY`、幂等）、`ServiceController`；静态/L2 通过
 
 ## 3. 待人工确认 / 阻塞
 
@@ -36,6 +37,7 @@
 | I-003 | GitHub 首次推送（约 25MB 包） | 异地同步 | 人（网络/凭据） |
 | I-006 | 签名密钥与证书指纹 | 发布 | 人（本地保管） |
 | I-007 | 实车 L4 测试（模式/ISS/胎压/自启） | 阶段验收 | 人 |
+| I-008 | 当前无已连接 ADB 设备，S0-3/S0-4/S0-5 的 L3 证据待补 | S0-6 前置 | 人（连接设备/模拟器） |
 
 ## 4. 最近证据
 
@@ -45,17 +47,18 @@
 | 2026-12-29 | S0-1 静态构建/红线 | `docs/evidence/S0/TC-S0-03/20261229-2259/` |
 | 2026-12-29 | S0-2 构建可复现/静态红线 | `docs/evidence/S0/TC-S0-01/20261229-2301/`、`docs/evidence/S0/TC-S0-03/20261229-2301/` |
 | 2026-12-29 | S0-3 日志 L2/轮转/导出 | `docs/evidence/S0/TC-S0-04/20261229-2304/` |
+| 2026-12-30 | S0-4 服务静态/L2（L3 待设备） | `docs/evidence/S0/TC-S0-05/20261230-0306/` |
 
 ## 5. 下一步
 
-1. 执行 `S0-4`：`NotificationHelper` + `CoreService` 前台服务空壳。
-2. 执行 `S0-5`：主界面静态骨架（1280×720）。
-3. 设备在线后执行 `S0-6`，并补 S0-3/S0-4/S0-5 的 L3 证据。
+1. 执行 `S0-5`：主界面静态骨架（1280×720）。
+2. 设备在线后执行 `S0-6`，并补 S0-3/S0-4/S0-5 的 L3 证据。
+3. 全部通过后执行 `S0-7` 打标签 `v0.1.0`。
 
 ## 6. 已知风险提醒
 
 - 当前无 `INTERNET`、无 AndroidX、无 lambda，是硬约束。
 - `E03-APK-DevKit/tools/` 不在 Git 中，异地 clone 后需按 `ENV.md` 恢复。
 - 未验证的能力不得写进 UI 或对外说明。
-- 当前无已连接 ADB 设备；`install.sh` 实机安装、S0-3 `adb pull`、S0-4/S0-5 的 L3 项需设备在线后补证。
+- 当前无已连接 ADB 设备（I-008）；`install.sh` 实机安装、S0-3 `adb pull`、S0-4 前台通知、S0-5 截图均需设备在线后补证。
 - `E03-APK-DevKit/env.sh` 导出的 `E03_PYTHON` 指向 WindowsApps `python3`；脚本已改为优先使用 `python` 3.10。
