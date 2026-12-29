@@ -33,7 +33,7 @@
 |---|---|---|---|---|
 | S1-1 | `AdaptApiClient` 连接/重连/句柄 | S0-7 | DONE | [S1.md#s1-1](tasks/S1.md#s1-1) |
 | S1-2 | `CarRepository` 模式/ISS/车速/里程 | S1-1 | DONE | [S1.md#s1-2](tasks/S1.md#s1-2) |
-| S1-3 | `FuelReader` 油量/续航/油箱容量 | S1-1 | TODO | [S1.md#s1-3](tasks/S1.md#s1-3) |
+| S1-3 | `FuelReader` 油量/续航/油箱容量 | S1-1 | DONE | [S1.md#s1-3](tasks/S1.md#s1-3) |
 | S1-4 | 主界面状态绑定 | S1-2/S1-3 | TODO | [S1.md#s1-4](tasks/S1.md#s1-4) |
 | S1-5 | `PermissionGuide` 权限引导 | S0-5 | TODO | [S1.md#s1-5](tasks/S1.md#s1-5) |
 | S1-6 | 过期/空态/未连接降级 | S1-4 | TODO | [S1.md#s1-6](tasks/S1.md#s1-6) |
