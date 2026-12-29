@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.lynkco.e03probe">
+
+    <!-- BLE 扫描与 GATT 连接（API 29 口径，不含 BLUETOOTH_SCAN / BLUETOOTH_CONNECT） -->
+    <uses-permission android:name="android.permission.BLUETOOTH" />
+    <uses-permission android:name="android.permission.BLUETOOTH_ADMIN" />
+    <uses-permission android:name="android.permission.ACCESS_FINE_LOCATION" />
+    <uses-permission android:name="android.permission.ACCESS_COARSE_LOCATION" />
+
+    <!-- 预警弹窗能力探测：悬浮窗权限需用户手动授予；通知探测需前台服务权限 -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+
+    <!-- v2：开机广播与保活验证（仅探针自测，不联网） -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+
+    <!-- v6：三框浮窗探针的前台包名判定（需用户在设置中手动开启使用情况访问，仅只读查询） -->
+    <uses-permission android:name="android.permission.PACKAGE_USAGE_STATS" />
+
+    <application
+        android:allowBackup="false"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@android:style/Theme.Material.NoActionBar">
+
+        <activity
+            android:name=".MainActivity"
+            android:configChanges="orientation|screenSize|keyboardHidden"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="landscape">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity>
+
+        <!-- 前台服务：通知通道 / 保活心跳 / 开机自启心跳 / 后台弹窗测试 -->
+        <service
+            android:name=".ProbeService"
+            android:exported="false" />
+
+        <!-- v6：三框浮窗前台服务（2038 覆盖 + 显隐策略 + 开机自启） -->
+        <service
+            android:name=".OverlayService"
+            android:exported="false" />
+
+        <!-- v9：系统绑定型自启动触发通道（绕过被 AppPolicy 拦截的 BOOT_COMPLETED） -->
+        <service
+            android:name=".BootNotificationListener"
+            android:exported="true"
+            android:label="E03 探针通知监听自启"
+            android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.notification.NotificationListenerService" />
+            </intent-filter>
+        </service>
+
+        <service
+            android:name=".BootAccessibilityService"
+            android:exported="true"
+            android:label="E03 探针无障碍自启"
+            android:permission="android.permission.BIND_ACCESSIBILITY_SERVICE">
+            <intent-filter>
+                <action android:name="android.accessibilityservice.AccessibilityService" />
+            </intent-filter>
+            <meta-data
+                android:name="android.accessibilityservice"
+                android:resource="@xml/boot_accessibility_service" />
+        </service>
+
+        <service
+            android:name=".BootJobService"
+            android:exported="true"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+
+        <!-- v2：静态开机广播接收器，验证冷启动是否下发 BOOT_COMPLETED 并尝试拉起前台服务 -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
+                <action android:name="android.intent.action.USER_INITIALIZE" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>

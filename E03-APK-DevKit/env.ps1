@@ -1,0 +1,17 @@
+# E03 APK 开发环境（PowerShell）
+# 用法： . D:\E03-APK-DevKit\env.ps1
+$env:E03_KIT_ROOT = "D:\E03-APK-DevKit"
+$env:JAVA_HOME = "$env:E03_KIT_ROOT\tools\jdk"
+$env:ANDROID_HOME = "$env:E03_KIT_ROOT\tools\android-sdk"
+$env:E03_JAVA_BIN = "$env:JAVA_HOME\bin"
+$env:E03_ANDROID_JAR = "$env:ANDROID_HOME\platforms\android-10\android.jar"
+$env:E03_BUILD_TOOLS = "$env:ANDROID_HOME\build-tools\android-10"
+$env:E03_ADB = "$env:ANDROID_HOME\platform-tools\adb.exe"
+$env:E03_PYTHON = "D:\Programs\Python\Python38\python.exe"
+$env:PATH = "$env:JAVA_HOME\bin;$env:ANDROID_HOME\platform-tools;$env:ANDROID_HOME\build-tools\android-10;$env:PATH"
+Write-Host "E03 kit env ready:"
+Write-Host "  JAVA_HOME      = $env:JAVA_HOME"
+Write-Host "  ANDROID_HOME   = $env:ANDROID_HOME"
+Write-Host "  E03_ANDROID_JAR= $env:E03_ANDROID_JAR"
+Write-Host "  E03_BUILD_TOOLS= $env:E03_BUILD_TOOLS"
+Write-Host "  E03_ADB        = $env:E03_ADB"

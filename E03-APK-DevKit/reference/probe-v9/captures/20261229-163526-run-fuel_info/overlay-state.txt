@@ -1,0 +1,16 @@
+采集时间: 2026-12-29 16:35:46
+=== appops ===
+SYSTEM_ALERT_WINDOW: allow; time=+10m0s150ms ago; duration=-20816d8h16m20s106ms
+GET_USAGE_STATS: allow; time=+173ms ago
+=== services ===
+=== windows (e03probe / overlay) ===
+  Window #5 Window{a589d7c u0 com.lynkco.e03probe/com.lynkco.e03probe.MainActivity}:
+    mOwnerUid=10022 mShowToOwnerOnly=true package=com.lynkco.e03probe appop=NONE
+    mBaseLayer=21000 mSubLayer=0    mToken=AppWindowToken{20c8331 token=Token{43e63d8 ActivityRecord{450f34a u0 com.lynkco.e03probe/.MainActivity t5703}}}
+    mAppToken=AppWindowToken{20c8331 token=Token{43e63d8 ActivityRecord{450f34a u0 com.lynkco.e03probe/.MainActivity t5703}}}
+    WindowStateAnimator{690e47f com.lynkco.e03probe/com.lynkco.e03probe.MainActivity}:
+      mSurface=Surface(name=com.lynkco.e03probe/com.lynkco.e03probe.MainActivity)/@0xa8a2c4c
+  mObscuringWindow=Window{a589d7c u0 com.lynkco.e03probe/com.lynkco.e03probe.MainActivity}
+=== boot_count / elapsed ===
+2236
+1170.76 3580.64

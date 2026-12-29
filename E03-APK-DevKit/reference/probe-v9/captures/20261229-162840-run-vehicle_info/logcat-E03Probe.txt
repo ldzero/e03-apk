@@ -1,0 +1,16 @@
+12-29 16:27:43.184 I/E03Probe/APP( 8286): E03 探针 v6 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:27:43.185 I/E03Probe/APP( 8286): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:27:43.185 I/E03Probe/APP( 8286): v6 新增：三框浮窗覆盖探针（2038/标定模式/坐标持久化/开机自启/仅桌面显示与白名单隐藏/诊断导出）
+12-29 16:27:43.229 I/E03Probe/APP( 8286): 收到 ADB 触发指令 e03_action=fuel_info
+12-29 16:27:43.311 I/E03Probe/FUEL( 8286): === 剩余油量（油箱实际油量）只读探测 ===
+12-29 16:27:43.373 I/E03Probe/VEH/INFO( 8286): Car.create() 成功
+12-29 16:27:49.380 W/E03Probe/FUEL( 8286): ECARX Car/ICar 不可用，无法读取本地油量接口
+12-29 16:27:49.380 I/E03Probe/APP( 8286): FUEL 完成
+12-29 16:28:30.271 I/E03Probe/APP( 8558): E03 探针 v6 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:28:30.271 I/E03Probe/APP( 8558): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:28:30.271 I/E03Probe/APP( 8558): v6 新增：三框浮窗覆盖探针（2038/标定模式/坐标持久化/开机自启/仅桌面显示与白名单隐藏/诊断导出）
+12-29 16:28:30.322 I/E03Probe/APP( 8558): 收到 ADB 触发指令 e03_action=vehicle_info
+12-29 16:28:30.381 I/E03Probe/VEH/INFO( 8558): === 车辆基础信息只读探测（快照） ===
+12-29 16:28:30.456 I/E03Probe/VEH/INFO( 8558): Car.create() 成功
+12-29 16:28:36.462 W/E03Probe/VEH/INFO( 8558): getICar() 返回 null（服务未连接或权限受限）
+12-29 16:28:36.463 I/E03Probe/APP( 8558): VEH/INFO 完成

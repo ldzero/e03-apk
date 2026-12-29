@@ -1,0 +1,21 @@
+采集时间: 2026-12-29 16:37:45
+目录: /d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export
+=== 文件清单（bytes  path） ===
+6517	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export/boot-events.txt
+789	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export/device.txt
+35072	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export/digest.md
+19302	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export/logcat-E03Probe.txt
+195	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export/manifest.txt
+996	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export/overlay-state.txt
+104787	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export/probe-report.txt
+47102	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export/probe-summary.txt
+100736	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163716-run-overlay_export/screenshot.png
+=== sha256 ===
+eccee5f78d269aeffc95bcecab70a231d8a0ba2734e327ec3233754217c15139 *./boot-events.txt
+ed7aa0986a186f2f3732384612e4d7f1c9aed096b25b4d9534a85caa26b2a425 *./device.txt
+f303d94fbaff8256a2863416626eba9ec45b061cf304a16c90a5fd8d857d42b6 *./digest.md
+42916fb242c1312a40bedebff3974c9f68018aabd8a2787c9a5186027d625de9 *./logcat-E03Probe.txt
+70c649d0ba97a9a41cbf0e310a112d5cca642abb0bbcfd32a620e578a1f4f45e *./overlay-state.txt
+b71ae667f6083525ab82196eb8011e710298c43aab721e154606a455b70558ff *./probe-report.txt
+abef16ff5b40b289602cb233ca61c2745dfb7b61e0d108da3da3c1cca6b2a0e0 *./probe-summary.txt
+05b68b49dd28acb4d10ebd56da153abf4c19e168e48a517bd3bbd8796645c5b0 *./screenshot.png

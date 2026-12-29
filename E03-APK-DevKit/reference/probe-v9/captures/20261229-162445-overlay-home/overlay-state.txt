@@ -1,0 +1,26 @@
+采集时间: 2026-12-29 16:25:05
+=== appops ===
+SYSTEM_ALERT_WINDOW: allow; time=+46s230ms ago; duration=-20816d8h15m33s937ms
+GET_USAGE_STATS: allow; time=+448ms ago
+=== services ===
+  * ServiceRecord{3d5c4a2 u0 com.lynkco.e03probe/.OverlayService}
+    intent={cmp=com.lynkco.e03probe/.OverlayService}
+    isForeground=true foregroundId=1002 foregroundNoti=Notification(channel=e03_overlay_service pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1
+=== windows (e03probe / overlay) ===
+  Window #3 Window{a56de6e u0 com.lynkco.e03probe}:
+    mOwnerUid=10022 mShowToOwnerOnly=true package=com.lynkco.e03probe appop=SYSTEM_ALERT_WINDOW
+  Window #4 Window{ba734b3 u0 com.lynkco.e03probe}:
+    mOwnerUid=10022 mShowToOwnerOnly=true package=com.lynkco.e03probe appop=SYSTEM_ALERT_WINDOW
+  Window #5 Window{3c5f204 u0 com.lynkco.e03probe}:
+    mOwnerUid=10022 mShowToOwnerOnly=true package=com.lynkco.e03probe appop=SYSTEM_ALERT_WINDOW
+  Window #9 Window{42f9084 u0 com.lynkco.e03probe/com.lynkco.e03probe.MainActivity}:
+    mOwnerUid=10022 mShowToOwnerOnly=true package=com.lynkco.e03probe appop=NONE
+    mBaseLayer=21000 mSubLayer=0    mToken=AppWindowToken{deff2d5 token=Token{1f8fb8c ActivityRecord{1b74ede u0 com.lynkco.e03probe/.MainActivity t5695}}}
+    mAppToken=AppWindowToken{deff2d5 token=Token{1f8fb8c ActivityRecord{1b74ede u0 com.lynkco.e03probe/.MainActivity t5695}}}
+    WindowStateAnimator{ee3ed0c com.lynkco.e03probe/com.lynkco.e03probe.MainActivity}:
+      topApp=AppWindowToken{deff2d5 token=Token{1f8fb8c ActivityRecord{1b74ede u0 com.lynkco.e03probe/.MainActivity t5695}}}
+      snapshot=TaskSnapshot{ mTopActivityComponent=com.lynkco.e03probe/.MainActivity mSnapshot=android.graphics.GraphicBuffer@7ec23f7 (1280x720) mColorSpace=sRGB IEC61966-2.1 (id=0, model=RGB) mOrientation=2 mContentInsets=[0,43][0,91] mReducedResolution=false mScale=1.0 mIsRealSnapshot=true mWindowingMode=1 mSystemUiVisibility=0 mIsTranslucent=false
+=== boot_count / elapsed ===
+2236
+529.90 1561.41

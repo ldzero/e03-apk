@@ -1,0 +1,14 @@
+12-29 16:52:07.473 I/E03Probe/APP(15446): E03 探针 v8 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:52:07.473 I/E03Probe/APP(15446): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:52:07.473 I/E03Probe/APP(15446): v8 修复：CarImpl 即 ICar；油量/容量按 mL 解释（55000 mL=55 L）；采集脚本逐个拉取 E03Probe 文件
+12-29 16:52:07.516 I/E03Probe/APP(15446): 收到 ADB 触发指令 e03_action=overlay_start
+12-29 16:52:07.579 I/E03Probe/OVERLAY(15446): 已请求启动 OverlayService（ADB）
+12-29 16:52:07.626 I/E03Probe/OVERLAY(15446): STATUS 三框浮窗探针状态 悬浮窗权限=已授 | BOOT_COUNT=2236 | 服务=未运行 | 浮窗=未添加 最近开机广播：(尚未收到开机广播) 模式=outline | 仅桌面显示=开 | 强制显示=关 | 自启开关=开 前台判定：usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true 坐标：media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720 屏幕=1280x720 density=1.0 dpi=160 ADB 授权：adb shell appops set com.lynkco.e03probe SYSTEM_ALERT_WINDOW allow 使用情况访问：adb shell appops set com.lynkco.e03probe GET_USAGE_STATS allow（或在系统设置中手动开启） 
+12-29 16:52:07.825 I/E03Probe/OVERLAY(15446): SERVICE_CREATED pid=15446 overlayPerm=true
+12-29 16:52:07.852 I/E03Probe/OVERLAY(15446): OVERLAY_ADDED screen=1280x720 mode=outline coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+12-29 16:52:07.899 I/E03Probe/OVERLAY(15446): OVERLAY_REMOVED coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+12-29 16:52:07.900 I/E03Probe/OVERLAY(15446): VISIBILITY show=false reason=not_launcher:com.lynkco.e03probe foregroundHint={usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true}
+12-29 16:52:07.901 I/E03Probe/OVERLAY(15446): FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:52:07.920 I/E03Probe/OVERLAY(15446): OVERLAY_ADDED screen=1280x720 mode=outline coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+12-29 16:52:07.968 I/E03Probe/OVERLAY(15446): OVERLAY_REMOVED coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+12-29 16:52:18.201 I/E03Probe/OVERLAY(15446): FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true

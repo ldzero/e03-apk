@@ -1,0 +1,182 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<app-policys version="1">
+    <policy value="1">
+        <item process="android.car.cluster" package="android.car.cluster"  autostart="1"  bgstart="1" />
+        <item process="android.car.usb.handler" package="android.car.usb.handler"  autostart="1"  bgstart="1" />
+        <item process="android.ext.services" package="android.ext.services"  autostart="1"  bgstart="1" />
+        <item process="android.process.acore" package="android.process.acore"  autostart="1"  bgstart="1" />
+        <item process="android.process.media" package="android.process.media"  autostart="1"  bgstart="1" />
+        <item process="com.android.bluetooth" package="com.android.bluetooth"  autostart="1"  bgstart="1" />
+        <item process="com.android.car:dummyPerUser" package="com.android.car"  autostart="1"  bgstart="1" />
+        <item process="com.android.car" package="com.android.car"  autostart="1"  bgstart="1" />
+        <item process="com.android.dynsystem" package="com.android.dynsystem"  autostart="1"  bgstart="1" />
+        <item process="com.android.keychain" package="com.android.keychain"  autostart="1"  bgstart="1" />
+        <item process="com.android.networkstack" package="com.android.networkstack"  autostart="1"  bgstart="1" />
+        <item process="com.android.packageinstaller" package="com.android.packageinstaller"  autostart="1"  bgstart="1" />
+        <item process="com.android.permissioncontroller" package="com.android.permissioncontroller"  autostart="1"  bgstart="1" />
+        <item process="com.android.providers.calendar" package="com.android.providers.calendar"  autostart="1"  bgstart="1" />
+        <item process="com.android.settings" package="com.android.settings"  autostart="1"  bgstart="1" />
+        <item process="com.android.smspush" package="com.android.smspush"  autostart="1"  bgstart="1" />
+        <item process="com.android.systemui" package="com.android.systemui"  autostart="1"  bgstart="1" />
+        <item process="com.android.traceur" package="com.android.traceur"  autostart="1"  bgstart="1" />
+        <item process="com.baidu.car.input" package="com.baidu.car.input"  autostart="1"  bgstart="1" />
+        <item process="com.baidu.iov.dueros.activate" package="com.baidu.iov.dueros.activate"  autostart="1"  bgstart="1" />
+        <item process="com.baidu.iov.location_service" package="com.baidu.iov.location_service"  autostart="1"  bgstart="1" />
+        <item process="com.baidu.naviauto" package="com.baidu.naviauto"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.appstore" package="com.ecarx.appstore"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.btphone" package="com.ecarx.btphone"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.car" package="com.ecarx.car"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.config" package="com.ecarx.config"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.dim_interaction" package="com.ecarx.dim_interaction"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.eas.otaservice" package="com.ecarx.eas.otaservice"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.factorymodel" package="com.ecarx.factorymodel"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.hmi" package="com.ecarx.hmi"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.hvac" package="com.ecarx.hvac"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.mqtt" package="com.ecarx.mqtt"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.mycar" package="com.ecarx.mycar"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.naviwidget" package="com.ecarx.naviwidget"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.pki" package="com.ecarx.pki"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.profile" package="com.ecarx.profile"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.providers.ext.settings" package="com.ecarx.providers.ext.settings"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.push" package="com.ecarx.push"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.sdk.openapi" package="com.ecarx.sdk.openapi"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.settings" package="com.ecarx.settings"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.smartcloud" package="com.ecarx.smartcloud"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.smartcloud:remote" package="com.ecarx.smartcloud"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.smartscene" package="com.ecarx.smartscene"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.statemanager.service" package="com.ecarx.statemanager.service"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.statistics" package="com.ecarx.statistics"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.temservice" package="com.ecarx.temservice"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.temservice:rtp" package="com.ecarx.temservice"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.xcgoncall" package="com.ecarx.xcgoncall"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.xcttsengine" package="com.ecarx.xcttsengine"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.xcttsservice" package="com.ecarx.xcttsservice"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.xiaoka.carcontrol" package="com.ecarx.xiaoka.carcontrol"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.xiaokagui" package="com.ecarx.xiaokagui"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.xiaoka" package="com.ecarx.xiaoka"  autostart="1"  bgstart="1" />
+        <item process="com.geely.radio.service" package="com.geely.radio.service"  autostart="1"  bgstart="1" />
+        <item process="com.huawei.dmsdpdevice" package="com.huawei.dmsdpdevice"  autostart="1"  bgstart="1" />
+        <item process="com.huawei.hms.kitframework" package="com.huawei.hms.kitframework"  autostart="1"  bgstart="1" />
+        <item process="com.huawei.hiviewlite" package="com.huawei.hiviewlite"  autostart="1"  bgstart="1" />
+        <item process="com.huawei.nearby" package="com.huawei.nearby"  autostart="1"  bgstart="1" />
+        <item process="com.huawei.hisight" package="com.huawei.hisight"  autostart="1"  bgstart="1" />
+
+        <item process="com.tencent.wecarflow:coreService" package="com.tencent.wecarflow"  autostart="1"  bgstart="1" />
+        <item process="com.tencent.wecarflow:intraspeechserver" package="com.tencent.wecarflow"  autostart="1"  bgstart="1" />
+        <item process="com.tencent.wecarflow" package="com.tencent.wecarflow"  autostart="1"  bgstart="1" />
+        <item process="com.tencent.wecarflow:playerService" package="com.tencent.wecarflow"  autostart="1"  bgstart="1" />
+        <item process="ecarx.csd.service:remote" package="ecarx.csd.service"  autostart="1"  bgstart="1" />
+        <item process="ecarx.launcher3:appsvr" package="ecarx.launcher3"  autostart="1"  bgstart="1" />
+        <item process="ecarx.membercenter" package="ecarx.membercenter"  autostart="1"  bgstart="1" />
+        <item process="ecarx.naviservice" package="ecarx.naviservice"  autostart="1"  bgstart="1" />
+        <item process="ecarx.pki.autoinstall" package="ecarx.pki.autoinstall"  autostart="1"  bgstart="1" />
+        <item process="ecarx.powersomeip.service" package="ecarx.powersomeip.service"  autostart="1"  bgstart="1" />
+        <item process="ecarx.upgrade" package="ecarx.upgrade"  autostart="1"  bgstart="1" />
+        <item process="ecarx.xsf.gestureservice" package="ecarx.xsf.gestureservice"  autostart="1"  bgstart="1" />
+        <item process="ecarx.xsf.gkuiservice" package="ecarx.xsf.gkuiservice"  autostart="1"  bgstart="1" />
+        <item process="ecarx.xsf.inputservice" package="ecarx.xsf.inputservice"  autostart="1"  bgstart="1" />
+        <item process="ecarx.xsf.mediacenter" package="ecarx.xsf.mediacenter"  autostart="1"  bgstart="1" />
+        <item process="ecarx.xsf.notificationcenter" package="ecarx.xsf.notificationcenter"  autostart="1"  bgstart="1" />
+        <item process="ecarx.xsf.widget" package="ecarx.xsf.widget"  autostart="1"  bgstart="1" />
+        <item process="com.baidu.iov.faceos" package="com.baidu.iov.faceos"  autostart="1"  bgstart="1" />
+        <item process="com.qihoo360.vehiclesafe:scan" package="com.qihoo360.vehiclesafe"  autostart="1"  bgstart="1" />
+        <item process="com.qihoo360.vehiclesafe" package="com.qihoo360.vehiclesafe"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.lbsservice" package="com.ecarx.lbsservice"  autostart="1"  bgstart="1" />
+
+        <item process="com.android.car.procfsinspector" package="com.android.car.procfsinspector"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.theme.service" package="com.ecarx.theme.service"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.car.avm.service" package="com.ecarx.car.avm.service"  autostart="1"  bgstart="1" />
+        <item process="ecarx.notify.service" package="ecarx.notify.service"  autostart="1"  bgstart="1" />
+        <item process="ecarx.systemmode.service" package="ecarx.systemmode.service"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.camera" package="com.ecarx.camera"  autostart="1"  bgstart="1" />
+        <item process="com.android.phone" package="com.android.phone"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.xui.partialwindow" package="com.ecarx.xui.partialwindow"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.car.audio.service" package="com.ecarx.car.audio.service"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.config" package="com.ecarx.config"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.bluetooth.launcher" package="com.ecarx.bluetooth.launcher"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.ui_interaction" package="com.ecarx.ui_interaction"  autostart="1"  bgstart="1" />
+        <item process="ecarx.lcfg.service" package="ecarx.lcfg.service"  autostart="1"  bgstart="1" />
+        <item process="ecarx.dtc.service" package="ecarx.dtc.service"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.fallbackhome" package="com.ecarx.fallbackhome"  autostart="1"  bgstart="1" />
+        <item process="com.chima.vulcan" package="com.chima.vulcan"  autostart="1"  bgstart="1" />
+        <item process="com.android.providers.downloads" package="com.android.providers.downloads"  autostart="1"  bgstart="1" />
+        <item process="com.android.providers.media" package="com.android.providers.media"  autostart="1"  bgstart="1" />
+        <item process="com.android.providers.contacts" package="com.android.providers.contacts" autostart="1"  bgstart="1" />
+        <item process="com.autonavi.amapauto:locationservice" package="com.autonavi.amapauto"  autostart="1"  bgstart="1" />
+        <item process="com.autonavi.amapauto:push" package="com.autonavi.amapauto"  autostart="1"  bgstart="1" />
+        <item process="com.autonavi.amapauto" package="com.autonavi.amapauto"  autostart="1"  bgstart="1" />
+
+    </policy>
+    <policy value="2">
+        <item process="ecarx.autosecure" package="ecarx.autosecure"  autostart="1"  bgstart="1" />
+        <item process="ecarx.gallery" package="ecarx.gallery"  autostart="1"  bgstart="1" />
+    </policy>
+
+    <policy value="3">
+        <item process="com.ecarx.recents" package="com.ecarx.recents"  autostart="1"  bgstart="1" />
+        <item process="com.ecarx.magicbook" package="com.ecarx.magicbook"  autostart="1"  bgstart="1" />
+    </policy>
+
+    <policy value="4">
+    </policy>
+
+    <policy value="5">
+    </policy>
+    <whitelist>
+        <item package="ecarx.launcher3" />
+        <item package="com.baidu.carlife" />
+        <item package="com.ecarx.hmi" />
+        <item package="com.huawei.hms.kitframework"/>
+        <item package="com.huawei.hiviewlite"/>
+        <item package="com.huawei.dmsdpdevice"/>
+        <item package="com.huawei.nearby"/>
+        <item package="com.huawei.hisight"/>
+        <item package="com.autonavi.amapauto"/>
+    </whitelist>
+    <!--广播发送白名单-->
+    <brwhitelist>
+        <item action="android.intent.action.PRE_BOOT_COMPLETED" />
+        <item action="android.appwidget.action.APPWIDGET_UPDATE" />
+        <item action="android.appwidget.action.APPWIDGET_ENABLED" />
+        <item action="android.appwidget.action.APPWIDGET_CONFIGURE" />
+    </brwhitelist>
+
+
+    <prop>
+        <item name="ecarx.appservice.on" value="1" />
+        <!--阈值：剩余内存空间 256MB * heaplimit + 200MB-->
+<!--        <item name="ecarx.heaplimit.num" value="1" />-->
+        <!--阈值：剩余缓存空间 256MB * cachelimit-->
+<!--        <item name="ecarx.cachelimit.num" value="1" />-->
+        <!--阈值：剩余空闲 256MB * freelimit-->
+<!--        <item name="ecarx.freelimit.num" value="1" />-->
+        <!--清理内存开关-->
+        <item name="ecarx.process.clean.on" value="1" />
+
+        <!--Loop清理 阈值：剩余内存空间 MB-->
+        <item name="ecarx.loop_clean.free_memory.size" value="250" />
+        <!--Loop清理 阈值：剩余缓存空间 MB-->
+        <item name="ecarx.loop_clean.cache_memory.size" value="512" />
+
+        <!--AMS清理 阈值：剩余内存空间 MB-->
+        <item name="ecarx.ams_clean.free_memory.size" value="256" />
+        <!--AMS清理 阈值：剩余缓存空间 MB-->
+        <item name="ecarx.ams_clean.cache_memory.size" value="512" />
+
+
+        <!--轮询清理内存的时间间隔，单位毫秒，初始值10秒-->
+        <item name="ecarx.loop.clean.interval" value="20000" />
+        <!--移除清理进程历史的超时时间，单位毫秒，初始值60秒-->
+        <item name="ecarx.remove_clean_time" value="10000" />
+    </prop>
+    <brprop>
+        <item name="ecarx.bropt.on" value="0" />
+    </brprop>
+    <brpolicy>
+        <item action="android.intent.action.PRE_BOOT_COMPLETED" skip="0" offload="1" />
+        <item action="android.intent.action.BOOT_COMPLETED" skip="0" offload="1" />
+        <item action="android.location.HIGH_POWER_REQUEST_CHANGE" skip="1" offload="0" />
+        <item action="android.intent.action.DROPBOX_ENTRY_ADDED" skip="1" offload="0" />
+        <item action="android.os.action.POWER_SAVE_TEMP_WHITELIST_CHANGED" skip="1" offload="0" />
+    </brpolicy>
+</app-policys>

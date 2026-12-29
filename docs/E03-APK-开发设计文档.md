@@ -1,0 +1,1311 @@
+# E03 车机第三方 APK 开发设计文档（SDD）
+
+| 项目 | 内容 |
+|---|---|
+| 项目名称 | 领克 E03 车机助手（`com.lynkco.e03app`） |
+| 文档版本 | v1.1（设计基线，修订版） |
+| 编写日期 | 2026-12-29 |
+| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.1 |
+| 平台 | Android 10（API 29），1280×720 横屏，普通签名 APK |
+| 参考工程 | `E03-APK-DevKit/reference/probe-v9`（已真机验证的探针） |
+
+**修订记录**
+
+| 版本 | 日期 | 说明 |
+|---|---|---|
+| v1.0 | 2026-12-29 | 初版设计基线 |
+| v1.1 | 2026-12-29 | 阶段编号改为 S0–S5；补全 `ServiceFacade`/`TpmsConfig`/`PermissionGuide`；按抓包校正传感器与油箱容量读数；补充 BLE 参数、驻车写入限制、仓库瘦身方案 |
+
+> 本文档定义架构、模块、接口、状态机、数据结构、构建与协作方式，是分步开发的施工图。需求口径以 SRS 为准；本文档中的类名、接口、键名在开发中保持稳定，变更需同步更新本文档。
+
+---
+
+## 1. 设计目标与原则
+
+### 1.1 目标
+
+1. 在普通签名、无 root、无网络权限的前提下，稳定实现 SRS 全部 P0/P1 优先级需求；
+2. 先主界面、后小工具，TPMS 真实协议作为独立阶段接入；
+3. 模块边界清晰，可在无车、无传感器环境下用模拟实现开发与测试；
+4. 构建全程离线、可复现，一条命令产出可安装 APK；
+5. 代码与资料纳入 Git，支持异地协作与回溯。
+
+### 1.2 设计原则
+
+| 原则 | 落地方式 |
+|---|---|
+| 单一职责 | UI 只消费状态与发命令；车控、BLE、缓存、自启各自独立 |
+| 依赖倒置 | 车控与胎压通过接口暴露，真实实现与模拟实现可替换 |
+| 只读优先 | 所有车控写入集中在 Guard/Controller，UI 不直接写 |
+| 数据单一来源 | `VehicleSnapshot` + `WidgetStateStore` 统一缓存，主界面与小工具同源 |
+| 失败降级 | 任何连接失败只降级展示，不阻塞启动、不崩溃、不伪造数据 |
+| 安全默认 | 记忆/守护默认关闭；悬浮窗不做；车窗不写；无网络权限 |
+| 可验证 | 每个模块都有桌面单测或真机验收项 |
+
+### 1.3 技术约束
+
+- Java 8 字节码（`javac --release 8`），**禁止 lambda / 方法引用**（dx 不 desugar `invokedynamic`）；
+- 不引入 AndroidX、Kotlin、Gradle、第三方库；仅用 `android.jar` + `ecarx.adaptapi.jar`（compileOnly）；
+- UI 使用框架控件与自绘 View；网络图片/字体一律不用；
+- 包名 `com.lynkco.e03app`；`minSdk 26`、`targetSdk 29`；固定横屏。
+
+---
+
+## 2. 总体架构
+
+### 2.1 部署视图
+
+```text
+┌──────────────────────────── E03 车机（Android 10） ────────────────────────────┐
+│                                                                              │
+│  ┌──────────────┐     bind/反射      ┌──────────────────────────────┐          │
+│  │ ECARX 车控服务 │◄──────────────────│ com.lynkco.e03app 进程        │          │
+│  │ CarService /  │                   │  ┌────────────┐  ┌─────────┐ │          │
+│  │ AdaptAPI      │                   │  │ MainActivity│  │CoreService│ │       │
+│  └──────────────┘                   │  └─────┬──────┘  └────┬────┘ │          │
+│                                     │        │ 同进程 Binder │      │          │
+│  ┌──────────────┐   BLE GATT/Scan   │  ┌─────▼──────────────▼────┐ │          │
+│  │ 蓝牙栈        │◄──────────────────│  │ 模块层：Car/Tpms/Data/… │ │          │
+│  └──────────────┘                   │  └───────────┬────────────┘ │          │
+│                                     │              │ 缓存/推送     │          │
+│  ┌──────────────┐   AppWidgetHost   │  ┌───────────▼────────────┐ │          │
+│  │ XCLauncher3  │◄──────────────────│  │ TpmsWidgetProvider     │ │          │
+│  │ （HOME）      │   RemoteViews     │  └────────────────────────┘ │          │
+│  └──────────────┘                   └──────────────────────────────┘          │
+│                                                                              │
+│  系统自启通道：NotificationListener / AccessibilityService / JobScheduler      │
+└──────────────────────────────────────────────────────────────────────────────┘
+```
+
+### 2.2 分层架构
+
+```text
+┌─────────────────────────────────────────────────────────────┐
+│ 表现层 UI                                                    │
+│  MainActivity / 自定义 View / WidgetProvider（只读缓存）      │
+├─────────────────────────────────────────────────────────────┤
+│ 应用服务层                                                   │
+│  CoreService（生命周期、调度、心跳、推送）                     │
+│  DriveModeGuard / IssGuard / WidgetPublisher                 │
+├─────────────────────────────────────────────────────────────┤
+│ 领域层                                                       │
+│  CarRepository / FuelReader / TpmsManager / Settings         │
+├─────────────────────────────────────────────────────────────┤
+│ 适配层                                                       │
+│  AdaptApiClient（反射）/ BleGattSession / TpmsParser          │
+│  BootChannels / NotificationHelper / FileLog                 │
+├─────────────────────────────────────────────────────────────┤
+│ 平台层                                                       │
+│  android.jar / ecarx.adaptapi.jar / 蓝牙栈 / AppWidget 框架   │
+└─────────────────────────────────────────────────────────────┘
+```
+
+### 2.3 依赖规则
+
+1. 单向依赖：`UI → Core/Service → Domain → Adapter → Platform`；
+2. `WidgetProvider` 只依赖 `WidgetStateStore` 与 `WidgetRenderer`，**禁止**依赖 `CarRepository`、`TpmsManager`；
+3. `UI` 不直接调用 AdaptAPI/BluetoothGatt，只调用 Domain 接口；
+4. `Adapter` 不依赖 `UI`；
+5. 纯逻辑类（单位换算、协议解析、守护判定）不依赖 Android 类，便于桌面 JVM 测试；
+6. 所有模块共享 `AppPrefs`、`AppLog`、`TimeSource` 三个基础设施模块。
+
+---
+
+## 3. 工程与仓库结构
+
+### 3.1 仓库根目录（`d:\test\E03-APK-DevKit`）
+
+```text
+/
+├─ app/                         # 正式 APK 工程（S0 创建）
+│  ├─ src/main/AndroidManifest.xml
+│  ├─ src/main/java/com/lynkco/e03app/
+│  ├─ src/main/res/
+│  └─ src/test/java/            # 桌面 JVM 测试（无 JUnit，main 驱动）
+├─ scripts/                     # 构建/安装/采集脚本（S0 创建）
+│  ├─ build.sh                  # 构建 APK
+│  ├─ install.sh                # 安装 + 启动
+│  ├─ device-check.sh           # 真机采集与验收辅助
+│  └─ verify.sh                 # 静态检查（无 lambda/无 INTERNET）
+├─ docs/                        # 需求、设计、验收记录
+├─ dist/                        # 构建产物（Git 忽略）
+├─ E03-APK-DevKit/              # 只读资料包：tools/extracted/reference/docs
+├─ 领克03 车机 UI 设计（小组件 + 主界面，可交互）.html
+├─ E03-APK-开发指南.md          # 指南副本（历史入口）
+├─ .gitignore
+└─ .gitattributes
+```
+
+> `E03-APK-DevKit/` 为**只读参考**：不修改其源码、脚本、抓包；正式代码只写在 `app/` 与 `scripts/`。
+
+### 3.2 Java 包结构
+
+```text
+com.lynkco.e03app
+├─ MainActivity.java                # 唯一 Activity，横屏
+├─ ui/                              # 视图与交互
+│  ├─ MainViewBinder.java           # 状态 → 控件绑定
+│  ├─ TyreReadoutView.java          # 单轮胎压自绘
+│  ├─ CarSilhouetteView.java        # 车模剪影自绘（无网络图片）
+│  ├─ FuelBarView.java              # 油量条
+│  ├─ SegmentedControl.java         # 分段选择（bar/psi/kPa、三模式）
+│  ├─ LockMaskView.java             # 行车锁定遮罩
+│  ├─ PermissionCardView.java       # 权限引导卡片
+│  ├─ PermissionGuide.java          # 权限状态检测/跳转
+│  └─ LogPanelView.java             # 日志面板
+├─ core/
+│  ├─ CoreService.java              # 前台服务
+│  ├─ ServiceFacade.java            # Binder 暴露给 Activity 的门面
+│  ├─ ServiceController.java        # 启动/停止/健康检查
+│  ├─ Heartbeat.java                # 30s 心跳
+│  ├─ NotificationHelper.java       # 常驻/异常通知
+│  ├─ WidgetPublisher.java          # 缓存 → 小工具推送（节流）
+│  └─ BootChannels.java             # 自启通道统一入口
+├─ car/
+│  ├─ AdaptApiClient.java           # 反射连接与调用
+│  ├─ CarGateway.java               # 车控接口（可替换模拟）
+│  ├─ CarRepository.java            # 车况状态聚合
+│  ├─ CarInfoReader.java            # ICarInfo 油箱容量等读取
+│  ├─ DriveModeGuard.java           # 模式记忆状态机
+│  ├─ IssGuard.java                 # 启停守护状态机
+│  ├─ FuelReader.java               # 油量/续航/里程
+│  └─ CarConstants.java             # 功能号/传感器号/模式值
+├─ tpms/
+│  ├─ TpmsManager.java              # 扫描/绑定/调度/整体状态
+│  ├─ TpmsScanner.java              # BLE 扫描
+│  ├─ TpmsGattSession.java          # 单路 GATT 状态机
+│  ├─ TpmsConfig.java               # 扫描/连接/重连参数
+│  ├─ TpmsProtocol.java             # 协议接口
+│  ├─ MockTpmsProtocol.java         # 模拟实现（无传感器时）
+│  ├─ BleTpmsProtocol.java          # 真实协议实现（S4）
+│  ├─ TpmsParser.java               # 纯解析逻辑
+│  └─ TpmsPosition.java             # FL/FR/RL/RR 枚举
+├─ data/
+│  ├─ AppPrefs.java                 # SharedPreferences 封装
+│  ├─ Settings.java                 # 用户设置读写
+│  ├─ VehicleSnapshot.java          # 车况快照
+│  ├─ TyreState.java                # 单轮状态
+│  ├─ WidgetSnapshot.java           # 小工具快照
+│  ├─ WidgetStateStore.java         # 小工具缓存（JSON）
+│  ├─ UnitConverter.java            # bar/psi/kPa、mL/L
+│  └─ Freshness.java                # 过期判定
+├─ widget/
+│  ├─ TpmsWidgetProvider.java       # AppWidgetProvider
+│  ├─ WidgetRenderer.java           # RemoteViews 组装
+│  └─ WidgetActions.java            # PendingIntent/刷新 Action
+├─ boot/
+│  ├─ BootNotificationListener.java
+│  ├─ BootAccessibilityService.java
+│  └─ BootJobService.java
+└─ util/
+   ├─ AppLog.java                   # 内存环形 + 文件日志
+   ├─ FileLog.java                  # 5MB 轮转
+   ├─ Threads.java                  # 线程池/Handler 封装
+   └─ Clock.java                    # 可注入时间源（测试）
+```
+
+### 3.3 资源结构
+
+```text
+res/
+├─ layout/
+│  ├─ activity_main.xml             # 主界面骨架
+│  ├─ card_vehicle.xml              # 车辆状态卡
+│  ├─ card_drive_mode.xml           # 驾驶模式卡
+│  ├─ card_settings.xml             # 设置卡
+│  ├─ row_tyre.xml                  # 轮胎读数
+│  ├─ row_sensor.xml                # 传感器绑定行
+│  ├─ dialog_sensor_pick.xml        # 扫描选择对话框
+│  └─ widget_tpms_fuel.xml          # 小工具布局（RemoteViews 兼容）
+├─ drawable/                        # 纯 shape/selector，无网络图
+├─ values/
+│  ├─ colors.xml / dimens.xml / strings.xml / styles.xml
+│  └─ arrays.xml
+├─ xml/
+│  ├─ tpms_widget_info.xml          # 1×2 小工具声明
+│  └─ boot_accessibility_service.xml
+└─ mipmap/                          # 应用图标（本地生成）
+```
+
+---
+
+## 4. 模块清单与职责
+
+| 模块 ID | 模块 | 关键类 | 职责 | 依赖 | 阶段 |
+|---|---|---|---|---|---|
+| M-01 | 主界面 | `MainActivity`、`ui/*` | 状态展示、设置交互、匹配入口、日志面板、权限卡片 | M-04/05/06/07/08/13/14 | S0–S2 |
+| M-02 | 前台服务 | `CoreService`、`ServiceController`、`Heartbeat` | 生命周期、定时任务、心跳、模块编排 | M-03/04/05/06/07/08/10/16 | S0 |
+| M-03 | 车控适配 | `AdaptApiClient`、`CarGateway` | 反射连接、读写、监听、句柄管理 | 平台 | S1 |
+| M-04 | 车况聚合 | `CarRepository` | 合并模式/ISS/油量/车速为快照，通知 UI | M-03/07/09 | S1 |
+| M-05 | 驾驶模式记忆 | `DriveModeGuard` | 校验、写前读、写入、回读、限次 | M-03/04/13/14 | S2 |
+| M-06 | 启停守护 | `IssGuard` | 窗口判定、写回、冷却、限次 | M-03/04/13/14 | S2 |
+| M-07 | 油量读取 | `FuelReader` | ISensor 读取、换算、缓存 | M-03/10 | S1 |
+| M-08 | TPMS 管理 | `TpmsManager`、`TpmsScanner`、`TpmsGattSession` | 扫描、绑定、连接调度、重连、状态广播 | M-09/10/13/14 | S2/S4 |
+| M-09 | TPMS 协议 | `TpmsProtocol`、`TpmsParser` | 协议解析抽象与实现 | M-10 | S2/S4 |
+| M-10 | 数据与设置 | `AppPrefs`、`Settings`、`WidgetStateStore`、`UnitConverter` | 持久化、快照、单位换算、过期 | 平台 | S0–S1 |
+| M-11 | 小工具 | `TpmsWidgetProvider`、`WidgetRenderer` | RemoteViews 渲染、点击、缓存只读 | M-10 | S3 |
+| M-12 | 自启通道 | `Boot*Service`、`BootChannels` | 通知监听/无障碍/JobScheduler 触发服务 | M-02 | S5 |
+| M-13 | 日志诊断 | `AppLog`、`FileLog` | 环形缓冲、文件轮转、审计、导出 | 平台 | S0 |
+| M-14 | 通知 | `NotificationHelper` | 常驻通知、异常通知、渠道 | 平台 | S0 |
+| M-15 | 权限引导 | `PermissionCardView`、`PermissionGuide` | 状态检测、跳转、刷新 | 平台 | S1 |
+| M-16 | 构建与环境 | `scripts/*`、`env.sh` | 编译、签名、安装、校验、采集 | 资料包工具链 | S0 |
+
+### 4.1 工作流分工（可并行/异地）
+
+| 工作流 | 负责模块 | 输入 | 输出 | 可并行条件 |
+|---|---|---|---|---|
+| A 工程与构建 | M-16、M-13、M-14 | 资料包工具链、SRS | 构建脚本、日志、通知、基线 APK | 最先启动，其他流依赖 |
+| B 车控与守护 | M-03、M-04、M-05、M-06、M-07 | 探针源码、功能号 | 车控接口与守护状态机 | A 完成后；可用模拟 Gateway |
+| C 界面 | M-01、M-15 | UI 设计稿、SRS 第 9 节 | 主界面、权限引导 | 与 B 并行，基于接口桩 |
+| D 数据与小工具 | M-10、M-11 | SRS 第 8 节、接口 | 缓存、RemoteViews、推送 | 与 B/C 并行 |
+| E TPMS | M-08、M-09 | 真实传感器协议（S4） | 扫描/连接/解析/重连 | 先做扫描与模拟协议，协议资料到位后闭环 |
+| F 自启与稳定 | M-02、M-12 | 探针自启实现 | 三通道自启、保活、心跳 | A/B 完成后 |
+
+> 单人或小团队时按 S0→S5 顺序串行；多人协作时按 B/C/D 并行，E 在协议资料齐备后插入。
+
+---
+
+## 5. 详细设计
+
+### 5.1 主界面（M-01）
+
+#### 5.1.1 布局实现
+
+- 采用 `Activity` + XML 布局（`Theme.Material.NoActionBar.Fullscreen`），固定横屏；
+- 以 1280×720 为基准：顶栏 64dp、左导航 64dp、内容区三列权重 `1.15 : 1 : 0.95`，外边距 16dp，卡片间距 12dp；
+- 三列在 1280 宽下使用 `LinearLayout weight`，不使用 `RecyclerView`（无 AndroidX）；传感器行最多 4 条，直接 `LinearLayout` 添加；
+- 自绘 View：
+  - `TyreReadoutView`：绘制轮位、数值、单位、温度；支持 `normal/alarm/stale/empty` 四态；
+  - `CarSilhouetteView`：用 `Path` 绘制俯视车模剪影，不依赖图片；
+  - `FuelBarView`：油量百分比条 + 刻度；
+  - `LockMaskView`：半透明遮罩 + 锁图标 + 两行文案；
+- 所有文案走 `strings.xml`，颜色/尺寸走资源，禁止硬编码散落。
+
+#### 5.1.2 状态绑定
+
+`MainViewBinder` 每 500ms 从 `CarRepository`/`TpmsManager` 拉取快照（或接收回调）并刷新：
+
+| 区域 | 数据源 | 空态 | 过期态 | 告警态 |
+|---|---|---|---|---|
+| 顶栏胶囊 | `VehicleSnapshot` | “未连接”灰 | 灰 | 胎压异常橙色 |
+| 四轮胎压 | `TyreState[4]` | `--` | 灰 + 时间 | `#FF7A45` |
+| 油量条 | `fuelMl/tankCapacity` | `--` | 灰 + 时间 | 低于 10% 橙色 |
+| 驾驶模式 | `driveMode` | “未知” | 灰 | — |
+| 启停 | `iss` | “未知” | 灰 | 开启且守护中绿色 |
+| 服务状态 | `Heartbeat` | “未运行” | 心跳>90s 标红 | — |
+
+#### 5.1.3 交互
+
+- 模式切换：点击三模式按钮 → 先检查车速，>1 km/h 时拒绝并提示“请停车后切换”；驻车时发送 `DriveModeGuard.requestApply(mode)`；写入中按钮禁用；结果以回读为准，失败 Toast + 日志；
+- 记忆开关：`Switch` → `Settings.setDriveMemoryEnabled()`，开启时要求选择目标模式；
+- 启停守护：`Switch` → `Settings.setIssGuardEnabled()`，开启时提示“仅在驾驶模式切换窗口内拦截”；
+- 单位切换：`SegmentedControl` → `Settings.setTpmsUnit()`，立即重绘所有压力值；
+- 阈值：`SeekBar` 1.8~3.0 bar，步长 0.1；
+- 传感器行：显示轮位、MAC 后 4 位、连接状态、电量；“重新配对”打开扫描对话框；
+- 扫描对话框：`AlertDialog` + `ListView`（框架），10 秒倒计时，点击设备绑定到当前轮位；
+- 行车锁定：`CarRepository.speedKph > 1` 时，驾驶模式选择、设置卡与传感器行覆盖 `LockMaskView`，拦截触摸；文案“行驶中不可操作 / 停车后即可操作”；
+- 服务开关：启动/停止 `CoreService`，按钮状态随心跳刷新。
+
+#### 5.1.4 主界面刷新策略
+
+- 车况变化：`CarRepository` 回调 → 主线程 `post` → 局部刷新（避免整页重绘）；
+- 胎压变化：节流 ≥500ms 合并刷新；
+- 过期检查：每 5 秒统一检查一次时间戳；
+- 页面不可见（`onStop`）时停止 UI 刷新定时器，服务继续运行。
+
+### 5.2 前台服务（M-02）
+
+#### 5.2.1 生命周期
+
+```text
+STOPPED ──start──► STARTING ──startForeground成功──► RUNNING
+   ▲                   │                              │
+   │                   └──异常──► DEGRADED ◄──────────┘
+   └──────stop──────── STOPPING ◄──onDestroy/停止──────┘
+```
+
+- `onCreate`：初始化日志、Prefs、通知渠道、模块对象；
+- `onStartCommand`：幂等；`START_STICKY`；解析启动来源（通知监听/无障碍/Job/小工具/用户）并记日志；
+- 5 秒内 `startForeground()`（通知 ID 固定 1001，渠道 `e03_core`，importance LOW）；
+- 启动顺序：日志 → Prefs → CarGateway 连接（异步）→ TpmsManager（若已绑定）→ 定时任务 → 心跳；
+- `onDestroy`：取消所有定时器、断开 BLE、保存缓存、停止前台；
+- `onTaskRemoved`：有限重启（3 次/分钟），避免死循环。
+
+#### 5.2.2 定时任务表
+
+| 任务 | 周期 | 线程 | 说明 |
+|---|---|---|---|
+| 驾驶模式轮询 | 1000ms | car 单线程 | 回调兜底 |
+| ISS 轮询 | 2000ms | car 单线程 | 回调兜底 |
+| 油量/续航/里程 | 30000ms | car 单线程 | 首次连接立即读 |
+| 心跳 | 30000ms | scheduled | 写内存 + 节流持久化 |
+| 过期检查 | 5000ms | scheduled | 更新快照过期标志 |
+| 小工具推送 | 事件驱动，节流 1000ms | main | 胎压变化时 |
+| 服务健康检查 | 60000ms | scheduled | 车控重连、BLE 重连触发 |
+
+#### 5.2.3 与 UI 通信
+
+- 同进程：使用 `LocalBroadcastManager` 不可用（AndroidX），改用 **应用内 Binder + 回调注册表** 或 `SharedPreferences` 变更监听；
+- 简化方案：`CoreService` 提供 `LocalBinder`，`MainActivity` `bindService` 获取 `ServiceFacade`，注册/注销 `StateListener`；
+- 小工具不使用 Binder，直接读 `WidgetStateStore`。
+
+### 5.3 车控适配（M-03）
+
+#### 5.3.1 连接流程
+
+```text
+connect()
+  ├─ Car.create(context)                     // 反射
+  ├─ registerConnectWatcher(proxy)           // IConnectable$IConnectWatcher
+  ├─ connect()
+  ├─ 轮询 getICarFunction() / getSensorManager()  // 100ms 间隔，最多 3s
+  └─ 成功 → CONNECTED，通知监听者；失败 → 退避重连
+```
+
+- 反射缓存 `Method`/`Class`，避免每次查找；
+- 所有调用包 `try/catch (Throwable)`，记录根因；
+- 断开/异常时置 `CONNECTED=false`，清空句柄，触发重连；
+- `compileOnly` 引用 `ecarx.adaptapi.jar` 仅用于编译期常量；运行期仍以反射为主。
+
+#### 5.3.2 功能号与常量（`CarConstants`）
+
+```java
+static final int FUNC_DRIVE_MODE = 570491136;
+static final int FUNC_ENGINE_STOP_START = 537002240;
+static final int MODE_ECO = 570491137;
+static final int MODE_COMFORT = 570491138;
+static final int MODE_SPORT = 570491139;
+static final int MODE_UNKNOWN = -1;
+
+static final int SENSOR_FUEL_LEVEL = 1050112;      // SENSOR_TYPE_FUEL_LEVEL，mL
+static final int SENSOR_ENDURANCE = 1050624;       // SENSOR_TYPE_ENDURANCE_MILEAGE，km
+static final int SENSOR_ODOMETER = 1050368;        // SENSOR_TYPE_ODOMETER，km
+static final int SENSOR_CAR_SPEED = 1048832;       // SENSOR_TYPE_CAR_SPEED，km/h
+static final int SENSOR_AMBIENT_TEMP = 1051392;    // 实测 supported=notavailable，不采集
+
+static final int INFO_FUEL_CAPACITY = 2097408;     // ICarInfo.FLT_INFO_FUEL_CAPACITY，mL（实测 55000）
+```
+
+> 传感器号优先通过 `Class.getField("SENSOR_TYPE_*")` 动态解析，失败再回退到以上实测常量；环境温度不可用，不要纳入 UI 展示。
+
+#### 5.3.3 读写契约
+
+- `readInt(func)`：先一参 `getFunctionValue(func)`，失败再两参 `(func, zone=1)`；返回 `null` 表示不可读；
+- `writeInt(func, value)`：先两参 `setFunctionValue(func,value)`，失败降级 `(func,value,2)`、`(func,value,1)`；返回是否被接受；
+- `readFloatSensor(type)`：`getSensorLatestValue(type)`，`null`/`NaN` 视为不可用；
+- `readCarInfo(infoId)`：`getCarInfoManager()` → `getCarInfoFloat(infoId)`；用于油箱容量（`INFO_FUEL_CAPACITY`），失败返回 `null`；
+- 回调线程不直接写车控，统一投递到 `carExecutor`。
+
+#### 5.3.4 实测信号核对（2026-12-29 抓包）
+
+| 信号 | ID/常量 | 实测 supported | 原始值 | 结论 |
+|---|---|---|---|---|
+| 驾驶模式 | `570491136` | true | 570491138 | 三模式可读写 |
+| 自动启停 | `537002240` | true | 0 | 0/1 可读写 |
+| 车速 | `1048832` | active | 0.0 | 可读，用于驻车判定 |
+| 发动机转速 | `1050880` | notavailable | 0.0 | 不实现 |
+| 冷却液温度 | `1052416` | notavailable | 0.0 | 不实现 |
+| 续航 | `1050624` | active | 0.0 | `0` 视为暂不可用 |
+| 总里程 | `1050368` | active | 25976.0 | 可读 |
+| 油量 | `1050112` | active | 22000.0 | mL，22.0L |
+| 环境温度 | `1051392` | notavailable | 0.0 | 不展示 |
+| 油箱容量 | `2097408` (`ICarInfo`) | true | 55000.0 | mL，55.0L |
+| 挡位/点火/手刹 | `SENSOR_TYPE_GEAR` 等 | notavailable | — | 不作为依赖 |
+
+> 数据来源：`reference/probe-v9/captures/20261229-173738-pre-reboot-v9/digest.md`。`supported=active` 不代表数值一定有效，仍需做 0/NaN 哨兵判定。
+
+### 5.4 驾驶模式记忆（M-05）
+
+#### 5.4.1 状态机
+
+```text
+DISABLED ──用户开启──► IDLE
+IDLE ──服务启动/重连/模式恢复──► EVALUATING
+EVALUATING ──当前值==目标值──► IDLE
+EVALUATING ──当前值合法且!=目标──► PARK_CHECK
+PARK_CHECK ──车速<1 km/h──► WRITING
+PARK_CHECK ──车速>=1或不可读──► IDLE（记录“非驻车/未知”）
+WRITING ──回读一致──► IDLE（记录成功）
+WRITING ──回读不一致──► RETRY(最多1次) ──仍失败──► SUSPENDED
+SUSPENDED ──用户手动操作/重连──► IDLE
+任意 ──用户关闭──► DISABLED（取消未完成写入）
+```
+
+#### 5.4.2 触发与规则
+
+1. 触发点仅三处：服务启动首次连接、车控重连成功、当前模式由非法恢复合法；
+2. 运行期收到模式变化回调：若变化值合法且**非本应用写入**（写入后 2 秒标记窗口内忽略），更新 `drive_target_mode`，不写回；
+3. 写前校验：当前模式必须为三个合法 ID 之一；目标模式必须合法；
+3.1 **驻车校验**：`CarRepository.speedKph < 1` 才允许写入；车速不可读或 ≥1 时放弃并记录 `notParked`，UI 提示“请停车后恢复模式”；
+3.2 用户在车机上主动切换模式只更新目标值，应用不写回，行驶中也一样；
+4. 写入冷却 3 秒，单轮最多 1 次重试；
+5. 写入审计字段：`before/target/accepted/after/elapsedMs/trigger`；
+6. 关闭开关时立即取消待执行写入。
+
+#### 5.4.3 伪代码（不使用 lambda）
+
+```java
+void evaluate(String trigger) {
+    if (!settings.isDriveMemoryEnabled()) return;
+    int target = settings.getDriveTargetMode();
+    if (!CarConstants.isValidMode(target)) return;
+    Float speed = gateway.readSensor(SENSOR_CAR_SPEED);
+    if (speed == null || speed.floatValue() >= 1f) { log.w("notParked"); return; }
+    Integer current = gateway.readFunction(FUNC_DRIVE_MODE);
+    if (current == null || !isValidMode(current)) { log.w(...); return; }
+    if (current == target) return;
+    apply(target, current, trigger);
+}
+```
+
+### 5.5 启停守护（M-06）
+
+#### 5.5.1 状态机
+
+```text
+DISABLED ──开启──► MONITOR
+MONITOR ──驾驶模式变化──► WINDOW_OPEN(8s)
+WINDOW_OPEN ──ISS==1──► INTERVENING
+INTERVENING ──写0成功/回读0──► COOLDOWN(2s) ──► MONITOR
+INTERVENING ──失败──► FAIL_COUNT+1；连续2次──► SUSPENDED
+WINDOW_OPEN ──8s超时──► MONITOR
+任意 ──关闭──► DISABLED
+```
+
+#### 5.5.2 规则
+
+- 仅拦截“驾驶模式变化后 8 秒内 ISS 变 1”；
+- **只写 `0`，绝不写 `1`**；ISS 关闭动作允许在行驶中执行（与驾驶模式写入的安全等级不同），但必须用户显式开启并受冷却/限次约束；
+- 写前回读确认 ISS==1；写 `0` 后 1 秒回读；
+- 冷却 2 秒；单轮最多 3 次写回；失败 2 次暂停 60 秒；
+- 窗口外 ISS 变化只记录，不干预；
+- 所有判断在 `carExecutor` 串行执行，避免并发写。
+
+### 5.6 油量/续航/里程（M-07）
+
+- 首次连接成功立即读一次，之后 30 秒周期；
+- 油箱容量优先 `CarInfoReader.readFuelCapacityMl()`（`INFO_FUEL_CAPACITY`，实测 55000mL）；读不到时用 `Settings.tankCapacityL`（默认 55L）；
+- `fuelMl` → `fuelL = round(fuelMl/1000, 1)`；百分比 = `fuelL / tankCapacity * 100`，限制 0~100；
+- 读数 `<=0` 或 `NaN` 视为不可用，保留上次有效值并更新时间戳；
+- 续航 `rangeKm` 取整；若 `rangeKm==0 && fuelL>5`，判为“暂不可用”显示 `--`，不得显示 0 km；
+- 总里程保留 1 位；
+- 油量变化 >0.5L 时立即推送小工具，否则跟随 30 秒推送节流。
+
+### 5.7 TPMS（M-08/M-09）
+
+#### 5.7.1 内部分层
+
+```text
+TpmsManager（调度/四路聚合/对外状态）
+   ├─ TpmsScanner（BLE 扫描，仅前台页面）
+   ├─ TpmsGattSession[4]（每路连接状态机）
+   └─ TpmsProtocol（接口）
+        ├─ MockTpmsProtocol（S2：随机/固定模拟值，仅 debug 构建）
+        └─ BleTpmsProtocol（S4：真实 UUID 与通知解析）
+```
+
+#### 5.7.2 单路状态机
+
+```text
+UNBOUND ──绑定MAC──► IDLE
+IDLE ──调度器启动──► CONNECTING ──onConnectionStateChange(CONNECTED)──► DISCOVERING
+DISCOVERING ──onServicesDiscovered──► SUBSCRIBING ──CCCD写入成功──► CONNECTED
+CONNECTED ──通知数据──► CONNECTED（更新缓存）
+CONNECTED ──断开/超时──► BACKOFF ──退避到期──► CONNECTING
+任意 ──错误/协议不支持──► ERROR（保留原因，指数退避重试）
+任意 ──解绑/服务停止──► UNBOUND/IDLE（关闭 GATT）
+```
+
+#### 5.7.3 扫描与匹配
+
+- 扫描仅当页面可见且用户点击；`ScanSettings.SCAN_MODE_LOW_LATENCY`、无过滤器（TPMS 广播格式未知），10 秒后自动停止；
+- 扫描前检查定位权限与系统定位开关；关闭时提示用户，不发起扫描；
+- 实测 10 秒可扫到 38~39 个 BLE 设备；对非 TPMS 设备 0/4 建连、`status=133`，属对端问题，不能据此判断车机 GATT 容量；
+- 结果去重（MAC），按 RSSI 排序；
+- 绑定校验：MAC 合法、未被其他轮位占用；
+- 绑定写入 `AppPrefs`，并通知 `TpmsManager` 重建会话；
+- 行车锁定由 `CarRepository.speedKph > 1` 判定，UI 与 Manager 双重校验。
+
+#### 5.7.4 连接调度
+
+- 默认串行：按 FL→FR→RL→RR 依次建连，每路间隔 1.5 秒，单路超时 10 秒；
+- 建连调用 `device.connectGatt(context, false, callback, BluetoothDevice.TRANSPORT_LE)`；直连失败时用 `autoConnect=true` 做一次 12 秒对照；
+- `status=133` 表示对端设备拒绝/未提供 GATT Server，**不能据此判定车机 GATT 容量**；
+- TPMS 传感器驻车可能休眠：行驶（车速>1 km/h）或用户手动刷新时优先重连；驻车时每 5 分钟尝试一次，避免高频唤醒耗电；
+- 若真机验证 4 路并发可行，`TpmsConfig.concurrent=true` 切换并发；
+- 重连退避：1/2/5/10/30 秒，上限 30 秒；连续失败 10 次后降为 60 秒；
+- 蓝牙关闭/开启监听 `BluetoothAdapter.ACTION_STATE_CHANGED`，恢复后重置会话；
+- 服务停止/页面销毁时关闭所有 GATT。
+
+#### 5.7.5 协议接口与解析
+
+```java
+public interface TpmsProtocol {
+    boolean isAvailable();
+    UUID serviceUuid();
+    UUID notifyCharUuid();
+    TyreState parse(byte[] payload, int position, long now);
+}
+```
+
+- 解析只做纯字节 → 物理量换算，禁止访问 Android/BLE；
+- 压力统一存 kPa，展示时换算；
+- 解析异常/长度不符返回 `null`，记录十六进制原文（限速）；
+- 真实协议未确认前，正式包必须使用“未接入”状态，不得启用 Mock 数据；Mock 仅 `debug` 构建且 UI 明确标注“模拟数据”。
+
+### 5.8 数据与设置（M-10）
+
+#### 5.8.1 快照模型
+
+```java
+final class VehicleSnapshot {
+    int driveMode;          // MODE_* / MODE_UNKNOWN
+    int iss;                // -1 未知 / 0 / 1
+    int fuelMl;             // -1 未知
+    int rangeKm;
+    float odometerKm;
+    float speedKph;
+    float ambientTempC;
+    long updatedAt;
+    boolean carConnected;
+}
+```
+
+```java
+final class TyreState {
+    int position;           // 0..3
+    String mac;
+    int pressureKpa;        // -1 无数据
+    int temperatureC;       // -128 无数据
+    int batteryPct;         // -1 未知
+    int alarm;              // 0 正常/1 低压/2 高压/3 丢信号
+    int linkState;
+    long lastSeenAt;
+}
+```
+
+#### 5.8.2 小工具缓存 JSON（`widget_state_json`）
+
+```json
+{
+  "v": 1,
+  "updatedAt": 1767000000000,
+  "carConnected": true,
+  "serviceAlive": true,
+  "speedKph": 0,
+  "fuelMl": 22000,
+  "tankMl": 55000,
+  "rangeKm": 431,
+  "tyres": [
+    {"p": 0, "mac": "AA:BB:CC:DD:EE:01", "kpa": 240, "c": 32, "b": 92, "alarm": 0, "seen": 1767000000000},
+    {"p": 1, "mac": "AA:BB:CC:DD:EE:02", "kpa": 241, "c": 33, "b": 88, "alarm": 0, "seen": 1767000000000},
+    {"p": 2, "mac": "AA:BB:CC:DD:EE:03", "kpa": 232, "c": 31, "b": 76, "alarm": 0, "seen": 1767000000000},
+    {"p": 3, "mac": "AA:BB:CC:DD:EE:04", "kpa": 240, "c": 32, "b": 81, "alarm": 0, "seen": 1767000000000}
+  ]
+}
+```
+
+- 写入加锁（`synchronized`），先写临时键再提交，避免半包；
+- 读取失败/版本不符回退空快照并记录；
+- `WidgetStateStore` 不持有 Context 泄漏，使用 `applicationContext`。
+
+#### 5.8.3 单位换算（`UnitConverter`）
+
+```java
+static float kpaToBar(int kpa)  { return kpa / 100f; }
+static float kpaToPsi(int kpa)  { return kpa / 100f * 14.5038f; }
+static float barToKpa(float bar){ return bar * 100f; }
+static String formatPressure(int kpa, String unit); // 1 位小数
+```
+
+- 展示统一走 `formatPressure`，避免各处四舍五入不一致；
+- 阈值内部统一 bar，比较前换算。
+
+### 5.9 小工具（M-11）
+
+#### 5.9.1 声明
+
+```xml
+<appwidget-provider
+    android:minWidth="120dp"
+    android:minHeight="160dp"
+    android:initialLayout="@layout/widget_tpms_fuel"
+    android:previewImage="@drawable/widget_preview"
+    android:resizeMode="none"
+    android:widgetCategory="home_screen"
+    android:updatePeriodMillis="0" />
+```
+
+#### 5.9.2 RemoteViews 布局
+
+```text
+┌──────────────────────────┐
+│ 领克 03          14:26   │
+│ 左前 2.4   右前 2.4      │
+│ 左后 2.3   右后 2.4      │
+│ 燃油 62% [██████----]    │
+│ 22.0 L · 续航 431 km     │
+│ 刚刚更新 / 已过期 14:20   │
+└──────────────────────────┘
+```
+
+- 仅使用 `TextView`、`LinearLayout`、`ProgressBar`、`ImageView`（本地 PNG）；
+- 背景用 `shape` drawable；圆角 16dp；
+- 文本 12~18sp，压力数字 20sp；
+- 四轮 2×2 用两个横向 `LinearLayout`；
+- 状态行显示“实时 / 已过期 HH:mm / 停车休眠 / 未连接”；
+- 点击整体 `PendingIntent` → `MainActivity`（`FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`）。
+
+#### 5.9.3 更新流程
+
+```text
+CoreService 数据变化
+  → WidgetPublisher.throttle(1000ms)
+  → 读取最新快照
+  → 写 WidgetStateStore
+  → AppWidgetManager.getAppWidgetIds(...)
+  → 逐个 updateAppWidget(id, WidgetRenderer.build(ctx, snapshot))
+```
+
+- `onUpdate`：只读缓存渲染，不启动服务、不做 BLE；
+- `onEnabled`：尝试 `startForegroundService(CoreService)`（try/catch），失败仅记录；
+- 自定义 Action `com.lynkco.e03app.action.REFRESH_WIDGET`：重渲染缓存；
+- 数据过期：行驶中 `speedKph>1 && now-updatedAt>60000` → 灰色 + “已过期 HH:mm”；驻车 `now-updatedAt>300000` → “停车休眠”；
+- 服务心跳停止：`serviceAlive=false` → “服务未运行”。
+
+### 5.10 自启动通道（M-12）
+
+| 通道 | 类 | 触发点 | 处理 |
+|---|---|---|---|
+| 通知监听 | `BootNotificationListener` | `onListenerConnected()` | `ServiceController.ensureRunning("notification")` |
+| 无障碍 | `BootAccessibilityService` | `onServiceConnected()` | `ensureRunning("accessibility")` |
+| JobScheduler | `BootJobService` | `onStartJob()` | `ensureRunning("job")`，`jobFinished` |
+| 小工具 | `TpmsWidgetProvider.onEnabled` | 添加小工具 | 尝试 `ensureRunning("widget")` |
+| 开机广播 | 不实现 | — | 已确认被策略拦截 |
+
+- `ensureRunning` 幂等：服务已运行则只做健康检查；
+- Android 10 后台启动限制：`startForegroundService` 后 5 秒内必须 `startForeground`；
+- 所有通道记录来源与时间，便于验收。
+
+**Manifest 权限与组件（S0 落地）**
+
+| 权限/组件 | 用途 | 注意 |
+|---|---|---|
+| `BLUETOOTH` / `BLUETOOTH_ADMIN` | 扫描/GATT | API 29 口径，不使用 `BLUETOOTH_SCAN` |
+| `ACCESS_FINE_LOCATION` / `ACCESS_COARSE_LOCATION` | BLE 扫描前置 | 运行时请求，并检查定位开关 |
+| `FOREGROUND_SERVICE` | 前台服务 | 常驻通知 |
+| `REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` | 电池白名单 | 用户确认后跳系统弹窗 |
+| `RECEIVE_BOOT_COMPLETED` | 仅用于 `JobInfo.setPersisted(true)` | **不注册 BOOT_COMPLETED Receiver** |
+| `BootNotificationListener` | 自启通道 1 | `BIND_NOTIFICATION_LISTENER_SERVICE` |
+| `BootAccessibilityService` | 自启通道 2 | `BIND_ACCESSIBILITY_SERVICE` + `res/xml/boot_accessibility_service.xml` |
+| `BootJobService` | 自启通道 3 | `BIND_JOB_SERVICE` |
+| `TpmsWidgetProvider` | 1×2 小工具 | `APPWIDGET_UPDATE` + `tpms_widget_info.xml` |
+
+> 不声明 `INTERNET`、`SYSTEM_ALERT_WINDOW`、`PACKAGE_USAGE_STATS`；不声明开机广播 Receiver。
+
+### 5.11 日志与诊断（M-13）
+
+- `AppLog`：内存 `ArrayDeque<LogEntry>` 最多 2000 条；同时写 `FileLog`；
+- 文件路径：`getFilesDir()/logs/app.log`，单文件 5MB，轮转 `app.log.1`；
+- 级别与标签：`D/I/W/E`，标签 `CORE/CAR/TPMS/WIDGET/UI/BOOT`；
+- 写审计：`AppLog.audit(func, before, target, accepted, after, elapsedMs)`；
+- 导出：复制到 `getExternalFilesDir(null)/export/`，返回路径提示；
+- UI 日志面板按级别过滤、自动滚动、清空；
+- 日志写入异步单线程，避免主线程 IO。
+
+### 5.12 权限引导（M-15）
+
+| 权限 | 检测方式 | 跳转 |
+|---|---|---|
+| BLE/定位 | `checkSelfPermission` + `LocationManager.isLocationEnabled` | 运行时请求 / 定位设置 |
+| 通知使用权 | `Settings.Secure.enabled_notification_listeners` | `ACTION_NOTIFICATION_LISTENER_SETTINGS` |
+| 无障碍 | `Settings.Secure.enabled_accessibility_services` | `ACTION_ACCESSIBILITY_SETTINGS` |
+| 电池优化 | `PowerManager.isIgnoringBatteryOptimizations` | `ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS` |
+| 通知 | `NotificationManager.areNotificationsEnabled` | `ACTION_APP_NOTIFICATION_SETTINGS` |
+
+- 每项卡片：名称、状态、用途、按钮；状态在 `onResume` 刷新；
+- 跳转失败捕获 `ActivityNotFoundException`，展示手动路径文案；
+- 不申请悬浮窗、使用情况访问、网络。
+
+---
+
+## 6. 接口设计
+
+> 以下为设计契约，S0/S1 逐步落地；接口不依赖 Android 类型，便于桌面测试。
+
+### 6.1 车控接口
+
+```java
+public interface CarGateway {
+    void connect();
+    void disconnect();
+    boolean isConnected();
+
+    Integer readFunction(int func);                  // null = 不可读
+    boolean writeFunction(int func, int value);      // 内部降级 zone
+    Float readSensor(int sensorType);                // null = 不可用
+    Float readCarInfo(int infoId);                   // ICarInfo，油箱容量等
+
+    void registerFunctionWatcher(FunctionWatcher watcher);
+    void unregisterFunctionWatcher(FunctionWatcher watcher);
+}
+
+public interface FunctionWatcher {
+    void onFunctionChanged(int func, int zone, int value);
+}
+```
+
+**契约**：
+- `readFunction` 不抛异常；内部异常返回 `null` 并记录；
+- `writeFunction` 返回“服务端是否接受”，不代表生效；调用方必须回读；
+- `readCarInfo` 失败返回 `null`，由调用方回退配置值；
+- 回调在 Binder 线程触发，调用方自行切换线程。
+
+### 6.2 驾驶模式与启停
+
+```java
+public interface DriveModeController {
+    int readMode();                       // MODE_* / MODE_UNKNOWN
+    boolean requestApply(int mode);       // UI 手动切换，内部校验+回读
+    void evaluate(String trigger);        // 记忆触发点
+    void setMemoryEnabled(boolean enabled);
+    void setTargetMode(int mode);
+}
+
+public interface IssGuard {
+    void setEnabled(boolean enabled);
+    void onDriveModeChanged(int mode);
+    void onIssChanged(int iss);
+    boolean isIntervening();
+}
+```
+
+### 6.3 胎压
+
+```java
+public interface TpmsSource {
+    void start();
+    void stop();
+    void scan(int timeoutMs, ScanCallback callback);
+    void stopScan();
+    void bind(int position, String mac);
+    void unbind(int position);
+    TyreState getTyre(int position);
+    void refreshConnections();
+}
+
+public interface ScanCallback {
+    void onDevice(String name, String mac, int rssi);
+    void onFinished();
+    void onError(int code, String message);
+}
+```
+
+### 6.4 状态分发
+
+```java
+public interface StateListener {
+    void onVehicleChanged(VehicleSnapshot snapshot);
+    void onTyreChanged(TyreState[] tyres);
+    void onServiceStateChanged(boolean running, long lastHeartbeat);
+}
+```
+
+### 6.5 小工具
+
+```java
+public interface WidgetStateStore {
+    void updateVehicle(VehicleSnapshot snapshot);
+    void updateTyres(TyreState[] tyres);
+    WidgetSnapshot load();
+    void markServiceAlive(boolean alive, long now);
+}
+```
+
+**线程约束**：所有接口线程安全；内部通过 `synchronized` 或单线程执行器串行化。
+
+---
+
+## 7. 线程、定时与并发
+
+| 执行器 | 线程数 | 承担 |
+|---|---|---|
+| `main` | 1 | UI、RemoteViews 更新、Handler 定时 |
+| `carExecutor` | 1 | AdaptAPI 所有读写/轮询/守护 |
+| `tpmsExecutor` | 1 | BLE 扫描控制、GATT 回调处理、解析 |
+| `logExecutor` | 1 | 文件日志写入、导出 |
+| `scheduler` | 2 | 心跳、过期检查、健康检查 |
+
+规则：
+
+1. 任何 Binder/BLE 回调只投递任务，不直接做耗时操作；
+2. 不在持锁状态调用车控/BLE；
+3. UI 通过 `Handler.post` 更新；
+4. 服务停止时 `shutdownNow` 所有执行器并等待 1 秒；
+5. 定时任务使用 `ScheduledExecutorService`，捕获所有异常，避免任务链中断。
+
+---
+
+## 8. 关键流程时序
+
+### 8.1 服务启动与车控连接
+
+```text
+BootChannel → CoreService.onStartCommand
+  → startForeground(通知)
+  → AppLog 初始化
+  → CarGateway.connect()（carExecutor）
+      → Car.create → watcher → connect → 轮询句柄
+  → 成功：CarRepository 首次读取 → DriveModeGuard.evaluate("boot")
+                → FuelReader.refresh()
+                → TpmsManager.start()（已绑定）
+  → 失败：DEGRADED，退避重连，UI 显示未连接
+```
+
+### 8.2 驾驶模式记忆
+
+```text
+触发(boot/reconnect/recover)
+  → settings.memoryEnabled?
+  → target 合法?
+  → read current
+  → current 合法且 != target?
+  → write(target) → 等待 1s → read back
+  → 一致：audit 成功；不一致：重试 1 次 → 失败 SUSPENDED
+```
+
+### 8.3 启停守护
+
+```text
+onFunctionChanged(FUNC_DRIVE_MODE)
+  → 回调值不可信 → 延时 100ms 回读
+  → mode 合法 → IssGuard.onDriveModeChanged(mode)
+      → 开启 8s 窗口
+onFunctionChanged(FUNC_ENGINE_STOP_START) 或 2s 轮询
+  → iss==1 且在窗口内 → 回读确认 → write(0) → 回读
+  → 成功：COOLDOWN 2s；失败计数；超限 SUSPENDED
+```
+
+### 8.4 胎压更新到小工具
+
+```text
+BLE notification
+  → TpmsGattSession.onCharacteristicChanged
+  → tpmsExecutor：TpmsParser.parse → TyreState
+  → TpmsManager 更新缓存 + 过期时间
+  → CoreService：WidgetPublisher.schedule(1000ms 节流)
+  → WidgetStateStore.save
+  → AppWidgetManager.updateAppWidget
+```
+
+---
+
+## 9. 数据与状态机汇总
+
+| 状态机 | 状态 | 持久化 |
+|---|---|---|
+| CoreService | STOPPED/STARTING/RUNNING/DEGRADED/STOPPING | 心跳时间 |
+| AdaptApi | DISCONNECTED/CONNECTING/CONNECTED/RECONNECTING | 否 |
+| DriveModeGuard | DISABLED/IDLE/EVALUATING/PARK_CHECK/WRITING/RETRY/SUSPENDED | 开关/目标模式 |
+| IssGuard | DISABLED/MONITOR/WINDOW_OPEN/INTERVENING/COOLDOWN/SUSPENDED | 开关 |
+| TpmsGattSession | UNBOUND/IDLE/CONNECTING/DISCOVERING/SUBSCRIBING/CONNECTED/BACKOFF/ERROR | 绑定 MAC |
+| UI 数据态 | LIVE/STALE/EMPTY/ERROR | 时间戳 |
+
+---
+
+## 10. UI 设计规范与实现映射
+
+### 10.1 设计令牌
+
+| 令牌 | 值 | 用途 |
+|---|---|---|
+| `bg` | `#06070A` | 页面背景 |
+| `card` | `#0C0E13` + 1px `rgba(255,255,255,.085)` | 卡片 |
+| `ink` | `#F0F2F4` | 主文字 |
+| `dim` | `rgba(240,242,244,.45)` | 次要文字 |
+| `dimmer` | `rgba(240,242,244,.28)` | 弱化/过期 |
+| `accent` | `#2FE3C8` | 正常/强调/开关 |
+| `warn` | `#FF7A45` | 告警 |
+| 圆角 | 16dp（卡片）/ 999dp（胶囊） | — |
+| 数字字体 | `sans-serif-condensed` | 数值 |
+
+### 10.2 尺寸映射（1280×720）
+
+| 区域 | 尺寸/权重 |
+|---|---|
+| 顶栏 | 高 64dp，左右 20dp |
+| 左导航 | 宽 64dp |
+| 内容区 | 左右 20dp，上 8dp，下 16dp |
+| 三列 | weight 1.15 / 1 / 0.95，间距 12dp |
+| 车辆状态卡 | 自适应高度，最小 420dp |
+| 驾驶模式卡 | 自适应高度 |
+| 设置卡 | 上半 300dp，下半 240dp（可滚动） |
+| 触控目标 | ≥48dp |
+
+### 10.3 组件与状态
+
+| 组件 | 正常 | 告警 | 过期 | 空/错误 |
+|---|---|---|---|---|
+| 胎压读数 | 白色数值 + 青色单位 | 橙色数值 + 橙色轮位 | 灰色数值 + 时间 | `--` |
+| 油量条 | 青色填充 | <10% 橙色 | 灰色 | 空槽 |
+| 模式胶囊 | 青色点 + 文字 | — | “未连接”灰 | “未知” |
+| 服务状态 | 青点“运行中” | 心跳>90s 红点 | — | “未运行” |
+
+### 10.4 与设计稿的落地差异
+
+1. 删除雪地/自定义模式与模式参数滑杆；
+2. 顶栏“P 挡”改为车速判定的“驻车中/行驶中”；
+3. “需驻车操作”改为“停车后操作”；
+4. 删除启停子开关、统计类“节省燃油/本箱已驶”；
+5. 3D 网络车模改为 `CarSilhouetteView` 自绘剪影；
+6. 删除车外温度（环境温度 `notavailable`），不显示 `22°`；
+7. 驾驶模式卡副标题由“行驶中可切换”改为“停车后可切换”，行驶中按钮置灰；
+8. 设计稿 1600×900 等比压缩到 1280×720，间距按 0.8 系数取整。
+
+### 10.5 小工具视觉
+
+- 背景 `#0C0E13`，圆角 16dp，内边距 10dp；
+- 顶部品牌 11sp + 时间 11sp；
+- 压力值 20sp（`sans-serif-condensed`），轮位 10sp；
+- 油量条高 6dp，青色，轨道 `rgba(255,255,255,.08)`；
+- 过期整卡透明度 60%，状态行橙色/灰色。
+
+---
+
+## 11. 构建、签名与发布
+
+### 11.1 构建流程（`scripts/build.sh`）
+
+```text
+source E03-APK-DevKit/env.sh
+检查 java/aapt2/dx/zipalign/apksigner/python
+清理 build/
+aapt2 compile --dir app/src/main/res -o build/res.zip
+aapt2 link --manifest ... --java build/gen --min-sdk 26 --target-sdk 29 -I android.jar
+javac --release 8 -encoding UTF-8 -cp android.jar:ecarx.adaptapi.jar -d build/classes <sources>
+dx --dex --min-sdk-version=26 --output build/dex/classes.dex build/classes
+python 注入 classes.dex 到 base.apk
+zipalign -f -p 4
+apksigner sign（密钥来自 $E03_KEYSTORE 或 build/debug.jks）
+apksigner verify
+aapt2 dump badging / dump permissions
+输出 dist/e03-app-<version>-<shortsha>.apk
+```
+
+### 11.2 签名策略
+
+- 调试：`build/debug.jks`（`android/android`，本地生成，Git 忽略）；
+- 发布：`%USERPROFILE%\.e03-keys\e03-release.jks`，密码通过环境变量 `E03_STORE_PASS`/`E03_KEY_PASS` 传入；
+- 密钥**绝不入库**；记录证书 SHA-256 指纹到 `docs/release.md`（S5 创建）；
+- 覆盖安装必须使用同一密钥，否则先卸载（会丢失设置与绑定）。
+
+### 11.3 版本规则
+
+- `versionName`：`0.1.0`（S0）、`0.2.0`（S1）、`0.3.0`（S2）、`0.4.0`（S3）、`0.5.0`（S4）、`1.0.0`（S5）；
+- `versionCode`：整数递增，记录在 `app/version.properties`；
+- Git Tag：`v0.2.0` 等，与 APK 一一对应。
+
+### 11.4 构建校验（`scripts/verify.sh`）
+
+- `aapt2 dump permissions` 必须**不含** `android.permission.INTERNET`；
+- `javap -v` 或 `dexdump` 检查无 `invokedynamic`；
+- `apksigner verify --print-certs` 指纹记录；
+- 包名/SDK 版本断言；
+- APK 大小 ≤5MB（不含调试符号）。
+
+---
+
+## 12. Git、资源管理与异地协作
+
+### 12.1 仓库与分支
+
+- 仓库根：`d:\test\E03-APK-DevKit`；
+- 主分支：`main`，保护，始终可构建；
+- 功能分支：`feature/<模块>-<简述>`，例如 `feature/car-gateway`；
+- 修复分支：`fix/<简述>`；发布：`release/x.y.z` + Tag；
+- 合并前必须：构建通过、无 INTERNET、阶段验收记录更新。
+
+### 12.2 提交规范
+
+```text
+feat(car): 实现 AdaptAPI 连接与模式读取
+fix(iss): 修正守护窗口边界判断
+docs(srs): 补充胎压过期阈值
+chore(build): 增加 apksigner 校验
+test(tpms): 增加解析纯逻辑用例
+```
+
+### 12.3 资源策略（含推送瘦身方案）
+
+当前仓库约 395MB，其中 `tools/` 306MB，`extracted/` 约 75MB；HTTPS 全量推送已因速度过慢暂停。
+
+| 内容 | 当前处理 | 建议 |
+|---|---|---|
+| `app/`、`scripts/`、`docs/` | 入库 | 保持 |
+| `E03-APK-DevKit/tools/`（JDK/SDK，306MB） | 已入库（首次决策） | 建议从 Git 排除，改用离线压缩包 + SHA-256 校验；异地按需下载 |
+| `extracted/`、`reference/` 大 tar/日志（单文件 24~40MB） | 已入库 | 建议保留文本证据；大 tar 移出或 LFS |
+| UI 设计稿 HTML | 入库 | 保持 |
+| `dist/`、`build/`、`*.jks`、`__pycache__`、IDE 配置 | `.gitignore` 排除 | 保持 |
+
+**瘦身操作（待确认后执行）**
+
+> 注意：`git rm --cached` 只影响下一次提交，**不会**把 `tools/` 从已存在的基线提交中移除；当前 `.git` 已约 175MB，直接推送仍会传输 306MB。由于远程仓库尚未成功推送，可以安全地重建干净历史。
+
+方案 A：重建单提交历史（推荐，当前远程为空时可用）
+
+```bash
+# 1) 先把 tools/ 和大 tar 加入 .gitignore
+cat >> .gitignore <<'EOF'
+E03-APK-DevKit/tools/
+E03-APK-DevKit/extracted/framework/framework-jars.tar
+E03-APK-DevKit/extracted/dumps/logcat-full.txt
+E03-APK-DevKit/extracted/launcher/XCLauncher3.tar
+EOF
+
+# 2) 创建孤立分支，重建只含代码/文档/文本证据的历史
+git checkout --orphan clean-main
+git rm -r --cached .
+git add -A
+git commit -m "chore: 初始化 E03 车机 APK 工程与需求/设计基线（不含工具链）"
+git branch -D main
+git branch -m main
+```
+
+方案 B：已推送过或需保留历史
+
+```bash
+# 使用 git-filter-repo（需另装）移除路径，再强推；多人协作需提前通知
+git filter-repo --path E03-APK-DevKit/tools --invert-paths
+```
+
+> 若必须保留完整资料在远程，使用 Git LFS（`git lfs track "E03-APK-DevKit/tools/**"`），但 LFS 首次上传仍是同样字节量，弱网下更容易失败；优先选择“代码/文档/小文本入库 + 工具链离线包”。
+
+### 12.4 远程同步流程
+
+```bash
+git init -b main
+git config user.name "E03 Dev"
+git config user.email "1203729984@qq.com"
+git add -A
+git commit -m "chore: 初始化 E03 车机 APK 工程与需求/设计基线"
+git remote add origin <仓库地址>
+git push -u origin main
+```
+
+> 当前远程推送已暂停，待“工具链是否入库”的资源策略确认后再执行首次全量推送。
+
+异地开发：
+
+```bash
+git clone <仓库地址>
+source E03-APK-DevKit/env.sh
+bash scripts/build.sh
+```
+
+### 12.5 分支与阶段对应
+
+| 阶段 | 分支 | Tag |
+|---|---|---|
+| S0 | `feature/s0-skeleton` | `v0.1.0` |
+| S1 | `feature/s1-main-readonly` | `v0.2.0` |
+| S2 | `feature/s2-main-control` | `v0.3.0` |
+| S3 | `feature/s3-widget` | `v0.4.0` |
+| S4 | `feature/s4-tpms` | `v0.5.0` |
+| S5 | `release/1.0.0` | `v1.0.0` |
+
+---
+
+## 13. 测试策略
+
+### 13.1 桌面 JVM 测试（无车、无 Android）
+
+`app/src/test/java/.../TestMain.java`，用 `javac --release 8` 编译纯逻辑类并运行：
+
+| 用例 | 覆盖 |
+|---|---|
+| `UnitConverterTest` | bar/psi/kPa、mL/L、四舍五入 |
+| `FuelReaderTest` | 容量 55000mL→55L、续航 0 判不可用、异常值保留旧值 |
+| `IssGuardTest` | 窗口内/外、冷却、限次、暂停 |
+| `DriveModeGuardTest` | 非法值、相同值、回读失败、重试、非驻车拒绝写入 |
+| `TpmsParserTest` | 正常包/短包/异常值/哨兵值 |
+| `WidgetJsonTest` | 序列化/反序列化/版本回退/过期判定 |
+
+### 13.2 静态检查
+
+- 无 lambda：`javap -v` 输出无 `invokedynamic`；
+- 无网络权限：`aapt2 dump permissions`；
+- 无 AndroidX：`grep` 源码无 `androidx.`；
+- 无 `BOOT_COMPLETED` 依赖：Manifest 不声明该 action。
+
+### 13.3 真机测试（每阶段）
+
+| 阶段 | 关键用例 |
+|---|---|
+| S0 | 安装/启动/卸载；日志导出；服务手动启动 |
+| S1 | 车控连接；三模式/ISS/油量读取；断线重连；权限跳转 |
+| S2 | 记忆恢复；3 次模式切换守护；写入审计；行车锁定 |
+| S3 | 小工具添加/刷新/重启保留/过期/点击 |
+| S4 | 真实 TPMS 四路连接/解析/重连/熄火恢复 |
+| S5 | 三通道自启；5 分钟保活；全量验收 |
+
+### 13.4 采集脚本（`scripts/device-check.sh`）
+
+```bash
+adb devices
+adb install -r dist/e03-app-*.apk
+adb logcat -c
+adb logcat -v time | grep -E "E03|AndroidRuntime"
+adb shell dumpsys activity services com.lynkco.e03app
+adb shell dumpsys appwidget | grep com.lynkco.e03app
+adb shell dumpsys deviceidle whitelist | grep com.lynkco.e03app
+adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
+```
+
+---
+
+## 14. 分步开发计划与模块分工
+
+> 严格顺序：S0 骨架 → S1 主界面只读 → S2 主界面控制 → S3 小工具 → S4 TPMS 真机 → S5 自启与发布。每个任务完成后提交一次 Git，并更新阶段验收记录。
+
+### 14.1 S0 工程骨架（M-16/13/14/02）
+
+| 任务 | 内容 | 产出 | 验收 |
+|---|---|---|---|
+| S0-1 | 创建 `app/` 工程、Manifest、资源骨架、图标 | 可编译空壳 | aapt2/javac/dx 通过 |
+| S0-2 | 编写 `scripts/build.sh`、`install.sh`、`verify.sh` | 一键构建 | `dist/` 生成签名 APK |
+| S0-3 | 实现 `AppLog`/`FileLog` | 日志内存+文件 | ADB 可 pull |
+| S0-4 | 实现 `NotificationHelper` + `CoreService` 空壳 | 前台服务+常驻通知 | 手动启动 5 秒内前台 |
+| S0-5 | 主界面静态骨架（顶栏/三列/导航） | 可启动界面 | 1280×720 无截断 |
+| S0-6 | 真机安装与卸载验证 | 阶段记录 | 无崩溃、无残留 |
+| S0-7 | Git 基线提交与 `v0.1.0` Tag | 远程同步 | 异地可 clone 构建 |
+
+### 14.2 S1 主界面只读（M-01/03/04/07/15）
+
+| 任务 | 内容 | 产出 | 验收 |
+|---|---|---|---|
+| S1-1 | `AdaptApiClient` 连接/重连/句柄 | 车控连接模块 | 日志显示连接成功 |
+| S1-2 | `CarRepository` 读模式/ISS/车速/总里程 | 车况快照 | 值与车机一致 |
+| S1-3 | `FuelReader` 油量/续航/里程 + 油箱容量 | 能耗数据 | 容量 55L、22.0L/40% 正确；续航 0 显示 `--` |
+| S1-4 | 主界面状态绑定（四轮/油量/模式/ISS/服务） | 可读界面 | 1.5s 内跟随 |
+| S1-5 | `PermissionGuide` 权限卡片 | 授权引导 | 状态实时刷新 |
+| S1-6 | 过期/空态/未连接样式 | 降级展示 | 断连后正确降级 |
+| S1-7 | 真机只读验收 + Tag `v0.2.0` | 阶段记录 | S1 门禁通过 |
+
+### 14.3 S2 主界面控制（M-05/06/08/09）
+
+| 任务 | 内容 | 产出 | 验收 |
+|---|---|---|---|
+| S2-1 | `DriveModeGuard` 校验/写入/回读/限次 | 模式记忆 | 重启恢复、不抢占 |
+| S2-2 | `IssGuard` 窗口/冷却/限次 | 启停守护 | 3 次切换均写回 0 |
+| S2-3 | 写入审计与 UI 结果提示 | 审计日志 | 字段完整 |
+| S2-4 | `TpmsScanner` 扫描 + 绑定 UI + 持久化 | 匹配功能 | 4 轮绑定保留 |
+| S2-5 | 车速驻车锁定（模式写入/设置/匹配） | 锁定遮罩 | 行车不可写/不可操作 |
+| S2-6 | 模拟协议联调（debug 专用，UI 标注） | 数据链路 | 主界面胎压可刷新 |
+| S2-7 | 真机控制验收 + Tag `v0.3.0` | 阶段记录 | S2 门禁通过 |
+
+### 14.4 S3 桌面小工具（M-10/11）
+
+| 任务 | 内容 | 产出 | 验收 |
+|---|---|---|---|
+| S3-1 | `WidgetSnapshot` + `WidgetStateStore` JSON | 缓存层 | 读写/版本回退 |
+| S3-2 | `widget_tpms_fuel.xml` + `tpms_widget_info.xml` | 1×2 布局 | 120×160dp 不溢出 |
+| S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | 渲染与点击 | 数据正确 |
+| S3-4 | `WidgetPublisher` 节流推送 | 服务推送 | 1~5 秒刷新 |
+| S3-5 | 过期/空态/服务停止样式 | 降级 | 60 秒后灰显 |
+| S3-6 | 重启保留/重装引导/点击打开 | 体验闭环 | 车机重启后仍在 |
+| S3-7 | 真机小工具验收 + Tag `v0.4.0` | 阶段记录 | S3 门禁通过 |
+
+### 14.5 S4 TPMS 真机闭环（M-08/09）
+
+| 任务 | 内容 | 产出 | 验收 |
+|---|---|---|---|
+| S4-1 | 收集真实传感器协议（UUID/广播/通知格式） | 协议说明 | 文档记录来源 |
+| S4-2 | `BleTpmsProtocol` + `TpmsParser` | 真实解析 | 与手持表一致 |
+| S4-3 | `TpmsGattSession` 建连/订阅/超时 | 单路稳定 | 8~10s 内订阅 |
+| S4-4 | 四路调度（串行/并发）、休眠唤醒与重连 | 多路稳定 | 4 路持续更新 |
+| S4-5 | 熄火/重启/蓝牙重启恢复 | 自恢复 | 自动重连 |
+| S4-6 | 主界面与小工具真实数据联调 | 全链路 | 两端一致 |
+| S4-7 | 真机 TPMS 验收 + Tag `v0.5.0` | 阶段记录 | S4 门禁通过 |
+
+### 14.6 S5 自启动、保活与发布（M-02/12）
+
+| 任务 | 内容 | 产出 | 验收 |
+|---|---|---|---|
+| S5-1 | 通知监听自启 | 通道 1 | 重启后服务启动 |
+| S5-2 | 无障碍自启 | 通道 2 | 重启后服务启动 |
+| S5-3 | JobScheduler 自启 | 通道 3 | 周期任务触发 |
+| S5-4 | 心跳/电池白名单/有限重启 | 保活 | 熄屏 5 分钟存活 |
+| S5-5 | 全量验收清单逐项验证 | 验收报告 | SRS 12.2 全通过 |
+| S5-6 | 发布构建、Tag `v1.0.0`、远程同步 | 发布 APK | 签名/指纹记录 |
+
+---
+
+## 15. 需求追踪矩阵
+
+| 需求 | 模块 | 阶段 | 验证方式 |
+|---|---|---|---|
+| FR-01 安装启动 | M-16/M-01 | S0 | aapt2 dump + 真机 |
+| FR-02 车控连接 | M-03 | S1 | 日志 + 断连重连 |
+| FR-03 模式读取 | M-03/04 | S1 | 三模式切换 |
+| FR-04 模式记忆 | M-05 | S2 | 重启恢复 + 审计 |
+| FR-05 ISS 读取 | M-03/04 | S1 | 车机开关对照 |
+| FR-06 ISS 守护 | M-06 | S2 | 3 次切换测试 |
+| FR-07 油量续航 | M-07 | S1 | 实测对照 |
+| FR-08 扫描匹配 | M-08 | S2 | 绑定持久化 |
+| FR-09 TPMS 连接解析 | M-08/09 | S4 | 真实传感器 |
+| FR-10 告警过期 | M-10/01 | S1/S2 | 阈值/时间测试 |
+| FR-11 小工具 | M-11 | S3 | 添加/刷新/重启 |
+| FR-12 主界面 | M-01 | S1/S2 | 1280×720 验收 |
+| FR-13 权限引导 | M-15 | S1 | 跳转/刷新 |
+| FR-14 自启动 | M-12 | S5 | 三通道重启 |
+| FR-15 保活心跳 | M-02 | S5 | 5 分钟测试 |
+| FR-16 日志诊断 | M-13 | S0 | ADB pull |
+| FR-17 设置持久化 | M-10 | S0–S2 | 重启保留 |
+| FR-18 卸载清理 | M-02 | S5 | 卸载检查 |
+| FR-19 关于诊断 | M-01/13 | S5 | 信息一致 |
+
+---
+
+## 16. 技术风险与降级方案
+
+| 风险 | 触发点 | 降级方案 |
+|---|---|---|
+| AdaptAPI 反射失败/版本差异 | S1 | 多方法名/参数组合回退；保留探针路径；UI 显示不可用 |
+| 驾驶模式回调丢失 | S2 | 1 秒轮询兜底；重连重注册 |
+| 写入被拒/不生效 | S2 | 回读判定；限次；记录错误码；不无限重试 |
+| TPMS 协议未知 | S4 | 接口+Mock+“未接入”状态；不伪造数据 |
+| 4 路 GATT 容量不足 | S4 | 串行错峰；降低连接频率；按轮询轮换 |
+| 小工具刷新延迟 | S3 | 服务主动推送；过期样式；点击打开 App |
+| 服务被 20 秒清理 | S5 | 前台服务+通知+白名单；心跳检测；自启通道恢复 |
+| 自启通道被拦 | S5 | 三通道冗余；记录被拦日志；引导用户手动授权 |
+| 无 AndroidX 开发量大 | S0/S1 | 框架控件+自绘；按设计稿简化；不做复杂动画 |
+| 仓库 400MB 推送失败/过慢 | S0 | 排除 `tools/` 与大 tar；或 LFS；保留 SHA-256 校验与离线包 |
+| 签名密钥丢失 | 发布 | 本地备份 + 指纹记录；必要时卸载重装 |
+| 续航 0/环境温度不可用 | S1 | 续航 0 显示 `--`；环境温度不展示，禁止伪造 |
+| TPMS 驻车休眠 | S4 | 行驶/手动触发重连；驻车 5 分钟重试；300 秒“停车休眠” |
+
+---
+
+## 17. 编码规范
+
+1. 源文件 UTF-8，Java 8 语法，**禁止 lambda/方法引用**；
+2. 类名 PascalCase，方法/变量 camelCase，常量全大写下划线；
+3. 所有车控/蓝牙异常必须捕获并记录根因，禁止空 `catch`；
+4. 禁止在 UI 线程做 IO/Binder/BLE；
+5. 禁止硬编码功能号/键名/阈值，统一放 `CarConstants`/`Settings`/`res/values`；
+6. 日志使用 `AppLog`，禁止 `System.out`；
+7. 新增模块必须同步更新本文档第 4 节与第 15 节；
+8. 每个阶段结束必须打 Tag，并在 `docs/` 记录验收结果；
+9. 提交前运行 `scripts/verify.sh`，确保无 INTERNET、无 lambda、可构建；
+10. 不修改 `E03-APK-DevKit/` 内任何文件（只读参考）。
+
+---
+
+## 18. 阶段交付检查表
+
+- [ ] S0：构建脚本可一键产出签名 APK；服务可手动启动；日志可导出；Git 基线已提交（远程推送按需）
+- [ ] S1：主界面只读数据正确；权限引导可用；断连降级正常
+- [ ] S2：模式记忆重启恢复；ISS 守护 3 次切换通过；扫描绑定持久化；行车锁定
+- [ ] S3：小工具可添加、刷新、重启保留、过期降级、点击打开
+- [ ] S4：真实 TPMS 四路数据稳定；重连恢复；主界面/小工具一致
+- [ ] S5：三通道自启通过；5 分钟保活；全量验收；发布 Tag

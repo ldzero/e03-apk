@@ -1,0 +1,9 @@
+采集时间: 2026-12-29 16:59:29
+=== appops ===
+SYSTEM_ALERT_WINDOW: allow; time=+5m32s324ms ago; duration=+53s737ms
+GET_USAGE_STATS: allow; time=+4m49s429ms ago
+=== services ===
+=== windows (e03probe / overlay) ===
+=== boot_count / elapsed ===
+2237
+267.25 695.41

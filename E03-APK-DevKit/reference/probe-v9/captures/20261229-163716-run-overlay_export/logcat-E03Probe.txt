@@ -1,0 +1,166 @@
+12-29 16:35:23.951 I/E03Probe/APP(10654): E03 探针 v7 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:35:23.951 I/E03Probe/APP(10654): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:35:23.951 I/E03Probe/APP(10654): v7 修复：CarImpl 本身即 ICar（无 getICar()），修复 ISensor/油量/车辆基础信息通道恒为 null
+12-29 16:35:24.003 I/E03Probe/APP(10654): 收到 ADB 触发指令 e03_action=fuel_info
+12-29 16:35:24.068 I/E03Probe/FUEL(10654): === 剩余油量（油箱实际油量）只读探测 ===
+12-29 16:35:24.128 I/E03Probe/VEH/INFO(10654): Car.create() 成功
+12-29 16:35:24.130 I/E03Probe/FUEL(10654): 油量原始值 [SENSOR_TYPE_FUEL_LEVEL=1050112] raw=22200.0 supported=active(true)
+12-29 16:35:24.131 I/E03Probe/FUEL(10654): 油箱容量 [FLT_INFO_FUEL_CAPACITY=2097408]=55000.0 L
+12-29 16:35:24.131 I/E03Probe/FUEL(10654): 续航 [SENSOR_TYPE_ENDURANCE_MILEAGE=1050624] raw=0.0
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 剩余油量（油箱实际油量）只读探测
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 油量原始值 [SENSOR_TYPE_FUEL_LEVEL=1050112] raw=22200.0 supported=active(true)
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 油箱容量 [FLT_INFO_FUEL_CAPACITY=2097408]=55000.0 L
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 续航 [SENSOR_TYPE_ENDURANCE_MILEAGE=1050624] raw=0.0
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 潜在续航 [TYPE_POTENTIAL_ENDURANCE_MILEAGE=4211456] raw=0.0
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 瞬时油耗 [TYPE_INS_FUEL_CONSUMPTION=4194816] raw=0.0
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 平均油耗 [TYPE_AVG_FUEL_CONSUMPTION=4194560] raw=0.0
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 单次点火平均油耗 [TYPE_AVG_FUEL_CONSUMPTION_ONE_IGNITION=4195072] raw=0.0
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 行程油耗 [getTripFuelConsumption]=0.0
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): 累计平均油耗 [getAvgFuelConsumption]=0.0
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): --- 换算候选（仅参考，单位/缩放需与仪表、官方 App 对照）---
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   按直接升数解释：22200.0 L（油箱容量 55000.0 L）
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): --- Android CarPropertyManager（FUEL_LEVEL / INFO_FUEL_CAPACITY / RANGE_REMAINING 等）---
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   FUEL_LEVEL(0x11600307)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   INFO_FUEL_CAPACITY(0x11600104)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   FUEL_CAPACITY：常量不存在
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   RANGE_REMAINING(0x11600308)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   FUEL_LEVEL_LOW(0x11200405)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   INSTANT_FUEL_ECONOMY：常量不存在
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   AVG_FUEL_ECONOMY：常量不存在
+12-29 16:35:24.580 I/E03Probe/FUEL(10654): --- 判定 ---
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   本地油量原始值可读=是
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   油箱容量可读=是
+12-29 16:35:24.580 I/E03Probe/FUEL(10654):   结论：车机本地 ISensor 已返回油量原始值，可按上方候选换算剩余升数；请与官方 App 显示的升数对照确定正确缩放。
+12-29 16:35:24.580 I/E03Probe/APP(10654): FUEL 完成
+12-29 16:36:02.830 I/E03Probe/APP(10908): E03 探针 v7 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:36:02.831 I/E03Probe/APP(10908): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:36:02.831 I/E03Probe/APP(10908): v7 修复：CarImpl 本身即 ICar（无 getICar()），修复 ISensor/油量/车辆基础信息通道恒为 null
+12-29 16:36:02.875 I/E03Probe/APP(10908): 收到 ADB 触发指令 e03_action=vehicle_info
+12-29 16:36:02.930 I/E03Probe/VEH/INFO(10908): === 车辆基础信息只读探测（快照） ===
+12-29 16:36:02.981 I/E03Probe/VEH/INFO(10908): Car.create() 成功
+12-29 16:36:02.982 I/E03Probe/VEH/INFO(10908): 信号 车速 -> SENSOR_TYPE_CAR_SPEED=1048832
+12-29 16:36:02.982 I/E03Probe/VEH/INFO(10908): 信号 发动机转速 -> SENSOR_TYPE_RPM=1050880
+12-29 16:36:02.983 I/E03Probe/VEH/INFO(10908): 信号 冷却液温度(水温) -> SENSOR_TYPE_ENGINE_COOLANT_TEMPERATURE=1052416
+12-29 16:36:02.983 I/E03Probe/VEH/INFO(10908): 信号 续航里程 -> SENSOR_TYPE_ENDURANCE_MILEAGE=1050624
+12-29 16:36:02.983 I/E03Probe/VEH/INFO(10908): 信号 总里程 -> SENSOR_TYPE_ODOMETER=1050368
+12-29 16:36:02.983 I/E03Probe/VEH/INFO(10908): 信号 油量(原始) -> SENSOR_TYPE_FUEL_LEVEL=1050112
+12-29 16:36:02.983 I/E03Probe/VEH/INFO(10908): 信号 环境温度 -> SENSOR_TYPE_TEMPERATURE_AMBIENT=1051392
+12-29 16:36:02.984 I/E03Probe/VEH/INFO(10908): 信号 动力电池电量 -> SENSOR_TYPE_EV_BATTERY_LEVEL=1051136
+12-29 16:36:02.984 I/E03Probe/VEH/INFO(10908): 信号 方向盘转角 -> SENSOR_TYPE_STEERING_WHEEL_ANGLE=1052672
+12-29 16:36:02.984 I/E03Probe/VEH/INFO(10908): 信号 瞬时油耗 -> TYPE_INS_FUEL_CONSUMPTION=4194816
+12-29 16:36:02.985 I/E03Probe/VEH/INFO(10908): 信号 平均油耗 -> TYPE_AVG_FUEL_CONSUMPTION=4194560
+12-29 16:36:02.985 I/E03Probe/VEH/INFO(10908): 信号 单次点火平均油耗 -> TYPE_AVG_FUEL_CONSUMPTION_ONE_IGNITION=4195072
+12-29 16:36:02.985 I/E03Probe/VEH/INFO(10908): 信号 潜在续航 -> TYPE_POTENTIAL_ENDURANCE_MILEAGE=4211456
+12-29 16:36:02.986 I/E03Probe/VEH/INFO(10908): 信号 充电续航 -> TYPE_CHARGING_ENDURANCE_MILEAGE=4210944
+12-29 16:36:02.986 I/E03Probe/VEH/INFO(10908): 信号 放电续航 -> TYPE_DISCHARGING_ENDURANCE_MILEAGE=4211200
+12-29 16:36:02.986 I/E03Probe/VEH/INFO(10908): 信号 动力电池电量%(虚拟) -> TYPE_EV_BATTERY_PERCENTAGE=4210688
+12-29 16:36:02.986 I/E03Probe/VEH/INFO(10908): 信号 保养里程 -> TYPE_MAINTENANCE_MILEAGE=4206592
+12-29 16:36:02.986 I/E03Probe/VEH/INFO(10908): 信号 挡位 -> SENSOR_TYPE_GEAR=2097664
+12-29 16:36:02.987 I/E03Probe/VEH/INFO(10908): 信号 点火状态 -> SENSOR_TYPE_IGNITION_STATE=2097408
+12-29 16:36:02.987 I/E03Probe/VEH/INFO(10908): 信号 手刹状态 -> SENSOR_TYPE_HANDBRAKE_STATE=2097920
+12-29 16:36:02.993 I/E03Probe/VEH/INFO(10908):   车速                   [ISensor SENSOR_TYPE_CAR_SPEED=1048832] raw=0.0 supported=active(true)
+12-29 16:36:02.993 I/E03Probe/VEH/INFO(10908):   发动机转速                [ISensor SENSOR_TYPE_RPM=1050880] raw=0.0 supported=notavailable(false)
+12-29 16:36:02.993 I/E03Probe/VEH/INFO(10908):   冷却液温度(水温)            [ISensor SENSOR_TYPE_ENGINE_COOLANT_TEMPERATURE=1052416] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.007 I/E03Probe/VEH/INFO(10908):   续航里程                 [ISensor SENSOR_TYPE_ENDURANCE_MILEAGE=1050624] raw=0.0 supported=active(true)
+12-29 16:36:03.008 I/E03Probe/VEH/INFO(10908):   总里程                  [ISensor SENSOR_TYPE_ODOMETER=1050368] raw=25976.0 supported=active(true)
+12-29 16:36:03.009 I/E03Probe/VEH/INFO(10908):   油量(原始)               [ISensor SENSOR_TYPE_FUEL_LEVEL=1050112] raw=22000.0 supported=active(true)
+12-29 16:36:03.010 I/E03Probe/VEH/INFO(10908):   环境温度                 [ISensor SENSOR_TYPE_TEMPERATURE_AMBIENT=1051392] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.010 I/E03Probe/VEH/INFO(10908):   动力电池电量               [ISensor SENSOR_TYPE_EV_BATTERY_LEVEL=1051136] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.010 I/E03Probe/VEH/INFO(10908):   方向盘转角                [ISensor SENSOR_TYPE_STEERING_WHEEL_ANGLE=1052672] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.010 I/E03Probe/VEH/INFO(10908):   瞬时油耗                 [IVirtualSensor TYPE_INS_FUEL_CONSUMPTION=4194816] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.010 I/E03Probe/VEH/INFO(10908):   平均油耗                 [IVirtualSensor TYPE_AVG_FUEL_CONSUMPTION=4194560] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.011 I/E03Probe/VEH/INFO(10908):   单次点火平均油耗             [IVirtualSensor TYPE_AVG_FUEL_CONSUMPTION_ONE_IGNITION=4195072] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.011 I/E03Probe/VEH/INFO(10908):   潜在续航                 [IVirtualSensor TYPE_POTENTIAL_ENDURANCE_MILEAGE=4211456] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.011 I/E03Probe/VEH/INFO(10908):   充电续航                 [IVirtualSensor TYPE_CHARGING_ENDURANCE_MILEAGE=4210944] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.011 I/E03Probe/VEH/INFO(10908):   放电续航                 [IVirtualSensor TYPE_DISCHARGING_ENDURANCE_MILEAGE=4211200] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.014 I/E03Probe/VEH/INFO(10908):   动力电池电量%(虚拟)          [IVirtualSensor TYPE_EV_BATTERY_PERCENTAGE=4210688] raw=0.0 supported=active(true)
+12-29 16:36:03.017 I/E03Probe/VEH/INFO(10908):   保养里程                 [IVirtualSensor TYPE_MAINTENANCE_MILEAGE=4206592] raw=3649.0 supported=active(true)
+12-29 16:36:03.019 I/E03Probe/VEH/INFO(10908):   挡位                   [ISensor SENSOR_TYPE_GEAR=2097664] event=-1 → GEAR_UNKNOWN(-1)
+12-29 16:36:03.020 I/E03Probe/VEH/INFO(10908):   点火状态                 [ISensor SENSOR_TYPE_IGNITION_STATE=2097408] event=2097415 → IGNITION_STATE_DRIVING(2097415)
+12-29 16:36:03.020 I/E03Probe/VEH/INFO(10908):   手刹状态                 [ISensor SENSOR_TYPE_HANDBRAKE_STATE=2097920] event=-1 → HANDBRAKE_STATE_UNKNOWN(-1)
+12-29 16:36:03.040 I/E03Probe/VEH/INFO(10908):     getContainsInfoIds()=null
+12-29 16:36:03.040 I/E03Probe/VEH/INFO(10908):     getEleDrivingPercentage()=0.0
+12-29 16:36:03.041 I/E03Probe/VEH/INFO(10908):     getFrequencyUnit()=-1
+12-29 16:36:03.041 I/E03Probe/VEH/INFO(10908):     getInfoType()=8192
+12-29 16:36:03.041 I/E03Probe/VEH/INFO(10908):     getTripDistance()=0
+12-29 16:36:03.041 I/E03Probe/VEH/INFO(10908):     getTripDistanceByEle()=0
+12-29 16:36:03.041 I/E03Probe/VEH/INFO(10908):     getTripDistanceByFuel()=310000
+12-29 16:36:03.041 I/E03Probe/VEH/INFO(10908):     getTripDistanceInCurrentDay()=0
+12-29 16:36:03.041 I/E03Probe/VEH/INFO(10908):     getTripDuration()=303000
+12-29 16:36:03.041 I/E03Probe/VEH/INFO(10908):     getTripEleConsumption()=0.0
+12-29 16:36:03.041 I/E03Probe/VEH/INFO(10908):     getTripFuelConsumption()=0.0
+12-29 16:36:03.042 I/E03Probe/VEH/INFO(10908):     getTripType()=0
+12-29 16:36:03.043 I/E03Probe/VEH/INFO(10908):     getAvgEleConsumption()=0.0
+12-29 16:36:03.043 I/E03Probe/VEH/INFO(10908):     getAvgEnergyFeedback()=0.0
+12-29 16:36:03.043 I/E03Probe/VEH/INFO(10908):     getAvgFuelConsumption()=0.0
+12-29 16:36:03.043 I/E03Probe/VEH/INFO(10908):     getContainsInfoIds()=null
+12-29 16:36:03.043 I/E03Probe/VEH/INFO(10908):     getFrequencyUnit()=500
+12-29 16:36:03.043 I/E03Probe/VEH/INFO(10908):     getInfoType()=4096
+12-29 16:36:03.043 I/E03Probe/VEH/INFO(10908):     getTripType()=0
+12-29 16:36:03.052 I/E03Probe/VEH/INFO(10908):   油箱容量(FLT_INFO_FUEL_CAPACITY=2097408)=55000.0
+12-29 16:36:03.053 I/E03Probe/VEH/INFO(10908):   最高限速(FLT_INFO_MAX_LIMITED_SPEED=2098176)=0.0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908): 车辆基础信息只读探测（快照）
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908): ISensor 句柄=com.ecarx.xui.adaptapi.car.sensor.SensorImpl
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908): --- ISensor 当前值 ---
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   车速                   [ISensor SENSOR_TYPE_CAR_SPEED=1048832] raw=0.0 supported=active(true)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   发动机转速                [ISensor SENSOR_TYPE_RPM=1050880] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   冷却液温度(水温)            [ISensor SENSOR_TYPE_ENGINE_COOLANT_TEMPERATURE=1052416] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   续航里程                 [ISensor SENSOR_TYPE_ENDURANCE_MILEAGE=1050624] raw=0.0 supported=active(true)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   总里程                  [ISensor SENSOR_TYPE_ODOMETER=1050368] raw=25976.0 supported=active(true)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   油量(原始)               [ISensor SENSOR_TYPE_FUEL_LEVEL=1050112] raw=22000.0 supported=active(true)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   环境温度                 [ISensor SENSOR_TYPE_TEMPERATURE_AMBIENT=1051392] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   动力电池电量               [ISensor SENSOR_TYPE_EV_BATTERY_LEVEL=1051136] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   方向盘转角                [ISensor SENSOR_TYPE_STEERING_WHEEL_ANGLE=1052672] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   瞬时油耗                 [IVirtualSensor TYPE_INS_FUEL_CONSUMPTION=4194816] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   平均油耗                 [IVirtualSensor TYPE_AVG_FUEL_CONSUMPTION=4194560] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   单次点火平均油耗             [IVirtualSensor TYPE_AVG_FUEL_CONSUMPTION_ONE_IGNITION=4195072] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   潜在续航                 [IVirtualSensor TYPE_POTENTIAL_ENDURANCE_MILEAGE=4211456] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   充电续航                 [IVirtualSensor TYPE_CHARGING_ENDURANCE_MILEAGE=4210944] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   放电续航                 [IVirtualSensor TYPE_DISCHARGING_ENDURANCE_MILEAGE=4211200] raw=0.0 supported=notavailable(false)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   动力电池电量%(虚拟)          [IVirtualSensor TYPE_EV_BATTERY_PERCENTAGE=4210688] raw=0.0 supported=active(true)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   保养里程                 [IVirtualSensor TYPE_MAINTENANCE_MILEAGE=4206592] raw=3649.0 supported=active(true)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   挡位                   [ISensor SENSOR_TYPE_GEAR=2097664] event=-1 → GEAR_UNKNOWN(-1)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   点火状态                 [ISensor SENSOR_TYPE_IGNITION_STATE=2097408] event=2097415 → IGNITION_STATE_DRIVING(2097415)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   手刹状态                 [ISensor SENSOR_TYPE_HANDBRAKE_STATE=2097920] event=-1 → HANDBRAKE_STATE_UNKNOWN(-1)
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   注：以上为车端原始值，单位/缩放（km/h、rpm、℃、km、L 或 %）需与仪表对照确认
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908): --- ITripData 行程与油耗（ICar.getHevManager().getTripData()）---
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   isTripDataSupported=active
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   IDrivingInfo：
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getContainsInfoIds()=null
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getEleDrivingPercentage()=0.0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getFrequencyUnit()=-1
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getInfoType()=8192
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getTripDistance()=0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getTripDistanceByEle()=0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getTripDistanceByFuel()=310000
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getTripDistanceInCurrentDay()=0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getTripDuration()=303000
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getTripEleConsumption()=0.0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getTripFuelConsumption()=0.0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getTripType()=0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   IAvgEnergyInfo：
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getAvgEleConsumption()=0.0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getAvgEnergyFeedback()=0.0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getAvgFuelConsumption()=0.0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getContainsInfoIds()=null
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getFrequencyUnit()=500
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getInfoType()=4096
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):     getTripType()=0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908): --- ICarInfo 静态信息（油箱容量/限速/车型）---
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   getVehicleType=1049089
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   油箱容量(FLT_INFO_FUEL_CAPACITY=2097408)=55000.0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   最高限速(FLT_INFO_MAX_LIMITED_SPEED=2098176)=0.0
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   INT_INFO_FUEL_TYPES=-1
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908): --- Android CarPropertyManager（标准车辆属性，若可用）---
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   CarPropertyManager=android.car.hardware.property.CarPropertyManager
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   PERF_VEHICLE_SPEED(0x11600207)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   PERF_VEHICLE_SPEED_DISPLAY(0x11600208)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   ENGINE_RPM(0x11600305)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   GEAR：常量不存在
+12-29 16:36:03.459 I/E03Probe/VEH/INFO(10908):   ENGINE_COOLANT_TEMP(0x11600301)=无可用读取方法（getProperty/getF
+12-29 16:36:03.460 I/E03Probe/APP(10908): VEH/INFO 完成
+12-29 16:37:13.825 I/E03Probe/APP(11289): E03 探针 v7 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:37:13.825 I/E03Probe/APP(11289): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:37:13.826 I/E03Probe/APP(11289): v7 修复：CarImpl 本身即 ICar（无 getICar()），修复 ISensor/油量/车辆基础信息通道恒为 null
+12-29 16:37:13.869 I/E03Probe/APP(11289): 收到 ADB 触发指令 e03_action=overlay_export
+12-29 16:37:14.023 I/E03Probe/OVERLAY(11289): PROBE_EXPORT file=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/E03Probe/summary.txt bytes=5796 droppedCount=0

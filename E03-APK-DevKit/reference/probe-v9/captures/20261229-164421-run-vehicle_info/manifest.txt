@@ -1,0 +1,31 @@
+采集时间: 2026-12-29 16:44:52
+目录: /d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info
+=== 文件清单（bytes  path） ===
+6671	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/boot-events.txt
+788	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/device.txt
+35152	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/digest.md
+105	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/E03Probe/coords.txt
+6517	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/E03Probe/logs/boot-events.txt
+110820	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/E03Probe/logs/probe-report.txt
+49208	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/E03Probe/logs/probe-summary.txt
+5691	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/E03Probe/summary.txt
+27870	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/logcat-E03Probe.txt
+193	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/manifest.txt
+995	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/overlay-state.txt
+149396	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/probe-report.txt
+62416	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/probe-summary.txt
+99500	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-164421-run-vehicle_info/screenshot.png
+=== sha256 ===
+0ec9809ed8f7bd5a0b5d544741a9a19cc92fc27e823f9b3024c5c2e87b4db69c *./boot-events.txt
+8f9c0134889f54d71c75001b8521b0c06402d7f7c6f739cf820448040bc4373b *./device.txt
+cfeeb70eca488ab61f8dfb9ce33615404d472bac0534c73269dc1fb885106ddd *./digest.md
+fe6b2407a2fd485b1a0b0b7cf2037de1607a596e0d615340f78487aeb0af74ba *./E03Probe/coords.txt
+eccee5f78d269aeffc95bcecab70a231d8a0ba2734e327ec3233754217c15139 *./E03Probe/logs/boot-events.txt
+5c81abaac921d4db13e8d0684027bee330db6411b9d765f9f8b8ed5e180335e3 *./E03Probe/logs/probe-report.txt
+b2a63ebd20ce13b91da1ea9ef58b0917fba591fb33eb5ffc653c69d303afe21a *./E03Probe/logs/probe-summary.txt
+addd0cdf06f103c1a93bdeccc2e20f53b1b06c892046c5baae82b7409e217a7b *./E03Probe/summary.txt
+8b4d5a4524156a507fc50a779faeb18e98e655e80eaaa5e6210f8912317ee771 *./logcat-E03Probe.txt
+fd878ea155f6f1b331bc0821b20de2f70ce631e859bb3d36d1a943a4cfc38469 *./overlay-state.txt
+bdad7132ee8710193ed2bb69a3d1fe73d12cc2b0e47abc8eba66da6275b13ade *./probe-report.txt
+df2f86b01b8205e408c2d749baa7cf7e0eb4e68f0038a0982c7d8d0d70640b36 *./probe-summary.txt
+e27c2186d5e5e81b7212086fd04e8048c11abacefe32ff4c2a8aa29a528e8711 *./screenshot.png

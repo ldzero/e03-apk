@@ -1,0 +1,22 @@
+采集时间: 2026-12-29 17:38:04
+=== appops ===
+SYSTEM_ALERT_WINDOW: allow; time=+40s170ms ago; duration=+14s703ms
+GET_USAGE_STATS: allow; time=+61ms ago
+=== services ===
+  * ServiceRecord{fa8c1eb u0 com.lynkco.e03probe/.BootNotificationListener}
+  * ServiceRecord{ec5eb01 u0 com.lynkco.e03probe/.BootAccessibilityService}
+  * ServiceRecord{4128819 u0 com.lynkco.e03probe/.OverlayService}
+    intent={cmp=com.lynkco.e03probe/.OverlayService}
+    isForeground=true foregroundId=1002 foregroundNoti=Notification(channel=e03_overlay_service pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x62 color=0x00000000 vis=PRIVATE)
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=5
+=== windows (e03probe / overlay) ===
+  Window #5 Window{b9e8d14 u0 com.lynkco.e03probe/com.lynkco.e03probe.MainActivity}:
+    mOwnerUid=10022 mShowToOwnerOnly=true package=com.lynkco.e03probe appop=NONE
+    mBaseLayer=21000 mSubLayer=0    mToken=AppWindowToken{8c7f3a1 token=Token{d589008 ActivityRecord{b7857fa u0 com.lynkco.e03probe/.MainActivity t5726}}}
+    mAppToken=AppWindowToken{8c7f3a1 token=Token{d589008 ActivityRecord{b7857fa u0 com.lynkco.e03probe/.MainActivity t5726}}}
+    WindowStateAnimator{69354e1 com.lynkco.e03probe/com.lynkco.e03probe.MainActivity}:
+      mSurface=Surface(name=com.lynkco.e03probe/com.lynkco.e03probe.MainActivity)/@0x79de206
+  mObscuringWindow=Window{b9e8d14 u0 com.lynkco.e03probe/com.lynkco.e03probe.MainActivity}
+=== boot_count / elapsed ===
+2237
+2582.39 7953.94

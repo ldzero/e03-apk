@@ -1,0 +1,5 @@
+12-29 16:29:58.009 I/E03Probe/APP( 9008): E03 探针 v6 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:29:58.009 I/E03Probe/APP( 9008): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:29:58.009 I/E03Probe/APP( 9008): v6 新增：三框浮窗覆盖探针（2038/标定模式/坐标持久化/开机自启/仅桌面显示与白名单隐藏/诊断导出）
+12-29 16:29:58.063 I/E03Probe/APP( 9008): 收到 ADB 触发指令 e03_action=adapt_api
+12-29 16:29:58.117 W/E03Probe/APP( 9008): 未知 e03_action=adapt_api

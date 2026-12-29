@@ -1,0 +1,31 @@
+2026-12-29 16:23:24 [OVERLAY] STATUS 三框浮窗探针状态 悬浮窗权限=已授 | BOOT_COUNT=2236 | 服务=未运行 | 浮窗=未添加 最近开机广播：(尚未收到开机广播) 模式=outline | 仅桌面显示=开 | 强制显示=关 | 自启开关=开 前台判定：usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true 坐标：media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720 屏幕=1280x720 density=1.0 dpi=160 ADB 授权：adb shell appops set com.lynkco.e03probe SYSTEM_ALERT_WINDOW allow 使用情况访问：adb shell appops set com.lynkco.e03probe GET_USAGE_STATS allow（或在系统设置中手动开启） 
+2026-12-29 16:23:25 [OVERLAY] SERVICE_CREATED pid=6887 overlayPerm=true
+2026-12-29 16:23:25 [OVERLAY] OVERLAY_ADDED screen=1280x720 mode=outline coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+2026-12-29 16:23:25 [OVERLAY] OVERLAY_REMOVED coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+2026-12-29 16:23:25 [OVERLAY] VISIBILITY show=false reason=not_launcher:com.lynkco.e03probe foregroundHint={usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true}
+2026-12-29 16:23:25 [OVERLAY] FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:23:25 [OVERLAY] OVERLAY_ADDED screen=1280x720 mode=outline coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+2026-12-29 16:23:25 [OVERLAY] OVERLAY_REMOVED coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+2026-12-29 16:23:35 [OVERLAY] FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:23:45 [OVERLAY] FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:23:56 [OVERLAY] FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:24:06 [OVERLAY] FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:24:16 [OVERLAY] FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:24:20 [OVERLAY] OVERLAY_ADDED screen=1280x720 mode=outline coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+2026-12-29 16:24:20 [OVERLAY] VISIBILITY show=true reason=launcher_foreground foregroundHint={usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true}
+2026-12-29 16:24:20 [OVERLAY] FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:24:31 [OVERLAY] FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:24:41 [OVERLAY] FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:24:51 [OVERLAY] FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:25:02 [OVERLAY] FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:25:12 [OVERLAY] FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:25:19 [OVERLAY] OVERLAY_REMOVED coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+2026-12-29 16:25:19 [OVERLAY] VISIBILITY show=false reason=not_launcher:com.lynkco.e03probe foregroundHint={usageStatsTop=com.lynkco.e03probe amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true}
+2026-12-29 16:25:19 [OVERLAY] FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:25:20 [OVERLAY] OVERLAY_ADDED screen=1280x720 mode=outline coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+2026-12-29 16:25:20 [OVERLAY] VISIBILITY show=true reason=no_usage_access_fallback foregroundHint={usageStatsTop=null amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true}
+2026-12-29 16:25:20 [OVERLAY] FOREGROUND_HINT usageStatsTop=null amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:25:30 [OVERLAY] FOREGROUND_HINT usageStatsTop=null amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:25:41 [OVERLAY] FOREGROUND_HINT usageStatsTop=null amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+2026-12-29 16:32:57 [NOTIFY] 通知通道测试（5 秒后自动消失）
+2026-12-29 16:33:09 [OVERLAY] STATUS 三框浮窗探针状态 悬浮窗权限=已授 | BOOT_COUNT=2236 | 服务=未运行 | 浮窗=未添加 最近开机广播：(尚未收到开机广播) 模式=outline | 仅桌面显示=开 | 强制显示=关 | 自启开关=开 前台判定：usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true 坐标：media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720 屏幕=1280x720 density=1.0 dpi=160 ADB 授权：adb shell appops set com.lynkco.e03probe SYSTEM_ALERT_WINDOW allow 使用情况访问：adb shell appops set com.lynkco.e03probe GET_USAGE_STATS allow（或在系统设置中手动开启） 

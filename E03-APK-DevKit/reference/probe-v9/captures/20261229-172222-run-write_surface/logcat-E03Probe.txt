@@ -1,0 +1,41 @@
+12-29 17:22:19.831 I/E03Probe/APP(11990): E03 探针 v8 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 17:22:19.831 I/E03Probe/APP(11990): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 17:22:19.831 I/E03Probe/APP(11990): v8 修复：CarImpl 即 ICar；油量/容量按 mL 解释（55000 mL=55 L）；采集脚本逐个拉取 E03Probe 文件
+12-29 17:22:19.881 I/E03Probe/APP(11990): 收到 ADB 触发指令 e03_action=write_surface
+12-29 17:22:19.955 I/E03Probe/WRITE/SURFACE(11990): === 写入能力面只读核查（不调用 setFunctionValue / setCustomizeFunctionValue）===
+12-29 17:22:20.029 I/E03Probe/ADAPT/WATCH(11990): Car.create() = com.ecarx.xui.adaptapi.Car.CarImpl
+12-29 17:22:20.030 I/E03Probe/ADAPT/WATCH(11990): ICarFunction 句柄就绪：com.ecarx.xui.adaptapi.Car.CarFunctionImpl
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990): 写入能力面核查（只读，未调用任何 set*）
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990): 调用方：包名=com.lynkco.e03probe uid=10022
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   权限 android.car.permission.CONTROL_CAR_WINDOWS = 未授
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   权限 ecarx.car.permission.CAR_HVAC = 未授
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   权限 com.android.systemui.permission.PLUGIN = 未授
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   权限 android.permission.SYSTEM_ALERT_WINDOW = 已授
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   权限 android.permission.RECEIVE_BOOT_COMPLETED = 已授
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   权限 android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS = 已授
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   Manifest 声明权限数=9
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990): ICarFunction 实现类=com.ecarx.xui.adaptapi.Car.CarFunctionImpl
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990): 方法面（16 个重载）：
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   getCustomizeFunctionValue(int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   getCustomizeFunctionValue(int,int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   getFunctionValue(int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   getFunctionValue(int,int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   getSupportedFunctionValue(int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   isFunctionSupported(int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   isFunctionSupported(int,int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   isFunctionSupported(int,int,int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   registerFunctionValueWatcher(IFunctionValueWatcher)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   registerFunctionValueWatcher(int,IFunctionValueWatcher)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   registerFunctionValueWatcher(int[],IFunctionValueWatcher)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   setCustomizeFunctionValue(int,float)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   setCustomizeFunctionValue(int,int,float)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   setFunctionValue(int,int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   setFunctionValue(int,int,int)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   unregisterFunctionValueWatcher(IFunctionValueWatcher)
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990):   关键重载：setFunctionValue(2参)=true setFunctionValue(3参)=true setCustomizeFunctionValue(int,int,float)=true
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990): 驾驶模式当前=570491138（舒适） supported=true
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990): 启停当前=0 supported=true
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990): 支持值清单 驾驶模式=[570491137, 570491138, 570491139, 570491140, 570491141, 570491142, 570491143, 570491144, 570491157, 570491152, 570491200]
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990): 支持值清单 启停=[1, 0]
+12-29 17:22:20.037 I/E03Probe/WRITE/SURFACE(11990): 判定：方法是否存在见上；服务端是否放行仍须显式确认后执行受控写入实测（write_drive / write_iss / window_write）
+12-29 17:22:20.038 I/E03Probe/APP(11990): WRITE/SURFACE 完成

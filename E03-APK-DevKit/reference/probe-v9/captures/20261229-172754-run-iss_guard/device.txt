@@ -1,0 +1,22 @@
+采集时间: 2026-12-29 17:28:12
+=== adb devices ===
+List of devices attached
+1EC8DD8A702            device product:e03_high_arm64 model:Lynk___Co device:e03_high_arm64 transport_id:1
+
+=== getprop ===
+ro.build.version.release=10
+ro.build.version.sdk=29
+ro.product.manufacturer=telechips
+ro.product.model=Lynk & Co
+ro.build.display.id=e03_high_arm64-eng 10 20.01.01.233740.240512 691 test-keys
+ro.build.id=20.01.01.233740.240512
+ro.hardware=tcc805x
+=== 探针包信息 ===
+    versionCode=8 minSdk=26 targetSdk=29
+    versionName=8.0-probe
+    firstInstallTime=2026-12-28 17:53:09
+    lastUpdateTime=2026-12-29 16:40:11
+=== 关键 appops / 开机计数 ===
+SYSTEM_ALERT_WINDOW: allow; time=+34m21s849ms ago; duration=+53s737ms
+GET_USAGE_STATS: allow; time=+1s310ms ago
+2237

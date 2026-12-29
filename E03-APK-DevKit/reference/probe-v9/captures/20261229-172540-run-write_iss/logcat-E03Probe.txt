@@ -1,0 +1,74 @@
+12-29 17:23:33.434 I/E03Probe/APP(12380): E03 探针 v8 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 17:23:33.434 I/E03Probe/APP(12380): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 17:23:33.434 I/E03Probe/APP(12380): v8 修复：CarImpl 即 ICar；油量/容量按 mL 解释（55000 mL=55 L）；采集脚本逐个拉取 E03Probe 文件
+12-29 17:23:33.477 I/E03Probe/APP(12380): 收到 ADB 触发指令 e03_action=write_drive
+12-29 17:23:33.534 I/E03Probe/WRITE/DRIVE(12380): === 驾驶模式写入实测（受控：切模式→回读→恢复；已加固前置校验）===
+12-29 17:23:33.600 I/E03Probe/ADAPT/WATCH(12380): Car.create() = com.ecarx.xui.adaptapi.Car.CarImpl
+12-29 17:23:33.601 I/E03Probe/ADAPT/WATCH(12380): ICarFunction 句柄就绪：com.ecarx.xui.adaptapi.Car.CarFunctionImpl
+12-29 17:23:33.608 I/E03Probe/WRITE/DRIVE(12380): 写前模式=570491138 目标=570491139
+12-29 17:23:33.611 I/E03Probe/WRITE/DRIVE(12380): 写入 func=570491136 value=570491139 → 两参 返回=true
+12-29 17:23:33.731 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=537002240 zone=1 value=0
+12-29 17:23:33.739 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.739 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:23:33.740 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.741 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.741 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.742 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.742 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.742 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.743 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.743 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=570491137
+12-29 17:23:33.744 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.792 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:33.792 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:23:35.613 I/E03Probe/WRITE/DRIVE(12380): 写入 func=570491136 value=570491138 → 两参 返回=true
+12-29 17:23:35.633 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=537002240 zone=1 value=1
+12-29 17:23:35.633 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:23:35.634 I/E03Probe/WRITE/CB(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 驾驶模式写入实测（已显式确认，已加固前置校验）
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 写前模式=570491138（舒适）
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 前置校验：目标=570491139（运动） 支持值清单判定=包含 isFunctionSupported=true
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 目标=570491139（运动）
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 写入返回：两参 返回=true
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 回读模式=570491139（运动） 生效=是
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 恢复原模式写入返回：两参 返回=true
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 恢复回读=570491138（舒适） 恢复成功=是
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 期间回调 128 次：
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=537002240 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=570491137
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=537002240 zone=1 value=1
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 
+12-29 17:23:37.616 I/E03Probe/WRITE/DRIVE(12380): 判定：普通 APK 驾驶模式写入=放行（写入生效，已恢复原模式）
+12-29 17:23:37.616 I/E03Probe/APP(12380): WRITE/DRIVE 完成
+12-29 17:25:34.022 I/E03Probe/APP(12936): E03 探针 v8 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 17:25:34.022 I/E03Probe/APP(12936): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 17:25:34.022 I/E03Probe/APP(12936): v8 修复：CarImpl 即 ICar；油量/容量按 mL 解释（55000 mL=55 L）；采集脚本逐个拉取 E03Probe 文件
+12-29 17:25:34.078 I/E03Probe/APP(12936): 收到 ADB 触发指令 e03_action=write_iss
+12-29 17:25:34.133 I/E03Probe/WRITE/ISS(12936): === 启停关闭写入实测（受控：写 0→回读；仅两参；已加固）===
+12-29 17:25:34.190 I/E03Probe/ADAPT/WATCH(12936): Car.create() = com.ecarx.xui.adaptapi.Car.CarImpl
+12-29 17:25:34.190 I/E03Probe/ADAPT/WATCH(12936): ICarFunction 句柄就绪：com.ecarx.xui.adaptapi.Car.CarFunctionImpl
+12-29 17:25:34.199 I/E03Probe/WRITE/ISS(12936): 写入 func=537002240 value=0 → 两参 返回=true
+12-29 17:25:35.702 I/E03Probe/WRITE/ISS(12936): 写入 func=537002240 value=1 → 两参 返回=true
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 启停关闭写入实测（已显式确认，已加固前置校验）
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 写前启停=1（0=关闭 1=开启）
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 前置校验：isFunctionSupported=true 支持值清单含0=是
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 写入返回（两参）：两参 返回=true
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 回读启停=0 已确认关闭=是
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 原状态为开启，恢复写入 1 返回=两参 返回=true
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 恢复回读启停=1 恢复成功=是
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 判定：普通 APK 启停写入=放行且已确认关闭
+12-29 17:25:36.908 I/E03Probe/APP(12936): WRITE/ISS 完成

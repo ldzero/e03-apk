@@ -1,0 +1,89 @@
+12-29 17:25:34.022 I/E03Probe/APP(12936): E03 探针 v8 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 17:25:34.022 I/E03Probe/APP(12936): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 17:25:34.022 I/E03Probe/APP(12936): v8 修复：CarImpl 即 ICar；油量/容量按 mL 解释（55000 mL=55 L）；采集脚本逐个拉取 E03Probe 文件
+12-29 17:25:34.078 I/E03Probe/APP(12936): 收到 ADB 触发指令 e03_action=write_iss
+12-29 17:25:34.133 I/E03Probe/WRITE/ISS(12936): === 启停关闭写入实测（受控：写 0→回读；仅两参；已加固）===
+12-29 17:25:34.190 I/E03Probe/ADAPT/WATCH(12936): Car.create() = com.ecarx.xui.adaptapi.Car.CarImpl
+12-29 17:25:34.190 I/E03Probe/ADAPT/WATCH(12936): ICarFunction 句柄就绪：com.ecarx.xui.adaptapi.Car.CarFunctionImpl
+12-29 17:25:34.199 I/E03Probe/WRITE/ISS(12936): 写入 func=537002240 value=0 → 两参 返回=true
+12-29 17:25:35.702 I/E03Probe/WRITE/ISS(12936): 写入 func=537002240 value=1 → 两参 返回=true
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 启停关闭写入实测（已显式确认，已加固前置校验）
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 写前启停=1（0=关闭 1=开启）
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 前置校验：isFunctionSupported=true 支持值清单含0=是
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 写入返回（两参）：两参 返回=true
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 回读启停=0 已确认关闭=是
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 原状态为开启，恢复写入 1 返回=两参 返回=true
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 恢复回读启停=1 恢复成功=是
+12-29 17:25:36.907 I/E03Probe/WRITE/ISS(12936): 判定：普通 APK 启停写入=放行且已确认关闭
+12-29 17:25:36.908 I/E03Probe/APP(12936): WRITE/ISS 完成
+12-29 17:26:49.842 I/E03Probe/APP(13351): E03 探针 v8 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 17:26:49.842 I/E03Probe/APP(13351): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 17:26:49.842 I/E03Probe/APP(13351): v8 修复：CarImpl 即 ICar；油量/容量按 mL 解释（55000 mL=55 L）；采集脚本逐个拉取 E03Probe 文件
+12-29 17:26:49.886 I/E03Probe/APP(13351): 收到 ADB 触发指令 e03_action=iss_guard
+12-29 17:26:49.964 I/E03Probe/WRITE/ISS_GUARD(13351): === 启停防联动守护 60s（读到 1 即写回 0；已加固）===
+12-29 17:26:50.028 I/E03Probe/ADAPT/WATCH(13351): Car.create() = com.ecarx.xui.adaptapi.Car.CarImpl
+12-29 17:26:50.029 I/E03Probe/ADAPT/WATCH(13351): ICarFunction 句柄就绪：com.ecarx.xui.adaptapi.Car.CarFunctionImpl
+12-29 17:26:50.045 I/E03Probe/WRITE/ISS_GUARD(13351): 写入 func=537002240 value=0 → 两参 返回=true
+12-29 17:26:50.188 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=537002240 zone=1 value=1
+12-29 17:26:50.195 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:26:50.196 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:26:50.196 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:26:50.197 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:26:50.197 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:26:50.197 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:26:50.198 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:26:50.198 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:26:50.199 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:26:50.199 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=570491137
+12-29 17:26:50.199 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:26:50.248 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=537002240 zone=1 value=0
+12-29 17:27:08.103 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=537002240 zone=1 value=1
+12-29 17:27:08.103 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:27:08.104 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:08.391 I/E03Probe/WRITE/ISS_GUARD(13351): 驾驶模式变化：570491138 -> 570491137
+12-29 17:27:08.392 I/E03Probe/WRITE/ISS_GUARD(13351): 写入 func=537002240 value=0 → 两参 返回=true
+12-29 17:27:08.410 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=537002240 zone=1 value=0
+12-29 17:27:13.878 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=537002240 zone=1 value=1
+12-29 17:27:13.878 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:13.879 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:27:14.208 I/E03Probe/WRITE/ISS_GUARD(13351): 驾驶模式变化：570491137 -> 570491138
+12-29 17:27:14.209 I/E03Probe/WRITE/ISS_GUARD(13351): 写入 func=537002240 value=0 → 两参 返回=true
+12-29 17:27:14.241 I/E03Probe/WRITE/CB(13351): onFunctionValueChanged func=537002240 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 启停防联动守护 60s（已加固：仅两参、写前校验 supported、最多写 3 次）
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 前置校验：isFunctionSupported=true 支持值清单含0=是
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 初始启停=1
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 轮询=115 次，驾驶模式变化=2 次
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 启停读到 1 次数=3，写回尝试=3，写返回 true=3，回读确认 0=3 次
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 启停读到 1 → 写回 0 返回=两参 返回=true
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351):   写回后回读启停=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 驾驶模式变化：570491138 -> 570491137（经济）
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 启停读到 1 → 写回 0 返回=两参 返回=true
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351):   写回后回读启停=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 驾驶模式变化：570491137 -> 570491138（舒适）
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 启停读到 1 → 写回 0 返回=两参 返回=true
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351):   写回后回读启停=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 结束启停=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 回调总数=134
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=537002240 zone=1 value=1
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=570491137
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=537002240 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=537002240 zone=1 value=1
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=537002240 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=537002240 zone=1 value=1
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=570491136 zone=1 value=1
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): onFunctionValueChanged func=537002240 zone=1 value=0
+12-29 17:27:50.109 I/E03Probe/WRITE/ISS_GUARD(13351): 判定：纠正闭环：启停每次变 1 均被写回 0 并回读确认 → 自动启停不随模式变化可成立；注意：初始为开启，守护后启停保持关闭，如需恢复请手动开启或再写 1
+12-29 17:27:50.110 I/E03Probe/APP(13351): WRITE/ISS_GUARD 完成

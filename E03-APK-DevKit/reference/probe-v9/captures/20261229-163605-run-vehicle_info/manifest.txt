@@ -1,0 +1,21 @@
+采集时间: 2026-12-29 16:36:35
+目录: /d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info
+=== 文件清单（bytes  path） ===
+6363	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info/boot-events.txt
+789	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info/device.txt
+33926	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info/digest.md
+18516	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info/logcat-E03Probe.txt
+193	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info/manifest.txt
+998	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info/overlay-state.txt
+101737	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info/probe-report.txt
+44936	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info/probe-summary.txt
+100446	/d/data/test/聊天记录导出/temp_20261229_01/e03-readonly-probe-v2/captures/20261229-163605-run-vehicle_info/screenshot.png
+=== sha256 ===
+e6da78f7d4bb1cade9e6ca75d5822ea3304f2a4696bd68edab7e3b3d815576e8 *./boot-events.txt
+03e60cfa6401f5a226f37a2a02fec329205c30e4e61f64ca00b81a5271d7b1e9 *./device.txt
+9c7c9c8abc605d565f27b840d4f4e8e3822a1e4e38e6f2a5c19dd227def05b2d *./digest.md
+7a3e067c226b88c5c11731d35b3e92bb780695a44a211d5b00899031f851dd52 *./logcat-E03Probe.txt
+44aea815906042d3a47d6e4920aaa4833ade239c8f10626d835824fe03853f16 *./overlay-state.txt
+ca8fbe75d232d3f4a44d28665a2fec68b25d410ffb822f90f23ba510bc7657a8 *./probe-report.txt
+26b15899b959e3ea87987e757804dc447fc7f1b113d9794644b491e9a65dd00b *./probe-summary.txt
+fb18d97f4ea6def62915e95cf02b232e2679e4a2a02a3e22dbb51023fe07fe1c *./screenshot.png

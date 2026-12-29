@@ -1,0 +1,16 @@
+Filesystem            Size  Used Avail Use% Mounted on
+tmpfs                 2.9G  668K  2.9G   1% /dev
+tmpfs                 2.9G     0  2.9G   0% /mnt
+tmpfs                 2.9G     0  2.9G   0% /apex
+/dev/block/mmcblk0p8  2.9G  2.8G   69M  98% /
+/dev/block/mmcblk0p10 1.4G  261M  1.1G  18% /vendor
+/dev/block/mmcblk0p14 125M  120K  124M   1% /cache
+/dev/block/mmcblk0p42  21G  3.2G   18G  16% /data
+/dev/block/mmcblk0p41 129M  144K  129M   1% /metadata
+/dev/block/mmcblk0p19 976M  238M  738M  25% /ivres
+/dev/block/mmcblk0p23 3.7M   68K  3.6M   2% /lcfg
+/dev/block/mmcblk0p27  15G  195M   15G   2% /map
+/dev/block/mmcblk0p26  93M   60K   93M   1% /privatedata
+/dev/block/mmcblk0p25 7.8G   18M  7.7G   1% /swdl
+/data/media            21G  3.7G   17G  18% /mnt/runtime/default/emulated
+/dev/block/mmcblk0p39 488M  168M  320M  35% /subcorehome

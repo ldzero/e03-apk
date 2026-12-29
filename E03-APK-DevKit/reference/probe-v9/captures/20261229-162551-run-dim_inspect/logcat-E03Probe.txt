@@ -1,0 +1,46 @@
+12-29 16:23:56.273 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:24:06.555 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:24:16.873 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=com.lynkco.e03probe whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:24:20.715 I/E03Probe/OVERLAY( 6887): OVERLAY_ADDED screen=1280x720 mode=outline coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+12-29 16:24:20.716 I/E03Probe/OVERLAY( 6887): VISIBILITY show=true reason=launcher_foreground foregroundHint={usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true}
+12-29 16:24:20.720 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:24:31.150 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:24:41.485 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:24:51.845 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:25:02.296 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:25:12.662 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=ecarx.launcher3 amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:25:19.736 I/E03Probe/OVERLAY( 6887): OVERLAY_REMOVED coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+12-29 16:25:19.737 I/E03Probe/OVERLAY( 6887): VISIBILITY show=false reason=not_launcher:com.lynkco.e03probe foregroundHint={usageStatsTop=com.lynkco.e03probe amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true}
+12-29 16:25:19.738 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=com.lynkco.e03probe amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:25:20.305 I/E03Probe/OVERLAY( 6887): OVERLAY_ADDED screen=1280x720 mode=outline coords=media=8,48,374,581; nav=390,48,499,581; info=897,48,375,581 | topInset=48 bottomInset=91 screen=1280x720
+12-29 16:25:20.306 I/E03Probe/OVERLAY( 6887): VISIBILITY show=true reason=no_usage_access_fallback foregroundHint={usageStatsTop=null amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true}
+12-29 16:25:20.307 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=null amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:25:30.728 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=null amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:25:41.133 I/E03Probe/OVERLAY( 6887): FOREGROUND_HINT usageStatsTop=null amTop=ecarx.launcher3 whitelistHit=false launcherPkg=ecarx.launcher3 usageAccess=true
+12-29 16:25:48.802 I/E03Probe/APP( 7643): E03 探针 v6 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:25:48.802 I/E03Probe/APP( 7643): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:25:48.802 I/E03Probe/APP( 7643): v6 新增：三框浮窗覆盖探针（2038/标定模式/坐标持久化/开机自启/仅桌面显示与白名单隐藏/诊断导出）
+12-29 16:25:48.846 I/E03Probe/APP( 7643): 收到 ADB 触发指令 e03_action=dim_inspect
+12-29 16:25:48.902 I/E03Probe/DIM( 7643): === DIM 仪表数据通道只读探测（不调用任何 update*/notify*/set*）===
+12-29 16:25:48.902 I/E03Probe/DIM( 7643): DimInteraction 类可见：是
+12-29 16:25:48.909 I/E03Probe/DIM( 7643): DimInteraction.create() = com.ecarx.xui.adaptapi.diminteraction.DimInteractionImpl
+12-29 16:25:48.910 I/E03Probe/DIM( 7643): 连接回调 onConnected
+12-29 16:25:48.910 I/E03Probe/DIM( 7643): registerConnectWatcher 成功
+12-29 16:25:48.910 I/E03Probe/DIM( 7643): connect() 调用完成
+12-29 16:25:48.910 I/E03Probe/DIM( 7643): 连接状态 connected=true
+12-29 16:25:48.912 I/E03Probe/DIM( 7643): disconnect() 完成
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): DIM 仪表数据通道只读探测
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): DimInteraction 类可见=是（com.ecarx.xui.adaptapi.diminteraction.DimInteraction）
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): 方法面：[getClimateInteraction(), getContactsInteraction(), getMediaInteraction(), getNaviInteraction(), getPhoneCallInteraction(), getShowPresentationOption(), getSupportedRankingType(), getVrInteraction(), registerInteractionCallback(IInteractionCallback), setPresentationToDimSwitch(int,String,String,boolean), unregisterInteractionCallback(IInteractionCallback), updateAvgFuleRanking(int,String)]
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): 常量：APP_TYPE_AMAP=1, APP_TYPE_DEFAULT=0, APP_TYPE_NAVI=?, APP_TYPE_MEDIA=?, APP_TYPE_PHONECALL=?, SHOW_PRESENTATION_ALWAYS=2, SHOW_PRESENTATION_NAVI_ROUTE=1, SHOW_PRESENTATION_NEVER=3
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): 绑定=connect() 已调用，connected=true
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): getNaviInteraction=非null（com.ecarx.xui.adaptapi.diminteraction.NaviInteractionImpl）
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): getMediaInteraction=非null（com.ecarx.xui.adaptapi.diminteraction.MediaInteractionImpl）
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): getPhoneCallInteraction=非null（com.ecarx.xui.adaptapi.diminteraction.PhoneCallInteractionImpl）
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): getContactsInteraction=非null（com.ecarx.xui.adaptapi.diminteraction.ContactsInteractionImpl）
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): getClimateInteraction=非null（com.ecarx.xui.adaptapi.diminteraction.ClimateInteractionImpl）
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): getVrInteraction=非null（com.ecarx.xui.adaptapi.diminteraction.VrInteractionImpl）
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): getShowPresentationOption=-1
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): getSupportedRankingType=-1
+12-29 16:25:48.913 I/E03Probe/DIM( 7643): 判定：至少 6 个通道可获取 → 普通 APK 有机会向仪表推送数据；下一步用「监听 DIM 回调与方向盘切换」验证回调/切换事件是否分发给本应用
+12-29 16:25:48.913 I/E03Probe/APP( 7643): DIM 完成

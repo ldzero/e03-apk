@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<policy>
+	<package name="android" earlyboot="true" />
+	<package name="com.ecarx.theme.service" earlyboot="true" />
+	<package name="com.ecarx.sdk.openapi" earlyboot="true" />
+	<package name="com.android.bluetooth" earlyboot="true" />
+	<package name="com.android.systemui" earlyboot="true" />
+	<package name="com.android.car" earlyboot="true" />
+	<package name="com.ecarx.car" earlyboot="true" />
+	<package name="WebViewLoader-armeabi-v7a" earlyboot="true" />
+	<package name="WebViewLoader-arm64-v8a" earlyboot="true" />
+	<package name="com.android.networkstack" earlyboot="true" />
+	<package name="ecarx.powersomeip.service" earlyboot="true" />
+	<package name="com.ecarx.temservice" earlyboot="true" />
+	<package name="com.ecarx.car.avm.service" earlyboot="true" />
+	<package name="ecarx.notify.service" earlyboot="true" />
+	<package name="ecarx.xsf.inputservice" earlyboot="true" />
+	<package name="com.ecarx.settings" earlyboot="false" />
+	<package name="ecarx.systemmode.service" earlyboot="true" />
+	<package name="com.ecarx.camera" earlyboot="false" />
+	<package name="com.android.phone" earlyboot="true" />
+	<package name="com.ecarx.xui.partialwindow" earlyboot="true" />
+	<package name="com.ecarx.car.audio.service" earlyboot="true" />
+	<package name="com.ecarx.fallbackhome" earlyboot="true" />
+	<package name="com.ecarx.temservice" earlyboot="true" />
+	<package name="android.ext.services" earlyboot="true" />
+	<package name="android.car.usb.handler" earlyboot="true" />
+	<package name="ecarx.xsf.gkuiservice" earlyboot="true" />
+	<package name="ecarx.xsf.gestureservice" earlyboot="false" />
+	<package name="com.chima.vulcan" earlyboot="true" />
+	<package name="com.ecarx.bluetooth.launcher" earlyboot="true" />
+	<package name="com.ecarx.ui_interaction" earlyboot="false" />
+	<package name="ecarx.lcfg.service" earlyboot="true" />
+	<package name="com.android.se" earlyboot="true" />
+	<package name="ecarx.pki.autoinstall" earlyboot="false" />
+	<package name="com.ecarx.xcttsengine" earlyboot="true" />
+	<package name="com.ecarx.dim_interaction" earlyboot="true" />
+	<package name="ecarx.dtc.service" earlyboot="true" />
+	<package name="com.ecarx.xcttsservice" earlyboot="true" />
+	<package name="ecarx.csd.service" earlyboot="true" />
+	<package name="com.ecarx.hvac" earlyboot="false" />
+	<package name="com.ecarx.push" earlyboot="true" />
+	<package name="com.ecarx.xiaoka.carcontrol" earlyboot="false" />
+	<package name="com.ecarx.smartscene" earlyboot="true" />
+	<package name="com.ecarx.hmi" earlyboot="true" />
+	<package name="ecarx.naviservice" earlyboot="true" />
+	<package name="com.android.smspush" earlyboot="true" />
+	<package name="ecarx.xsf.notificationcenter" earlyboot="true" />
+	<package name="com.ecarx.providers.ext.settings" earlyboot="true" />
+	<package name="com.android.providers.downloads" earlyboot="true" />
+	<package name="com.android.providers.media" earlyboot="true" />
+	<package name="com.android.providers.contacts" earlyboot="true" />
+	<package name="ecarx.launcher3" earlyboot="true" />
+	<package name="com.android.permissioncontroller" earlyboot="true" />
+	<package name="com.huawei.hms.kitframework" earlyboot="true" />
+	<package name="com.huawei.hiviewlite" earlyboot="true" />
+	<package name="com.huawei.dmsdpdevice" earlyboot="true" />
+	<package name="com.huawei.nearby" earlyboot="true" />
+	<package name="com.huawei.hisight" earlyboot="true" />
+	<package name="com.autonavi.amapauto" earlyboot="true" />
+	<package name="com.ecarx.smartcloud" earlyboot="true" />
+	<package name="com.ecarx.naviwidget" earlyboot="true" />
+	<package name="ecarx.xsf.widget" earlyboot="true" />
+	<package name="com.ecarx.mycar" earlyboot="true" />
+	<package name="ecarx.membercenter" earlyboot="true" />
+
+
+</policy>

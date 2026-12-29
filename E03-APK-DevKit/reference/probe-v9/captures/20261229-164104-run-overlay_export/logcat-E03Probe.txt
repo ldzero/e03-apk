@@ -1,0 +1,40 @@
+12-29 16:40:17.338 I/E03Probe/APP(12127): E03 探针 v8 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:40:17.338 I/E03Probe/APP(12127): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:40:17.338 I/E03Probe/APP(12127): v8 修复：CarImpl 即 ICar；油量/容量按 mL 解释（55000 mL=55 L）；采集脚本逐个拉取 E03Probe 文件
+12-29 16:40:17.382 I/E03Probe/APP(12127): 收到 ADB 触发指令 e03_action=fuel_info
+12-29 16:40:17.443 I/E03Probe/FUEL(12127): === 剩余油量（油箱实际油量）只读探测 ===
+12-29 16:40:17.493 I/E03Probe/VEH/INFO(12127): Car.create() 成功
+12-29 16:40:17.495 I/E03Probe/FUEL(12127): 油量原始值 [SENSOR_TYPE_FUEL_LEVEL=1050112] raw=22000.0 supported=active(true)
+12-29 16:40:17.496 I/E03Probe/FUEL(12127): 油箱容量 [FLT_INFO_FUEL_CAPACITY=2097408]=55000.0 L
+12-29 16:40:17.497 I/E03Probe/FUEL(12127): 续航 [SENSOR_TYPE_ENDURANCE_MILEAGE=1050624] raw=0.0
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 剩余油量（油箱实际油量）只读探测
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 油量原始值 [SENSOR_TYPE_FUEL_LEVEL=1050112] raw=22000.0 supported=active(true)
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 油箱容量 [FLT_INFO_FUEL_CAPACITY=2097408]=55000.0 L
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 续航 [SENSOR_TYPE_ENDURANCE_MILEAGE=1050624] raw=0.0
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 潜在续航 [TYPE_POTENTIAL_ENDURANCE_MILEAGE=4211456] raw=0.0
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 瞬时油耗 [TYPE_INS_FUEL_CONSUMPTION=4194816] raw=0.0
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 平均油耗 [TYPE_AVG_FUEL_CONSUMPTION=4194560] raw=0.0
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 单次点火平均油耗 [TYPE_AVG_FUEL_CONSUMPTION_ONE_IGNITION=4195072] raw=0.0
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 行程油耗 [getTripFuelConsumption]=0.0
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): 累计平均油耗 [getAvgFuelConsumption]=0.0
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): --- 换算候选（仅参考，单位/缩放需与仪表、官方 App 对照）---
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   按 mL 解释（容量 55000.0 mL = 55.0 L）：剩余 22.0 L，占容量 40.0%
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): --- Android CarPropertyManager（FUEL_LEVEL / INFO_FUEL_CAPACITY / RANGE_REMAINING 等）---
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   FUEL_LEVEL(0x11600307)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   INFO_FUEL_CAPACITY(0x11600104)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   FUEL_CAPACITY：常量不存在
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   RANGE_REMAINING(0x11600308)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   FUEL_LEVEL_LOW(0x11200405)=无可用读取方法（getProperty/getFloatProperty/getIntProperty）
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   INSTANT_FUEL_ECONOMY：常量不存在
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   AVG_FUEL_ECONOMY：常量不存在
+12-29 16:40:17.876 I/E03Probe/FUEL(12127): --- 判定 ---
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   本地油量原始值可读=是
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   油箱容量可读=是
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   本地换算：剩余约 22.0 L / 油箱 55.0 L（占 40.0%）
+12-29 16:40:17.876 I/E03Probe/FUEL(12127):   结论：车机本地 ISensor 已返回油量原始值，可按上方候选换算剩余升数；请与官方 App 显示的升数对照确定正确缩放。
+12-29 16:40:17.876 I/E03Probe/APP(12127): FUEL 完成
+12-29 16:41:01.282 I/E03Probe/APP(12420): E03 探针 v8 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:41:01.282 I/E03Probe/APP(12420): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:41:01.282 I/E03Probe/APP(12420): v8 修复：CarImpl 即 ICar；油量/容量按 mL 解释（55000 mL=55 L）；采集脚本逐个拉取 E03Probe 文件
+12-29 16:41:01.343 I/E03Probe/APP(12420): 收到 ADB 触发指令 e03_action=overlay_export
+12-29 16:41:01.516 I/E03Probe/OVERLAY(12420): PROBE_EXPORT file=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/E03Probe/summary.txt bytes=5796 droppedCount=0

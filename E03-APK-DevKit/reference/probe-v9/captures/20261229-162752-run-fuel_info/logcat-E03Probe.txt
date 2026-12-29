@@ -1,0 +1,54 @@
+12-29 16:26:27.799 I/E03Probe/APP( 7880): E03 探针 v6 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:26:27.800 I/E03Probe/APP( 7880): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:26:27.800 I/E03Probe/APP( 7880): v6 新增：三框浮窗覆盖探针（2038/标定模式/坐标持久化/开机自启/仅桌面显示与白名单隐藏/诊断导出）
+12-29 16:26:27.846 I/E03Probe/APP( 7880): 收到 ADB 触发指令 e03_action=map_inspect
+12-29 16:26:27.901 I/E03Probe/MAP( 7880): === 内置高德与车机能力只读探测 ===
+12-29 16:26:28.220 I/E03Probe/MAP( 7880): 内置高德与车机能力只读探测
+12-29 16:26:28.220 I/E03Probe/MAP( 7880): ABI=arm64-v8a,armeabi-v7a,armeabi CPU_ABI=arm64-v8a
+12-29 16:26:28.220 I/E03Probe/MAP( 7880): 内存：total=6082MB avail=2020MB lowMemory=false
+12-29 16:26:28.220 I/E03Probe/MAP( 7880): 运行时最大堆=96MB
+12-29 16:26:28.220 I/E03Probe/MAP( 7880): 数据分区：total=21GB avail=17GB
+12-29 16:26:28.220 I/E03Probe/MAP( 7880): 应用商店/OTA/更新候选包（8 个）：[com.telechips.android.systemupdater, com.ecarx.usbtoota, ecarx.upgrade.theme, com.ecarx.eas.otaservice, com.ecarx.appstore.theme, com.android.dreams.phototable, com.ecarx.appstore, ecarx.upgrade]
+12-29 16:26:28.220 I/E03Probe/MAP( 7880): 高德/Amap 相关包（1 个）
+12-29 16:26:28.220 I/E03Probe/MAP( 7880): 【com.autonavi.amapauto】
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   versionName=6.1.7.604191 versionCode=13019118 minSdk=14 targetSdk=23
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   uid=10031 sharedUserId=null
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   sourceDir=/system/priv-app/AutoAmap/AutoAmap.apk
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   dataDir=/data/user/0/com.autonavi.amapauto
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   system=true updatedSystemApp=false privileged=true persistent=false
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   installerPackage=null
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   signatures=b36c0b80cb2417e7fe4c3df01a2d163a7d8443604dd276a2bc1ab0d325102e3e
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   权限：请求=25 授予=24
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   关键权限：
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.ACCESS_NETWORK_STATE=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.READ_PHONE_STATE=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.ACCESS_LOCATION_EXTRA_COMMANDS=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.ACCESS_FINE_LOCATION=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.ACCESS_COARSE_LOCATION=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.SYSTEM_ALERT_WINDOW=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.BLUETOOTH_ADMIN=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.BLUETOOTH=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.ACCESS_BACKGROUND_LOCATION=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.car.permission.CAR_CONTROL_AUDIO_VOLUME=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.car.permission.CAR_VENDOR_EXTENSION=已授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     android.permission.REQUEST_INSTALL_PACKAGES=未授
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   APK 特征扫描（只读）：dex 数=1
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     diminteraction=0
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     DimInteraction=0
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     INaviInteraction=0
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     ecarx=712
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     红绿灯=0
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     红绿灯倒计时=0
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     traffic_light=0
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):     trafficLight=6
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   判定：内置高德引用 ECARX DIM 接口=未发现（可能走其他通道，或 APK 已预编译为 odex/vdex 无法扫描）
+12-29 16:26:28.220 I/E03Probe/MAP( 7880):   红绿灯字样命中=6（仅线索，是否支持红绿灯读秒需以版本/功能实测为准）
+12-29 16:26:28.221 I/E03Probe/APP( 7880): MAP 完成
+12-29 16:27:43.184 I/E03Probe/APP( 8286): E03 探针 v6 启动，Android 10 (API 29)，机型=telechips Lynk & Co，Build=20.01.01.233740.240512
+12-29 16:27:43.185 I/E03Probe/APP( 8286): 报告路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-report.txt，摘要路径=/storage/emulated/0/Android/data/com.lynkco.e03probe/files/probe-summary.txt
+12-29 16:27:43.185 I/E03Probe/APP( 8286): v6 新增：三框浮窗覆盖探针（2038/标定模式/坐标持久化/开机自启/仅桌面显示与白名单隐藏/诊断导出）
+12-29 16:27:43.229 I/E03Probe/APP( 8286): 收到 ADB 触发指令 e03_action=fuel_info
+12-29 16:27:43.311 I/E03Probe/FUEL( 8286): === 剩余油量（油箱实际油量）只读探测 ===
+12-29 16:27:43.373 I/E03Probe/VEH/INFO( 8286): Car.create() 成功
+12-29 16:27:49.380 W/E03Probe/FUEL( 8286): ECARX Car/ICar 不可用，无法读取本地油量接口
+12-29 16:27:49.380 I/E03Probe/APP( 8286): FUEL 完成
