@@ -9,11 +9,11 @@
 |---|---|
 | 当前阶段 | S0 工程骨架（进行中） |
 | 当前任务 | 无 |
-| 下一任务 | `S0-2` 构建、安装与校验脚本 |
-| 代码状态 | `app/` 工程骨架、Manifest、资源、矢量图标已创建；`MainActivity`/`CoreService` 可编译空壳 |
-| 构建状态 | 手动 `aapt2 + javac --release 8 + dx` 通过；`scripts/` 尚未创建 |
+| 下一任务 | `S0-3` 日志模块 |
+| 代码状态 | `app/` 工程骨架与资源已创建；`scripts/` 构建/安装/校验/测试/采集脚本已创建 |
+| 构建状态 | `bash scripts/build.sh` 可用，产出签名 APK；`bash scripts/verify.sh` 通过 |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，**未推送** |
-| 最近提交 | 待提交 S0-1（父提交 `6bb6022`） |
+| 最近提交 | 待提交 S0-2（父提交 `695722b`） |
 
 ## 2. 已完成
 
@@ -21,7 +21,8 @@
 - AI 协作文档：AGENTS、INDEX、STATUS、TASKS、CONTRACTS、RUNBOOK、ENV、TESTPLAN、用例、ADR、追踪矩阵等
 - Git 仓库瘦身：排除 `E03-APK-DevKit/tools/`，`.git` 约 25MB
 - 工具链本地验证：JDK、aapt2、adb、Python 3.10 可用
-- S0-1：`app/` 工程骨架、Manifest、最小资源、矢量图标、`version.properties`；静态构建与红线检查通过
+- S0-1：`app/` 工程骨架、Manifest、最小资源、矢量图标、`version.properties`
+- S0-2：`build.sh`、`install.sh`、`verify.sh`、`test.sh`、`device-check.sh`、`common.sh`；干净构建 -> 签名 APK -> 静态校验通过
 
 ## 3. 待人工确认 / 阻塞
 
@@ -41,16 +42,18 @@
 |---|---|---|
 | 2026-12-29 | 文档基线 | `docs/`、Git 提交 `daa3b37` |
 | 2026-12-29 | S0-1 静态构建/红线 | `docs/evidence/S0/TC-S0-03/20261229-2259/` |
+| 2026-12-29 | S0-2 构建可复现/静态红线 | `docs/evidence/S0/TC-S0-01/20261229-2301/`、`docs/evidence/S0/TC-S0-03/20261229-2301/` |
 
 ## 5. 下一步
 
-1. 执行 `S0-2`：编写 `scripts/build.sh`、`install.sh`、`verify.sh`、`test.sh`、`device-check.sh`，产出签名 APK。
-2. 执行 `S0-3`：实现 `AppLog`/`FileLog`/`Clock` 与 L2 测试。
-3. 按 `docs/tasks/S0.md` 顺序推进 S0-4、S0-5。
+1. 执行 `S0-3`：实现 `AppLog`/`FileLog`/`Clock` 与 L2 测试。
+2. 执行 `S0-4`：`NotificationHelper` + `CoreService` 前台服务空壳。
+3. 执行 `S0-5`：主界面静态骨架（1280×720）。
 
 ## 6. 已知风险提醒
 
 - 当前无 `INTERNET`、无 AndroidX、无 lambda，是硬约束。
 - `E03-APK-DevKit/tools/` 不在 Git 中，异地 clone 后需按 `ENV.md` 恢复。
 - 未验证的能力不得写进 UI 或对外说明。
-- 当前无已连接 ADB 设备；S0-4/S0-5 的 L3 真机项需设备在线后补证。
+- 当前无已连接 ADB 设备；`install.sh` 实机安装与 S0-4/S0-5 的 L3 项需设备在线后补证。
+- `E03-APK-DevKit/env.sh` 导出的 `E03_PYTHON` 指向 WindowsApps `python3`；脚本已改为优先使用 `python` 3.10。
