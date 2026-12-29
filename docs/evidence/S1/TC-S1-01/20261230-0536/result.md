@@ -1,0 +1,21 @@
+# TC-S1-01 车控连接
+
+- 结果：PARTIAL（L1 构建/红线与静态检查通过；L3 真机连接日志、L4 实车待设备）
+- 执行者：AI
+- 时间：2026-12-30 05:36
+- 父提交：`8ab6a79`
+- 已执行：
+  - `bash scripts/build.sh` -> 成功
+  - `bash scripts/verify.sh` -> `VERIFY PASS`
+  - `bash scripts/test.sh` -> `ALL L2 TESTS PASSED`（S0 既有 4 用例）
+- 静态实现核对：
+  - `AdaptApiClient` 使用反射类名与探针 v9 一致：`com.ecarx.xui.adaptapi.car.Car`、`ICarFunction`、`ISensor`、`ICarInfo`、`IConnectable$IConnectWatcher`、`ICarFunction$IFunctionValueWatcher`
+  - `connect()` 异步单线程（daemon `e03-car`），不阻塞调用线程
+  - 连接成功后获取 `ICarFunction` / `ISensor` / `ICarInfo` 并注册连接监听与功能监听
+  - 连接失败与断线使用 1s 起、指数退避、上限 30s 的自动重连
+  - `writeFunction` 在 S1 阶段明确返回 false 并记录日志，未调用 `setFunctionValue`
+  - 无新增权限、无 `INTERNET`、无新依赖
+- 待设备补证（L3/L4）：
+  - `adb logcat -s E03:CAR` 观察 `车控连接成功 fn=... sensor=... carInfo=...`
+  - 断开/恢复车控验证退避重连日志与进程不崩溃
+- 证据文件：`build-output.txt`、`verify-output.txt`、`test-output.txt`
