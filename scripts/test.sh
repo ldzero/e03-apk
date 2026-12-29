@@ -18,7 +18,18 @@ OUT="$ROOT/build/test"
 rm -rf "$OUT"
 mkdir -p "$OUT/classes"
 
-find app/src/main/java app/src/test/java -name '*.java' | sort > "$OUT/sources.txt"
+: > "$OUT/sources.txt"
+# 只编译不依赖 Android/ECARX 的纯逻辑类，避免 L2 依赖 R.java 或设备框架
+while IFS= read -r file; do
+  if grep -qE '^import (android|androidx|com\.ecarx)\.' "$file"; then
+    continue
+  fi
+  printf '%s\n' "$file" >> "$OUT/sources.txt"
+done < <(find app/src/main/java -name '*.java' | sort)
+find app/src/test/java -name '*.java' | sort >> "$OUT/sources.txt"
+if ! find "$TEST_SRC" -name 'TestMain.java' -print -quit | grep -q .; then
+  die "未找到 TestMain.java 测试入口"
+fi
 "$JAVAC_EXE" --release 8 -encoding UTF-8 \
   -cp "$(to_win_path "$ANDROID_JAR");$(to_win_path "$ECARX_JAR")" \
   -d "$OUT/classes" @"$OUT/sources.txt"

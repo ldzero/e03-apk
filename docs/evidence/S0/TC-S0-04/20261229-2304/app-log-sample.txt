@@ -1,0 +1,2 @@
+[2023-11-15 06:13:20.000] I/CORE hello-export
+[2023-11-15 06:13:20.000] E/CORE second-line

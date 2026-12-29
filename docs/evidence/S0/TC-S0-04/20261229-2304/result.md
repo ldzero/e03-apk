@@ -1,0 +1,24 @@
+# TC-S0-04 日志与诊断
+
+- 结果：PARTIAL（L2 通过；ADB pull 待有设备后补证）
+- 执行者：AI（L2）
+- 时间：2026-12-29 23:04
+- 构建：versionName 0.1.0 / versionCode 1（父提交 58440a2 + S0-3 工作区）
+- 设备：桌面 JVM（无 ADB 设备）
+- 前置：`AppLog`、`FileLog`、`Clock` 已实现
+- 步骤：`bash scripts/test.sh` → `bash scripts/build.sh` → `bash scripts/verify.sh`
+- 期望：
+  - 内存环形保留最近 2000 条，注入 Clock 生效
+  - 级别 D/I/W/E 与写操作 `audit(func,before,target,accepted,after,elapsedMs)` 格式正确
+  - 异步写 `files/logs/app.log`；可读回；可导出到 `external/export/`
+  - 单文件超过阈值轮转出 `app.log.1`
+  - 无 lambda/androidx，APK 静态红线通过
+- 实际：
+  - `LogTests: 4 cases passed`、`ALL L2 TESTS PASSED`
+  - 日志样例：`[2023-11-15 06:13:20.000] I/CORE hello-export`
+  - 导出路径（桌面模拟）：`build/test-tmp/export/external/export/e03-log-20231115-061320.txt`
+  - 真机路径约定：`getFilesDir()/logs/app.log`、`getExternalFilesDir(null)/export/e03-log-<时间>.txt`
+  - 轮转阈值测试 80 字节：`app.log.1` 保留 line-0..3，`app.log` 保留 line-4..5
+  - `verify.sh` 输出 `VERIFY PASS`
+- 证据文件：`test-output.txt`、`verify-output.txt`、`build-output.txt`、`app-log-sample.txt`、`export-e03-log-20231115-061320.txt`、`rotated-app.log.1.txt`、`current-app.log.txt`
+- 备注：`scripts/test.sh` 调整为仅编译不依赖 Android/ECARX 的纯逻辑类，避免 L2 依赖 `R.java`；真机 `adb pull` 与 `logcat` 证据由 S0-6 在设备在线后补采
