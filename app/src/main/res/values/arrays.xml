@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="drive_mode_names">
+        <item>经济</item>
+        <item>舒适</item>
+        <item>运动</item>
+    </string-array>
+</resources>

@@ -1,0 +1,17 @@
+== S0-1 static build ==
+2026å¹´12æœˆ29æ—¥ 22:59:03
+Android Asset Packaging Tool (aapt) 2.19-SOONG BUILD NUMBER PLACEHOLDER
+javac 24.0.2
+== aapt2 compile ==
+== aapt2 link ==
+aapt2.exe W 12-29 22:59:04 11664  6320 ApkAssets.cpp:138] resources.arsc in APK 'D:/test/E03-APK-DevKit/E03-APK-DevKit/tools/android-sdk/platforms/android-10/android.jar' is compressed.
+== javac --release 8 ==
+app/src/main/java/com/lynkco/e03app/core/CoreService.java
+app/src/main/java/com/lynkco/e03app/MainActivity.java
+build/s0-1/gen/com/lynkco/e03app/R.java
+¾¯¸æ: [options] Ô´Öµ 8 ÒÑ¹ıÊ±£¬½«ÔÚÎ´À´·¢ĞĞ°æÖĞÉ¾³ı
+¾¯¸æ: [options] Ä¿±êÖµ 8 ÒÑ¹ıÊ±£¬½«ÔÚÎ´À´·¢ĞĞ°æÖĞÉ¾³ı
+¾¯¸æ: [options] ÒªÒş²ØÓĞ¹ØÒÑ¹ıÊ±Ñ¡ÏîµÄ¾¯¸æ, ÇëÊ¹ÓÃ -Xlint:-options¡£
+3 ¸ö¾¯¸æ
+== dx ==
+-rw-r--r-- 1 admin 197609 4.8K 12æœˆ 29 22:59 build/s0-1/dex/classes.dex

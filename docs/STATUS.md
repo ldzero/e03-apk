@@ -7,13 +7,13 @@
 
 | 项 | 值 |
 |---|---|
-| 当前阶段 | S0 工程骨架（未开始） |
+| 当前阶段 | S0 工程骨架（进行中） |
 | 当前任务 | 无 |
-| 下一任务 | `S0-1` 创建 app 工程与资源骨架 |
-| 代码状态 | 无正式代码；资料包与文档已入库 |
-| 构建状态 | 尚无 `scripts/`，不可构建正式 APK |
+| 下一任务 | `S0-2` 构建、安装与校验脚本 |
+| 代码状态 | `app/` 工程骨架、Manifest、资源、矢量图标已创建；`MainActivity`/`CoreService` 可编译空壳 |
+| 构建状态 | 手动 `aapt2 + javac --release 8 + dx` 通过；`scripts/` 尚未创建 |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，**未推送** |
-| 最近提交 | `daa3b37 docs: 建立 AI 开发协作、任务切片与测试文档体系` |
+| 最近提交 | 待提交 S0-1（父提交 `6bb6022`） |
 
 ## 2. 已完成
 
@@ -21,6 +21,7 @@
 - AI 协作文档：AGENTS、INDEX、STATUS、TASKS、CONTRACTS、RUNBOOK、ENV、TESTPLAN、用例、ADR、追踪矩阵等
 - Git 仓库瘦身：排除 `E03-APK-DevKit/tools/`，`.git` 约 25MB
 - 工具链本地验证：JDK、aapt2、adb、Python 3.10 可用
+- S0-1：`app/` 工程骨架、Manifest、最小资源、矢量图标、`version.properties`；静态构建与红线检查通过
 
 ## 3. 待人工确认 / 阻塞
 
@@ -39,15 +40,17 @@
 | 日期 | 任务 | 证据 |
 |---|---|---|
 | 2026-12-29 | 文档基线 | `docs/`、Git 提交 `daa3b37` |
+| 2026-12-29 | S0-1 静态构建/红线 | `docs/evidence/S0/TC-S0-03/20261229-2259/` |
 
 ## 5. 下一步
 
-1. 执行 `S0-1`：创建 `app/` 工程、Manifest、资源骨架、图标。
-2. 执行 `S0-2`：构建脚本与签名，产出可安装 APK。
-3. 按 `docs/tasks/S0.md` 顺序推进。
+1. 执行 `S0-2`：编写 `scripts/build.sh`、`install.sh`、`verify.sh`、`test.sh`、`device-check.sh`，产出签名 APK。
+2. 执行 `S0-3`：实现 `AppLog`/`FileLog`/`Clock` 与 L2 测试。
+3. 按 `docs/tasks/S0.md` 顺序推进 S0-4、S0-5。
 
 ## 6. 已知风险提醒
 
 - 当前无 `INTERNET`、无 AndroidX、无 lambda，是硬约束。
 - `E03-APK-DevKit/tools/` 不在 Git 中，异地 clone 后需按 `ENV.md` 恢复。
 - 未验证的能力不得写进 UI 或对外说明。
+- 当前无已连接 ADB 设备；S0-4/S0-5 的 L3 真机项需设备在线后补证。

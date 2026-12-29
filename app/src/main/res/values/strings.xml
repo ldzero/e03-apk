@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">E03 车机助手</string>
+    <string name="notification_channel_name">核心服务</string>
+    <string name="notification_channel_desc">驾驶模式记忆、启停守护与胎压监测常驻服务</string>
+    <string name="notification_title">E03 车机助手</string>
+    <string name="notification_text">核心服务运行中</string>
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg">#FF06070A</color>
+    <color name="card">#FF0C0E13</color>
+    <color name="surface">#FF11141B</color>
+    <color name="ink">#FFF0F2F4</color>
+    <color name="dim">#73F0F2F4</color>
+    <color name="dimmer">#47F0F2F4</color>
+    <color name="accent">#FF2FE3C8</color>
+    <color name="warn">#FFFF7A45</color>
+    <color name="card_border">#16FFFFFF</color>
+    <color name="track">#14FFFFFF</color>
+    <color name="nav_active_bg">#1F2FE3C8</color>
+    <color name="ic_launcher_background">#FF06070A</color>
+    <color name="transparent">#00000000</color>
+</resources>

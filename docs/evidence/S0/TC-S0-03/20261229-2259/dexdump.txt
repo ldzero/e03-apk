@@ -1,0 +1,601 @@
+Processing 'build/s0-1/dex/classes.dex'...
+Opened 'build/s0-1/dex/classes.dex', DEX version '038'
+Class #0            -
+  Class descriptor  : 'Lcom/lynkco/e03app/MainActivity;'
+  Access flags      : 0x0001 (PUBLIC)
+  Superclass        : 'Landroid/app/Activity;'
+  Interfaces        -
+  Static fields     -
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/MainActivity;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+0006cc:                                        |[0006cc] com.lynkco.e03app.MainActivity.<init>:()V
+0006dc: 7010 0000 0000                         |0000: invoke-direct {v0}, Landroid/app/Activity;.<init>:()V // method@0000
+0006e2: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=6
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/MainActivity; 
+
+  Virtual methods   -
+    #0              : (in Lcom/lynkco/e03app/MainActivity;)
+      name          : 'onCreate'
+      type          : '(Landroid/os/Bundle;)V'
+      access        : 0x0004 (PROTECTED)
+      code          -
+      registers     : 3
+      ins           : 2
+      outs          : 2
+      insns size    : 9 16-bit code units
+0006e4:                                        |[0006e4] com.lynkco.e03app.MainActivity.onCreate:(Landroid/os/Bundle;)V
+0006f4: 6f20 0100 2100                         |0000: invoke-super {v1, v2}, Landroid/app/Activity;.onCreate:(Landroid/os/Bundle;)V // method@0001
+0006fa: 1500 057f                              |0003: const/high16 v0, #int 2131034112 // #7f05
+0006fe: 6e20 0500 0100                         |0005: invoke-virtual {v1, v0}, Lcom/lynkco/e03app/MainActivity;.setContentView:(I)V // method@0005
+000704: 0e00                                   |0008: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=10
+        0x0003 line=11
+        0x0008 line=12
+      locals        : 
+        0x0000 - 0x0009 reg=1 this Lcom/lynkco/e03app/MainActivity; 
+
+  source_file_idx   : 25 (MainActivity.java)
+
+Class #1            -
+  Class descriptor  : 'Lcom/lynkco/e03app/R$array;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Static fields     -
+    #0              : (in Lcom/lynkco/e03app/R$array;)
+      name          : 'drive_mode_names'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/R$array;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+000708:                                        |[000708] com.lynkco.e03app.R$array.<init>:()V
+000718: 7010 1100 0000                         |0000: invoke-direct {v0}, Ljava/lang/Object;.<init>:()V // method@0011
+00071e: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=11
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/R$array; 
+
+  Virtual methods   -
+  source_file_idx   : 26 (R.java)
+
+Class #2            -
+  Class descriptor  : 'Lcom/lynkco/e03app/R$color;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Static fields     -
+    #0              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'accent'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #1              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'bg'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #2              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'card'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #3              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'card_border'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #4              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'dim'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #5              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'dimmer'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #6              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'ic_launcher_background'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #7              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'ink'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #8              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'nav_active_bg'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #9              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'surface'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #10              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'track'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #11              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'transparent'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #12              : (in Lcom/lynkco/e03app/R$color;)
+      name          : 'warn'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/R$color;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+000720:                                        |[000720] com.lynkco.e03app.R$color.<init>:()V
+000730: 7010 1100 0000                         |0000: invoke-direct {v0}, Ljava/lang/Object;.<init>:()V // method@0011
+000736: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=14
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/R$color; 
+
+  Virtual methods   -
+  source_file_idx   : 26 (R.java)
+
+Class #3            -
+  Class descriptor  : 'Lcom/lynkco/e03app/R$dimen;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Static fields     -
+    #0              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'card_min_height'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #1              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'card_padding'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #2              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'card_radius'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #3              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'column_gap_half'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #4              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'content_margin_bottom'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #5              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'content_margin_h'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #6              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'content_margin_top'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #7              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'dot_size'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #8              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'mode_button_height'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #9              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'nav_item_height'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #10              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'nav_width'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #11              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'progress_height'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #12              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'section_lower_min_height'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #13              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'section_min_height'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #14              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'text_body'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #15              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'text_brand'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #16              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'text_caption'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #17              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'text_section'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #18              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'text_title'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #19              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'text_value'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #20              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'top_bar_height'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #21              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'touch_target'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #22              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : 'tyre_box_height'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/R$dimen;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+000738:                                        |[000738] com.lynkco.e03app.R$dimen.<init>:()V
+000748: 7010 1100 0000                         |0000: invoke-direct {v0}, Ljava/lang/Object;.<init>:()V // method@0011
+00074e: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=29
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/R$dimen; 
+
+  Virtual methods   -
+  source_file_idx   : 26 (R.java)
+
+Class #4            -
+  Class descriptor  : 'Lcom/lynkco/e03app/R$drawable;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Static fields     -
+    #0              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : 'bg_capsule'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #1              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : 'bg_card'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #2              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : 'bg_dot_accent'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #3              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : 'bg_dot_muted'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #4              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : 'bg_fuel_track'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #5              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : 'bg_nav_item_active'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #6              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : 'bg_surface_box'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #7              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : 'ic_launcher_foreground'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #8              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : 'ic_stat_e03'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/R$drawable;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+000750:                                        |[000750] com.lynkco.e03app.R$drawable.<init>:()V
+000760: 7010 1100 0000                         |0000: invoke-direct {v0}, Ljava/lang/Object;.<init>:()V // method@0011
+000766: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=54
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/R$drawable; 
+
+  Virtual methods   -
+  source_file_idx   : 26 (R.java)
+
+Class #5            -
+  Class descriptor  : 'Lcom/lynkco/e03app/R$layout;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Static fields     -
+    #0              : (in Lcom/lynkco/e03app/R$layout;)
+      name          : 'activity_main'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/R$layout;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+000768:                                        |[000768] com.lynkco.e03app.R$layout.<init>:()V
+000778: 7010 1100 0000                         |0000: invoke-direct {v0}, Ljava/lang/Object;.<init>:()V // method@0011
+00077e: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=65
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/R$layout; 
+
+  Virtual methods   -
+  source_file_idx   : 26 (R.java)
+
+Class #6            -
+  Class descriptor  : 'Lcom/lynkco/e03app/R$mipmap;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Static fields     -
+    #0              : (in Lcom/lynkco/e03app/R$mipmap;)
+      name          : 'ic_launcher'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/R$mipmap;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+000780:                                        |[000780] com.lynkco.e03app.R$mipmap.<init>:()V
+000790: 7010 1100 0000                         |0000: invoke-direct {v0}, Ljava/lang/Object;.<init>:()V // method@0011
+000796: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=68
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/R$mipmap; 
+
+  Virtual methods   -
+  source_file_idx   : 26 (R.java)
+
+Class #7            -
+  Class descriptor  : 'Lcom/lynkco/e03app/R$string;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Static fields     -
+    #0              : (in Lcom/lynkco/e03app/R$string;)
+      name          : 'app_name'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #1              : (in Lcom/lynkco/e03app/R$string;)
+      name          : 'notification_channel_desc'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #2              : (in Lcom/lynkco/e03app/R$string;)
+      name          : 'notification_channel_name'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #3              : (in Lcom/lynkco/e03app/R$string;)
+      name          : 'notification_text'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #4              : (in Lcom/lynkco/e03app/R$string;)
+      name          : 'notification_title'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/R$string;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+000798:                                        |[000798] com.lynkco.e03app.R$string.<init>:()V
+0007a8: 7010 1100 0000                         |0000: invoke-direct {v0}, Ljava/lang/Object;.<init>:()V // method@0011
+0007ae: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=71
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/R$string; 
+
+  Virtual methods   -
+  source_file_idx   : 26 (R.java)
+
+Class #8            -
+  Class descriptor  : 'Lcom/lynkco/e03app/R$style;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Static fields     -
+    #0              : (in Lcom/lynkco/e03app/R$style;)
+      name          : 'AppTheme'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #1              : (in Lcom/lynkco/e03app/R$style;)
+      name          : 'TextAppearance_E03_Body'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #2              : (in Lcom/lynkco/e03app/R$style;)
+      name          : 'TextAppearance_E03_Brand'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #3              : (in Lcom/lynkco/e03app/R$style;)
+      name          : 'TextAppearance_E03_Caption'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #4              : (in Lcom/lynkco/e03app/R$style;)
+      name          : 'TextAppearance_E03_Section'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #5              : (in Lcom/lynkco/e03app/R$style;)
+      name          : 'TextAppearance_E03_Title'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+    #6              : (in Lcom/lynkco/e03app/R$style;)
+      name          : 'TextAppearance_E03_Value'
+      type          : 'I'
+      access        : 0x0019 (PUBLIC STATIC FINAL)
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/R$style;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+0007b0:                                        |[0007b0] com.lynkco.e03app.R$style.<init>:()V
+0007c0: 7010 1100 0000                         |0000: invoke-direct {v0}, Ljava/lang/Object;.<init>:()V // method@0011
+0007c6: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=78
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/R$style; 
+
+  Virtual methods   -
+  source_file_idx   : 26 (R.java)
+
+Class #9            -
+  Class descriptor  : 'Lcom/lynkco/e03app/R;'
+  Access flags      : 0x0011 (PUBLIC FINAL)
+  Superclass        : 'Ljava/lang/Object;'
+  Interfaces        -
+  Static fields     -
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/R;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+0007c8:                                        |[0007c8] com.lynkco.e03app.R.<init>:()V
+0007d8: 7010 1100 0000                         |0000: invoke-direct {v0}, Ljava/lang/Object;.<init>:()V // method@0011
+0007de: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=10
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/R; 
+
+  Virtual methods   -
+  source_file_idx   : 26 (R.java)
+
+Class #10            -
+  Class descriptor  : 'Lcom/lynkco/e03app/core/CoreService;'
+  Access flags      : 0x0001 (PUBLIC)
+  Superclass        : 'Landroid/app/Service;'
+  Interfaces        -
+  Static fields     -
+  Instance fields   -
+  Direct methods    -
+    #0              : (in Lcom/lynkco/e03app/core/CoreService;)
+      name          : '<init>'
+      type          : '()V'
+      access        : 0x10001 (PUBLIC CONSTRUCTOR)
+      code          -
+      registers     : 1
+      ins           : 1
+      outs          : 1
+      insns size    : 4 16-bit code units
+0007e0:                                        |[0007e0] com.lynkco.e03app.core.CoreService.<init>:()V
+0007f0: 7010 0200 0000                         |0000: invoke-direct {v0}, Landroid/app/Service;.<init>:()V // method@0002
+0007f6: 0e00                                   |0003: return-void
+      catches       : (none)
+      positions     : 
+        0x0000 line=7
+      locals        : 
+        0x0000 - 0x0004 reg=0 this Lcom/lynkco/e03app/core/CoreService; 
+
+  Virtual methods   -
+    #0              : (in Lcom/lynkco/e03app/core/CoreService;)
+      name          : 'onBind'
+      type          : '(Landroid/content/Intent;)Landroid/os/IBinder;'
+      access        : 0x0001 (PUBLIC)
+      code          -
+      registers     : 3
+      ins           : 2
+      outs          : 0
+      insns size    : 2 16-bit code units
+0007f8:                                        |[0007f8] com.lynkco.e03app.core.CoreService.onBind:(Landroid/content/Intent;)Landroid/os/IBinder;
+000808: 1200                                   |0000: const/4 v0, #int 0 // #0
+00080a: 1100                                   |0001: return-object v0
+      catches       : (none)
+      positions     : 
+        0x0000 line=11
+      locals        : 
+        0x0000 - 0x0002 reg=1 this Lcom/lynkco/e03app/core/CoreService; 
+
+  source_file_idx   : 2 (CoreService.java)
+

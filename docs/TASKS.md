@@ -19,7 +19,7 @@
 
 | ID | 任务 | 依赖 | 状态 | 任务卡 |
 |---|---|---|---|---|
-| S0-1 | 创建 `app/` 工程、Manifest、资源骨架、图标 | 无 | TODO | [S0.md#s0-1](tasks/S0.md#s0-1) |
+| S0-1 | 创建 `app/` 工程、Manifest、资源骨架、图标 | 无 | DONE | [S0.md#s0-1](tasks/S0.md#s0-1) |
 | S0-2 | 构建/安装/校验脚本与签名 | S0-1 | TODO | [S0.md#s0-2](tasks/S0.md#s0-2) |
 | S0-3 | `AppLog` / `FileLog` 日志 | S0-1 | TODO | [S0.md#s0-3](tasks/S0.md#s0-3) |
 | S0-4 | `NotificationHelper` + `CoreService` 空壳 | S0-2/S0-3 | TODO | [S0.md#s0-4](tasks/S0.md#s0-4) |

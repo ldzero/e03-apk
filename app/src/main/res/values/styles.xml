@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="@android:style/Theme.Material.NoActionBar.Fullscreen">
+        <item name="android:windowBackground">@color/bg</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+    </style>
+
+    <style name="TextAppearance.E03.Title" parent="@android:style/TextAppearance.Material">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_title</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.E03.Section" parent="@android:style/TextAppearance.Material">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_section</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.E03.Body" parent="@android:style/TextAppearance.Material">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_body</item>
+    </style>
+
+    <style name="TextAppearance.E03.Caption" parent="@android:style/TextAppearance.Material">
+        <item name="android:textColor">@color/dim</item>
+        <item name="android:textSize">@dimen/text_caption</item>
+    </style>
+
+    <style name="TextAppearance.E03.Value" parent="@android:style/TextAppearance.Material">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_value</item>
+        <item name="android:fontFamily">sans-serif-condensed</item>
+    </style>
+
+    <style name="TextAppearance.E03.Brand" parent="@android:style/TextAppearance.Material">
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">@dimen/text_brand</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+</resources>

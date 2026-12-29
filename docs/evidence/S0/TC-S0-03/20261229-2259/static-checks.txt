@@ -1,0 +1,10 @@
+== no INTERNET assertion ==
+PASS
+== no androidx assertion ==
+PASS
+== no invokedynamic/invoke-custom assertion ==
+PASS
+== manifest component assertions ==
+        A: http://schemas.android.com/apk/res/android:name(0x01010003)="android.permission.RECEIVE_BOOT_COMPLETED" (Raw: "android.permission.RECEIVE_BOOT_COMPLETED")
+          E: activity (line=26)
+          E: service (line=36)
