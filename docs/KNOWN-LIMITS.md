@@ -1,0 +1,64 @@
+# 已验证限制与负知识（KNOWN-LIMITS）
+
+> 这些是**已确认不可用或禁止**的能力。AI 不得重试、猜测或绕过；如确需改变，先提 ADR 并请人确认。
+
+## 1. 平台与权限
+
+| 限制 | 证据 | 影响 |
+|---|---|---|
+| `BOOT_COMPLETED` 对第三方被拦截 | 开发指南、`app_ecarx_policy.xml` | 不得作为自启方案；用通知监听/无障碍/JobScheduler |
+| 无 platform 签名、非系统应用 | 探针验证 | 不得调用系统私有权限 |
+| 20 秒进程清理策略 | `app_ecarx_policy.xml` | 后台不保证长存；需前台服务+心跳 |
+| 无 `INTERNET` 权限 | 设计红线 | 不能联网、不能下载资源 |
+| 悬浮窗历史事故 | legacy 探针 | 不做默认悬浮窗 |
+
+## 2. 车辆信号
+
+| 信号 | 状态 | 影响 |
+|---|---|---|
+| 挡位 `SENSOR_TYPE_GEAR` | `notavailable` | 用车速判定驻车，UI 不出现“P 挡” |
+| 点火 / 手刹 | `notavailable` | 不作为功能依赖 |
+| 环境温度 `1051392` | `notavailable` | 不采集、不展示 |
+| 转速 `1050880` | `notavailable` | 不实现 |
+| 冷却液温度 `1052416` | `notavailable` | 不实现 |
+| 瞬时/平均油耗、油门深度 | 未开放 | 不实现 |
+| 续航 `1050624` | `active` 但实测 0.0 | 0 且油量>5L 显示 `--` |
+| 车窗控制 | 无验证、风险高 | 不写 |
+
+## 3. TPMS
+
+| 限制 | 说明 |
+|---|---|
+| 真实协议未知 | UUID/广播/通知格式待实车测试；正式包不得 Mock |
+| 4 路 GATT 容量未知 | `status=133` 是对端问题，不能判定车机容量 |
+| 传感器驻车休眠 | 驻车数据可能长时间不更新；300s 显示“停车休眠” |
+| 低功耗策略未定 | 本期不实现具体策略；禁止常驻扫描 |
+| 不同协议 profile | 配置可指定 protocol，未知回退默认 |
+
+## 4. 小工具
+
+| 限制 | 说明 |
+|---|---|
+| 只能用户手动添加 | 不能写入系统默认布局 |
+| OEM 1×2 category=97 | 第三方使用标准 `home_screen`，不要照抄 OEM 私有标记 |
+| Provider 不保证常驻 | 刷新由前台服务推送，不依赖广播拉起 |
+| RemoteViews 限制 | 不支持自定义 View/Canvas；只用 TextView/ImageView/ProgressBar/LinearLayout |
+
+## 5. 工程限制
+
+| 限制 | 说明 |
+|---|---|
+| Java 8，无 lambda | dx 不 desugar invokedynamic；用匿名类 |
+| 无 AndroidX/Kotlin/Gradle | 仅 android.jar + ecarx.adaptapi.jar |
+| 工具链不在 Git | `tools/` 需按 ENV 恢复 |
+| 发布密钥由人保管 | AI 不接触 `.jks` |
+| 远程未推送 | 需人执行 `git push` |
+| 构建路径纯 ASCII | 避免 dx/aapt2 路径问题 |
+
+## 6. 不可对外宣称的能力
+
+- “已支持真实 TPMS”（协议未闭环前）
+- “已支持低功耗策略”
+- “支持车窗/空调控制”
+- “可替代原车 TPMS 报警”
+- “已通过全部实车验收”（未执行 L4 前）
