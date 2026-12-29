@@ -12,6 +12,7 @@
 | versionName（S0 起） | `0.1.0` |
 | 屏幕 | 固定横屏，1280×720 基准 |
 | 权限红线 | 禁止 `INTERNET`、`SYSTEM_ALERT_WINDOW`、`PACKAGE_USAGE_STATS` |
+| 声明权限（白名单） | 仅 `BLUETOOTH`、`BLUETOOTH_ADMIN`、`ACCESS_FINE_LOCATION`、`ACCESS_COARSE_LOCATION`、`FOREGROUND_SERVICE`、`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`、`RECEIVE_BOOT_COMPLETED`（仅用于 `JobInfo.setPersisted(true)`，**不注册 BOOT_COMPLETED Receiver**） |
 | 构建 | aapt2 + javac `--release 8` + dx + zipalign + apksigner，无 Gradle/AndroidX |
 
 ## 2. 车控常量（`CarConstants`）

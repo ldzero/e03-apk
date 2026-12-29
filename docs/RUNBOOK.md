@@ -8,6 +8,7 @@
 source E03-APK-DevKit/env.sh
 bash scripts/build.sh          # S0-2 之后可用
 bash scripts/verify.sh
+bash scripts/test.sh           # L2 桌面 JVM 用例
 ls -l dist/
 ```
 

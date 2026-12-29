@@ -83,6 +83,7 @@ AI 不得代替人执行 L4，也不得把 L4 标为通过。
 source E03-APK-DevKit/env.sh
 bash scripts/build.sh
 bash scripts/verify.sh
+bash scripts/test.sh
 bash scripts/install.sh
 bash scripts/device-check.sh
 ```

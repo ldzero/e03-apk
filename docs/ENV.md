@@ -8,8 +8,9 @@
 |---|---|---|
 | OS | Windows + Git Bash | 命令均在 Git Bash 下执行 |
 | JDK | 24.0.2，`E03-APK-DevKit/tools/jdk` | 使用 `javac --release 8` |
-| Android build-tools | 2.19（aapt2），`E03-APK-DevKit/tools/android-sdk/build-tools/...` | 含 dx.jar、zipalign、apksigner |
-| android.jar | API 29，`E03-APK-DevKit/tools/android-sdk/platforms/android-29/android.jar` | compileOnly |
+| Android build-tools | 29.0.3（aapt2 2.19），`E03-APK-DevKit/tools/android-sdk/build-tools/android-10` | 含 dx.jar、zipalign、apksigner |
+| android.jar | API 29，`E03-APK-DevKit/tools/android-sdk/platforms/android-10/android.jar` | compileOnly |
+| ecarx.adaptapi.jar | `E03-APK-DevKit/extracted/framework/ecarx.adaptapi.jar` | compileOnly，车控接口 |
 | adb | 37.0.3 | 真机调试 |
 | Python | 3.10.10（`python`） | 校验/注入脚本 |
 | Git | 2.31+ | 版本管理 |
@@ -22,6 +23,8 @@ echo "$E03_JAVA_BIN"
 echo "$E03_BUILD_TOOLS"
 echo "$E03_ANDROID_JAR"
 ```
+
+`ecarx.adaptapi.jar` 未由 `env.sh` 导出，构建脚本按上表路径直接引用。
 
 ## 2. 工具链不在 Git 中
 
@@ -59,6 +62,7 @@ python --version
 
 - 构建命令：`bash scripts/build.sh`（S0-2 创建）
 - 校验命令：`bash scripts/verify.sh`
+- L2 用例：`bash scripts/test.sh`（S0-2 创建）
 - 输出：`dist/e03-app-<version>-<shortsha>.apk`
 - 调试签名：`build/debug.jks`（本地生成，Git 忽略）
 - 发布签名：`%USERPROFILE%\.e03-keys\e03-release.jks`，密码由人通过环境变量提供

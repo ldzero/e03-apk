@@ -39,16 +39,57 @@
 | S1-6 | 过期/空态/未连接降级 | S1-4 | TODO | [S1.md#s1-6](tasks/S1.md#s1-6) |
 | S1-7 | 真机只读验收 + Tag `v0.2.0` | S1-1~S1-6 | TODO | [S1.md#s1-7](tasks/S1.md#s1-7) |
 
-## 4. S2–S5 任务来源
+## 4. S2–S5 任务清单
 
-阶段启动时，用 [templates/TASK.md](templates/TASK.md) 将 SDD 第 14 节拆成 ≤1 页的原子任务卡，并加入本板。
+任务 ID 按 SDD 14.3–14.6 冻结，**不得自行增删或改号**；卡片细节在阶段启动时用 [templates/TASK.md](templates/TASK.md) 细化，仍不提前写死实现。
 
-| 阶段 | 关键任务（详见 SDD 14.3–14.6） |
-|---|---|
-| S2 | 模式记忆、ISS 守护、快速配对、手动配对、驻车锁定、模拟协议 |
-| S3 | 缓存、1×2 布局、Provider、推送、过期、重启保留 |
-| S4 | 真实协议、解析、GATT、四路调度、熄火恢复、真实数据联调 |
-| S5 | 三通道自启、保活、全量验收、发布 |
+### 4.1 S2 主界面控制（Tag `v0.3.0`）
+
+| ID | 任务 | 依赖 | 状态 |
+|---|---|---|---|
+| S2-1 | `DriveModeGuard` 校验/写入/回读/限次 | S1-7 | TODO |
+| S2-2 | `IssGuard` 窗口/冷却/限次 | S1-7 | TODO |
+| S2-3 | 写入审计与 UI 结果提示 | S2-1/S2-2 | TODO |
+| S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | TODO |
+| S2-5 | 手动逐轮扫描配对向导 | S2-4 | TODO |
+| S2-6 | 车速驻车锁定（写入/设置/配对） | S2-1~S2-5 | TODO |
+| S2-7 | 模拟协议联调（debug 专用，UI 标注） | S2-5 | TODO |
+| S2-8 | 真机控制验收 + Tag `v0.3.0` | S2-1~S2-7 | TODO |
+
+### 4.2 S3 桌面小工具（Tag `v0.4.0`）
+
+| ID | 任务 | 依赖 | 状态 |
+|---|---|---|---|
+| S3-1 | `WidgetSnapshot` + `WidgetStateStore` JSON | S2-8 | TODO |
+| S3-2 | `widget_tpms_fuel.xml` + `tpms_widget_info.xml` 1×2 布局 | S3-1 | TODO |
+| S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | S3-1/S3-2 | TODO |
+| S3-4 | `WidgetPublisher` 节流推送 | S3-3 | TODO |
+| S3-5 | 过期/空态/服务停止样式 | S3-3 | TODO |
+| S3-6 | 重启保留/重装引导/点击打开 | S3-3 | TODO |
+| S3-7 | 真机小工具验收 + Tag `v0.4.0` | S3-1~S3-6 | TODO |
+
+### 4.3 S4 TPMS 真机闭环（Tag `v0.5.0`）
+
+| ID | 任务 | 依赖 | 状态 |
+|---|---|---|---|
+| S4-1 | 收集真实传感器协议（UUID/广播/通知格式） | S3-7 | TODO |
+| S4-2 | `BleTpmsProtocol` + `TpmsParser` | S4-1 | TODO |
+| S4-3 | `TpmsGattSession` 建连/订阅/超时 | S4-2 | TODO |
+| S4-4 | 四路调度、休眠唤醒与重连 | S4-3 | TODO |
+| S4-5 | 熄火/重启/蓝牙重启恢复 | S4-4 | TODO |
+| S4-6 | 主界面与小工具真实数据联调 | S4-4 | TODO |
+| S4-7 | 真机 TPMS 验收 + Tag `v0.5.0` | S4-1~S4-6 | TODO |
+
+### 4.4 S5 自启动、保活与发布（Tag `v1.0.0`）
+
+| ID | 任务 | 依赖 | 状态 |
+|---|---|---|---|
+| S5-1 | 通知监听自启 | S4-7 | TODO |
+| S5-2 | 无障碍自启 | S5-1 | TODO |
+| S5-3 | JobScheduler 自启 | S5-1 | TODO |
+| S5-4 | 心跳/电池白名单/有限重启 | S5-1~S5-3 | TODO |
+| S5-5 | 全量验收清单逐项验证 | S5-4 | TODO |
+| S5-6 | 发布构建、Tag `v1.0.0`、远程同步 | S5-5 | TODO |
 
 ## 5. 规则
 

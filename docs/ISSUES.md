@@ -12,6 +12,8 @@
 | I-003 | 同步 | GitHub 远程未推送 | 异地协作受阻 | 人 | OPEN |
 | I-004 | 环境 | `E03-APK-DevKit/tools/` 不在 Git | clone 后无法构建 | 人/AI | OPEN |
 | I-005 | 工具 | `python3` 指向 WindowsApps 3.14 | 脚本可能行为不一致 | AI | RESOLVED（用 `python` 3.10） |
+| I-006 | 外部依赖 | 发布签名密钥与证书指纹未提供/未记录 | 无法发布、不能覆盖升级 | 人 | OPEN |
+| I-007 | 流程 | 实车 L4 测试（模式/ISS/胎压/自启）未执行 | 阶段验收无法完成 | 人 | BLOCKED |
 
 ## 模板
 

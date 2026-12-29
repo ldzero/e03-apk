@@ -128,8 +128,9 @@
 ├─ scripts/                     # 构建/安装/采集脚本（S0 创建）
 │  ├─ build.sh                  # 构建 APK
 │  ├─ install.sh                # 安装 + 启动
-│  ├─ device-check.sh           # 真机采集与验收辅助
-│  └─ verify.sh                 # 静态检查（无 lambda/无 INTERNET）
+│  ├─ verify.sh                 # 静态检查（无 lambda/无 INTERNET）
+│  ├─ test.sh                   # L2 桌面 JVM 用例（编译并运行 TestMain）
+│  └─ device-check.sh           # 真机采集与验收辅助
 ├─ docs/                        # 需求、设计、验收记录
 ├─ dist/                        # 构建产物（Git 忽略）
 ├─ E03-APK-DevKit/              # 只读资料包：tools/extracted/reference/docs
@@ -1054,6 +1055,8 @@ aapt2 dump badging / dump permissions
 输出 dist/e03-app-<version>-<shortsha>.apk
 ```
 
+`ecarx.adaptapi.jar` 位于 `E03-APK-DevKit/extracted/framework/`，编译期加入 classpath。
+
 ### 11.2 签名策略
 
 - 调试：`build/debug.jks`（`android/android`，本地生成，Git 忽略）；
@@ -1221,7 +1224,7 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 | 任务 | 内容 | 产出 | 验收 |
 |---|---|---|---|
 | S0-1 | 创建 `app/` 工程、Manifest、资源骨架、图标 | 可编译空壳 | aapt2/javac/dx 通过 |
-| S0-2 | 编写 `scripts/build.sh`、`install.sh`、`verify.sh` | 一键构建 | `dist/` 生成签名 APK |
+| S0-2 | 编写 `scripts/build.sh`、`install.sh`、`verify.sh`、`test.sh`、`device-check.sh` | 一键构建 | `dist/` 生成签名 APK |
 | S0-3 | 实现 `AppLog`/`FileLog` | 日志内存+文件 | ADB 可 pull |
 | S0-4 | 实现 `NotificationHelper` + `CoreService` 空壳 | 前台服务+常驻通知 | 手动启动 5 秒内前台 |
 | S0-5 | 主界面静态骨架（顶栏/三列/导航） | 可启动界面 | 1280×720 无截断 |
