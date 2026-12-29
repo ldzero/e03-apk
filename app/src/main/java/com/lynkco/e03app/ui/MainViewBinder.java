@@ -16,6 +16,7 @@ import com.lynkco.e03app.car.CarRepository;
 import com.lynkco.e03app.car.FuelReader;
 import com.lynkco.e03app.core.CoreService;
 import com.lynkco.e03app.core.ServiceController;
+import com.lynkco.e03app.data.Freshness;
 import com.lynkco.e03app.data.VehicleSnapshot;
 import com.lynkco.e03app.util.AppLog;
 import com.lynkco.e03app.util.Clock;
@@ -29,14 +30,27 @@ import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 
-/** 主界面局部刷新绑定；页面不可见时停止 UI 定时器与后台刷新。 */
+/** 主界面局部刷新绑定；页面不可见时停止 UI 定时器与后台刷新，统一处理降级/过期状态。 */
 public class MainViewBinder {
     private static final long UI_TICK_MS = 500L;
     private static final long FUEL_POLL_MS = 1000L;
+    private static final String TEXT_NO_DATA = "暂无数据";
+    private static final String TEXT_STALE = "数据过期";
+    private static final String TEXT_FETCH_FAILED = "读取失败";
+    private static final String TEXT_HINT_STALE = "数据过期 · 等待恢复";
+    private static final String TEXT_HINT_ERROR = "读取失败 · 可重试";
+
+    private static final int STATE_SERVICE_STOPPED = 0;
+    private static final int STATE_DISCONNECTED = 1;
+    private static final int STATE_NO_DATA = 2;
+    private static final int STATE_STALE = 3;
+    private static final int STATE_ERROR = 4;
+    private static final int STATE_LIVE = 5;
 
     private final Activity activity;
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.CHINA);
+    private final Clock clock = Clock.SYSTEM;
     private final AdaptApiClient gateway;
     private final CarRepository repository;
     private final FuelReader fuelReader;
@@ -240,11 +254,59 @@ public class MainViewBinder {
         VehicleSnapshot snapshot = repository.getSnapshot();
         FuelReader.Reading fuel = fuelReader.getReading();
         boolean connected = serviceRunning && dataStarted && snapshot.carConnected;
+        long now = clock.now();
+        int state = computeState(serviceRunning, connected, snapshot, fuel, now);
 
-        updateTopBar(serviceRunning, connected, snapshot);
-        updateVehicleCard(connected, snapshot, fuel);
-        updateDriveModeCard(connected, snapshot);
+        updateTopBar(serviceRunning, state, snapshot, fuel);
+        updateVehicleCard(connected, state, snapshot, fuel);
+        updateDriveModeCard(state, snapshot);
         updateServiceCard(serviceRunning);
+    }
+
+    private int computeState(boolean serviceRunning, boolean connected,
+                             VehicleSnapshot snapshot, FuelReader.Reading fuel, long now) {
+        if (!serviceRunning) {
+            return STATE_SERVICE_STOPPED;
+        }
+        String gatewayError = gateway.getLastError();
+        if (!connected) {
+            if (gatewayError != null && gatewayError.length() > 0) {
+                return STATE_ERROR;
+            }
+            return STATE_DISCONNECTED;
+        }
+        if (snapshot.error != null && snapshot.error.length() > 0) {
+            return STATE_ERROR;
+        }
+        if (fuel != null && fuel.error != null && !"未连接".equals(fuel.error)) {
+            return STATE_ERROR;
+        }
+        boolean coreHas = snapshot.hasCoreData();
+        boolean fuelHas = hasFuelData(fuel);
+        if (!coreHas && !fuelHas) {
+            return STATE_NO_DATA;
+        }
+        boolean coreStale = coreHas && Freshness.isStale(snapshot.updatedAtMs, now);
+        boolean fuelStale = fuelHas && Freshness.isStale(fuelTimestamp(fuel), now);
+        if (coreStale || fuelStale) {
+            return STATE_STALE;
+        }
+        return STATE_LIVE;
+    }
+
+    private static boolean hasFuelData(FuelReader.Reading fuel) {
+        if (fuel == null) {
+            return false;
+        }
+        boolean hasValue = !Float.isNaN(fuel.fuelL) || fuel.rangeKm >= 0;
+        return hasValue && (fuel.fuelUpdatedAtMs > 0L || fuel.rangeUpdatedAtMs > 0L);
+    }
+
+    private static long fuelTimestamp(FuelReader.Reading fuel) {
+        if (fuel == null) {
+            return 0L;
+        }
+        return Math.max(fuel.fuelUpdatedAtMs, fuel.rangeUpdatedAtMs);
     }
 
     private void syncDataSources(boolean serviceRunning) {
@@ -285,19 +347,41 @@ public class MainViewBinder {
         return false;
     }
 
-    private void updateTopBar(boolean serviceRunning, boolean connected, VehicleSnapshot snapshot) {
-        setText(topConnectionStatus, activity.getString(
-                connected ? R.string.status_connected : R.string.status_disconnected));
-        setTextColor(topConnectionStatus, connected ? colorAccent : colorDim);
-        setDot(topConnectionDot, connected);
+    private void updateTopBar(boolean serviceRunning, int state, VehicleSnapshot snapshot,
+                              FuelReader.Reading fuel) {
+        int statusRes;
+        int statusColor;
+        if (state == STATE_LIVE) {
+            statusRes = R.string.status_connected;
+            statusColor = colorAccent;
+        } else if (state == STATE_STALE) {
+            statusRes = 0;
+            statusColor = colorDim;
+        } else if (state == STATE_ERROR) {
+            statusRes = 0;
+            statusColor = colorWarn;
+        } else if (state == STATE_NO_DATA) {
+            statusRes = 0;
+            statusColor = colorDim;
+        } else {
+            statusRes = R.string.status_disconnected;
+            statusColor = colorDim;
+        }
+        setText(topConnectionStatus, statusRes != 0
+                ? activity.getString(statusRes) : stateText(state));
+        setTextColor(topConnectionStatus, statusColor);
+        setDot(topConnectionDot, state == STATE_LIVE);
 
-        if (connected && !Float.isNaN(snapshot.speedKph) && snapshot.speedKph >= 0f) {
+        boolean showSpeed = (state == STATE_LIVE || state == STATE_STALE)
+                && !Float.isNaN(snapshot.speedKph) && snapshot.speedKph >= 0f;
+        if (showSpeed) {
             setText(topSpeed, activity.getString(R.string.speed_format,
                     Math.round(snapshot.speedKph)));
+            setTextColor(topSpeed, state == STATE_LIVE ? colorInk : colorDim);
         } else {
             setText(topSpeed, activity.getString(R.string.label_speed_short));
+            setTextColor(topSpeed, colorDim);
         }
-        setTextColor(topSpeed, connected ? colorInk : colorDim);
 
         setText(topServiceStatus, activity.getString(
                 serviceRunning ? R.string.status_service_running : R.string.status_service_stopped));
@@ -305,34 +389,74 @@ public class MainViewBinder {
         setDot(topServiceDot, serviceRunning);
     }
 
-    private void updateVehicleCard(boolean connected, VehicleSnapshot snapshot,
-                                   FuelReader.Reading fuel) {
-        setText(vehicleConnectionStatus, activity.getString(
-                connected ? R.string.status_connected : R.string.status_disconnected));
-        setTextColor(vehicleConnectionStatus, connected ? colorAccent : colorDim);
+    private void updateVehicleCard(boolean connected, int state,
+                                   VehicleSnapshot snapshot, FuelReader.Reading fuel) {
+        int stateRes;
+        int stateColor;
+        if (state == STATE_LIVE) {
+            stateRes = R.string.status_connected;
+            stateColor = colorAccent;
+        } else if (state == STATE_STALE) {
+            stateRes = 0;
+            stateColor = colorDim;
+        } else if (state == STATE_NO_DATA) {
+            stateRes = 0;
+            stateColor = colorDim;
+        } else if (state == STATE_ERROR) {
+            stateRes = 0;
+            stateColor = colorWarn;
+        } else if (state == STATE_SERVICE_STOPPED) {
+            stateRes = R.string.status_service_stopped;
+            stateColor = colorDim;
+        } else {
+            stateRes = R.string.status_disconnected;
+            stateColor = colorDim;
+        }
+        setText(vehicleConnectionStatus, stateRes != 0
+                ? activity.getString(stateRes) : stateText(state));
+        setTextColor(vehicleConnectionStatus, stateColor);
         setText(carPlaceholderSubtitle, activity.getString(connected
                 ? R.string.car_placeholder_connected : R.string.car_placeholder_subtitle));
 
-        boolean showFuel = connected && fuel != null && fuel.updatedAtMs > 0L;
+        boolean fuelFresh = fuel != null && fuel.fuelUpdatedAtMs > 0L
+                && !Freshness.isStale(fuelTimestamp(fuel), clock.now());
+        boolean fuelHas = hasFuelData(fuel);
         String fuelStatus;
-        int statusColor;
-        if (!showFuel) {
-            fuelStatus = activity.getString(R.string.status_not_connected);
-            statusColor = colorDim;
-        } else if (fuel.error == null) {
-            fuelStatus = activity.getString(R.string.status_live);
-            statusColor = colorAccent;
+        int fuelStatusColor;
+        if (state == STATE_LIVE) {
+            if (fuelHas && fuelFresh) {
+                fuelStatus = activity.getString(R.string.status_live);
+                fuelStatusColor = colorAccent;
+            } else if (fuelHas) {
+                fuelStatus = TEXT_STALE;
+                fuelStatusColor = colorDim;
+            } else {
+                fuelStatus = TEXT_NO_DATA;
+                fuelStatusColor = colorDim;
+            }
+        } else if (state == STATE_STALE) {
+            fuelStatus = TEXT_STALE;
+            fuelStatusColor = colorDim;
+        } else if (state == STATE_NO_DATA) {
+            fuelStatus = TEXT_NO_DATA;
+            fuelStatusColor = colorDim;
+        } else if (state == STATE_ERROR) {
+            fuelStatus = TEXT_FETCH_FAILED;
+            fuelStatusColor = colorWarn;
         } else {
-            fuelStatus = fuel.error;
-            statusColor = colorWarn;
+            fuelStatus = activity.getString(R.string.status_not_connected);
+            fuelStatusColor = colorDim;
         }
         setText(fuelDataStatus, fuelStatus);
-        setTextColor(fuelDataStatus, statusColor);
+        setTextColor(fuelDataStatus, fuelStatusColor);
 
-        boolean hasFuel = showFuel && !Float.isNaN(fuel.fuelL);
-        boolean hasRange = showFuel && fuel.rangeKm >= 0;
-        boolean hasTank = showFuel && !Float.isNaN(fuel.tankCapacityL);
-        boolean hasUpdated = showFuel && fuel.fuelUpdatedAtMs > 0L;
+        boolean showFuelValues = (state == STATE_LIVE || state == STATE_STALE)
+                && fuel != null && fuel.fuelUpdatedAtMs > 0L;
+        boolean normalFuel = state == STATE_LIVE && fuelFresh;
+        int valueColor = normalFuel ? colorInk : colorDim;
+        boolean hasFuel = showFuelValues && !Float.isNaN(fuel.fuelL);
+        boolean hasRange = showFuelValues && fuel.rangeKm >= 0;
+        boolean hasTank = showFuelValues && !Float.isNaN(fuel.tankCapacityL);
 
         setText(fuelValue, hasFuel
                 ? activity.getString(R.string.fuel_format, fuel.fuelL)
@@ -343,26 +467,31 @@ public class MainViewBinder {
         setText(tankValue, hasTank
                 ? activity.getString(R.string.tank_format, fuel.tankCapacityL)
                 : activity.getString(R.string.tank_placeholder));
-        setText(dataUpdated, hasUpdated
-                ? activity.getString(R.string.data_updated_format,
-                        timeFormat.format(new Date(fuel.updatedAtMs)))
-                : activity.getString(R.string.data_updated_placeholder));
+        setTextColor(fuelValue, hasFuel ? valueColor : colorDim);
+        setTextColor(rangeValue, hasRange ? valueColor : colorDim);
+        setTextColor(tankValue, hasTank ? valueColor : colorDim);
 
-        setTextColor(fuelValue, hasFuel ? colorInk : colorDim);
-        setTextColor(rangeValue, hasRange ? colorInk : colorDim);
-        setTextColor(tankValue, hasTank ? colorInk : colorDim);
-        setTextColor(dataUpdated, hasUpdated ? colorInk : colorDim);
+        long latest = Math.max(snapshot.updatedAtMs, fuel == null ? 0L : fuel.updatedAtMs);
+        if (latest > 0L) {
+            setText(dataUpdated, activity.getString(R.string.data_updated_format,
+                    timeFormat.format(new Date(latest))));
+            setTextColor(dataUpdated, state == STATE_LIVE ? colorInk : colorDim);
+        } else {
+            setText(dataUpdated, activity.getString(R.string.data_updated_placeholder));
+            setTextColor(dataUpdated, colorDim);
+        }
 
         int percent = 0;
-        if (showFuel && !Float.isNaN(fuel.fuelPercent)) {
+        if (normalFuel && !Float.isNaN(fuel.fuelPercent)) {
             percent = Math.max(0, Math.min(100, Math.round(fuel.fuelPercent)));
         }
         setProgress(fuelProgress, percent);
-        setGone(retryButton, true);
+        setGone(retryButton, state == STATE_LIVE);
     }
 
-    private void updateDriveModeCard(boolean connected, VehicleSnapshot snapshot) {
-        int mode = connected ? snapshot.driveMode : CarConstants.MODE_UNKNOWN;
+    private void updateDriveModeCard(int state, VehicleSnapshot snapshot) {
+        boolean showCore = state == STATE_LIVE || state == STATE_STALE;
+        int mode = showCore ? snapshot.driveMode : CarConstants.MODE_UNKNOWN;
         String modeText;
         if (mode == CarConstants.MODE_ECO) {
             modeText = activity.getString(R.string.mode_economy);
@@ -374,24 +503,36 @@ public class MainViewBinder {
             modeText = activity.getString(R.string.mode_unknown);
         }
         setText(modeCurrentValue, modeText);
-        setTextColor(modeCurrentValue, mode != CarConstants.MODE_UNKNOWN
-                ? colorAccent : colorDim);
+        boolean modeKnown = mode != CarConstants.MODE_UNKNOWN;
+        setTextColor(modeCurrentValue, state == STATE_LIVE && modeKnown ? colorAccent : colorDim);
 
-        updateModeButton(modeEcoButton, mode == CarConstants.MODE_ECO);
-        updateModeButton(modeComfortButton, mode == CarConstants.MODE_COMFORT);
-        updateModeButton(modeSportButton, mode == CarConstants.MODE_SPORT);
+        boolean live = state == STATE_LIVE;
+        updateModeButton(modeEcoButton, live && mode == CarConstants.MODE_ECO);
+        updateModeButton(modeComfortButton, live && mode == CarConstants.MODE_COMFORT);
+        updateModeButton(modeSportButton, live && mode == CarConstants.MODE_SPORT);
 
-        if (connected && !Float.isNaN(snapshot.speedKph) && snapshot.speedKph >= 0f) {
+        if (showCore && !Float.isNaN(snapshot.speedKph) && snapshot.speedKph >= 0f) {
             setText(carSpeedValue, activity.getString(R.string.car_speed_format,
                     Math.round(snapshot.speedKph)));
-            setTextColor(carSpeedValue, colorInk);
+            setTextColor(carSpeedValue, live ? colorInk : colorDim);
         } else {
             setText(carSpeedValue, activity.getString(R.string.speed_placeholder));
             setTextColor(carSpeedValue, colorDim);
         }
-        setText(carConnectionHint, activity.getString(connected
-                ? R.string.hint_car_connected : R.string.hint_car_disconnected));
-        setTextColor(carConnectionHint, connected ? colorAccent : colorDim);
+
+        if (state == STATE_LIVE) {
+            setText(carConnectionHint, activity.getString(R.string.hint_car_connected));
+            setTextColor(carConnectionHint, colorAccent);
+        } else if (state == STATE_STALE) {
+            setText(carConnectionHint, TEXT_HINT_STALE);
+            setTextColor(carConnectionHint, colorDim);
+        } else if (state == STATE_ERROR) {
+            setText(carConnectionHint, TEXT_HINT_ERROR);
+            setTextColor(carConnectionHint, colorWarn);
+        } else {
+            setText(carConnectionHint, activity.getString(R.string.hint_car_disconnected));
+            setTextColor(carConnectionHint, colorDim);
+        }
     }
 
     private void updateModeButton(TextView button, boolean active) {
@@ -407,6 +548,19 @@ public class MainViewBinder {
         setText(serviceToggleButton, activity.getString(serviceRunning
                 ? R.string.action_stop_service : R.string.action_start_service));
         setTextColor(serviceToggleButton, serviceRunning ? colorWarn : colorAccent);
+    }
+
+    private String stateText(int state) {
+        if (state == STATE_STALE) {
+            return TEXT_STALE;
+        }
+        if (state == STATE_ERROR) {
+            return TEXT_FETCH_FAILED;
+        }
+        if (state == STATE_NO_DATA) {
+            return TEXT_NO_DATA;
+        }
+        return "";
     }
 
     private void setDot(View dot, boolean active) {
