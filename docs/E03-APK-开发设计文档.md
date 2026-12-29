@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 |---|---|
 | 项目名称 | 领克 E03 车机助手（`com.lynkco.e03app`） |
-| 文档版本 | v1.1（设计基线，修订版） |
+| 文档版本 | v1.2（设计基线，修订版） |
 | 编写日期 | 2026-12-29 |
-| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.1 |
+| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.2 |
 | 平台 | Android 10（API 29），1280×720 横屏，普通签名 APK |
 | 参考工程 | `E03-APK-DevKit/reference/probe-v9`（已真机验证的探针） |
 
@@ -15,6 +15,7 @@
 |---|---|---|
 | v1.0 | 2026-12-29 | 初版设计基线 |
 | v1.1 | 2026-12-29 | 阶段编号改为 S0–S5；补全 `ServiceFacade`/`TpmsConfig`/`PermissionGuide`；按抓包校正传感器与油箱容量读数；补充 BLE 参数、驻车写入限制、仓库瘦身方案 |
+| v1.2 | 2026-12-29 | 执行工具链排除：重建单提交历史，`.git` 降至约 25MB，待推送约 89MB；更新资源策略与风险 |
 
 > 本文档定义架构、模块、接口、状态机、数据结构、构建与协作方式，是分步开发的施工图。需求口径以 SRS 为准；本文档中的类名、接口、键名在开发中保持稳定，变更需同步更新本文档。
 
@@ -1035,50 +1036,36 @@ chore(build): 增加 apksigner 校验
 test(tpms): 增加解析纯逻辑用例
 ```
 
-### 12.3 资源策略（含推送瘦身方案）
+### 12.3 资源策略（已执行：工具链排除）
 
-当前仓库约 395MB，其中 `tools/` 306MB，`extracted/` 约 75MB；HTTPS 全量推送已因速度过慢暂停。
+当前状态：`main` 基线提交（`git log -1` 可查），跟踪 398 个文件，`.git` 约 25MB；`E03-APK-DevKit/tools/` 306MB 仍保留在磁盘但不入库；首次推送打包体积约 25MB（工作区约 89MB）。
 
-| 内容 | 当前处理 | 建议 |
-|---|---|---|
-| `app/`、`scripts/`、`docs/` | 入库 | 保持 |
-| `E03-APK-DevKit/tools/`（JDK/SDK，306MB） | 已入库（首次决策） | 建议从 Git 排除，改用离线压缩包 + SHA-256 校验；异地按需下载 |
-| `extracted/`、`reference/` 大 tar/日志（单文件 24~40MB） | 已入库 | 建议保留文本证据；大 tar 移出或 LFS |
-| UI 设计稿 HTML | 入库 | 保持 |
-| `dist/`、`build/`、`*.jks`、`__pycache__`、IDE 配置 | `.gitignore` 排除 | 保持 |
+| 内容 | 当前处理 |
+|---|---|
+| `app/`、`scripts/`、`docs/` | 入库 |
+| `E03-APK-DevKit/tools/`（JDK/SDK，306MB） | **已排除**（`.gitignore` 忽略），磁盘保留；异地用离线包 + SHA-256 校验 |
+| `extracted/`、`reference/`（含大 tar/日志，单文件 24~40MB） | 入库；如需进一步压缩可再排除大 tar |
+| UI 设计稿 HTML | 入库 |
+| `dist/`、`build/`、`*.jks`、`__pycache__`、IDE 配置 | `.gitignore` 排除 |
 
-**瘦身操作（待确认后执行）**
+**已执行的瘦身步骤**
 
-> 注意：`git rm --cached` 只影响下一次提交，**不会**把 `tools/` 从已存在的基线提交中移除；当前 `.git` 已约 175MB，直接推送仍会传输 306MB。由于远程仓库尚未成功推送，可以安全地重建干净历史。
-
-方案 A：重建单提交历史（推荐，当前远程为空时可用）
+> `git rm --cached` 只影响下一次提交，不会把 `tools/` 从已有提交中移除；由于远程尚未成功推送，本次采用重建干净历史。
 
 ```bash
-# 1) 先把 tools/ 和大 tar 加入 .gitignore
-cat >> .gitignore <<'EOF'
-E03-APK-DevKit/tools/
-E03-APK-DevKit/extracted/framework/framework-jars.tar
-E03-APK-DevKit/extracted/dumps/logcat-full.txt
-E03-APK-DevKit/extracted/launcher/XCLauncher3.tar
-EOF
-
-# 2) 创建孤立分支，重建只含代码/文档/文本证据的历史
+# 1) .gitignore 增加 E03-APK-DevKit/tools/
+# 2) 重建单提交历史（-f 用于处理已暂存的 .gitignore）
 git checkout --orphan clean-main
-git rm -r --cached .
+git rm -r --cached . -f
 git add -A
 git commit -m "chore: 初始化 E03 车机 APK 工程与需求/设计基线（不含工具链）"
 git branch -D main
 git branch -m main
+git reflog expire --expire=now --all
+git gc --prune=now
 ```
 
-方案 B：已推送过或需保留历史
-
-```bash
-# 使用 git-filter-repo（需另装）移除路径，再强推；多人协作需提前通知
-git filter-repo --path E03-APK-DevKit/tools --invert-paths
-```
-
-> 若必须保留完整资料在远程，使用 Git LFS（`git lfs track "E03-APK-DevKit/tools/**"`），但 LFS 首次上传仍是同样字节量，弱网下更容易失败；优先选择“代码/文档/小文本入库 + 工具链离线包”。
+> 若后续仍需进一步减小体积，可把 `framework-jars.tar`、`logcat-full.txt`、`XCLauncher3.tar` 移出并重建历史；已推送后应改用 `git filter-repo` 或 Git LFS，不要直接改写共享历史。
 
 ### 12.4 远程同步流程
 
@@ -1279,7 +1266,7 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 | 服务被 20 秒清理 | S5 | 前台服务+通知+白名单；心跳检测；自启通道恢复 |
 | 自启通道被拦 | S5 | 三通道冗余；记录被拦日志；引导用户手动授权 |
 | 无 AndroidX 开发量大 | S0/S1 | 框架控件+自绘；按设计稿简化；不做复杂动画 |
-| 仓库 400MB 推送失败/过慢 | S0 | 排除 `tools/` 与大 tar；或 LFS；保留 SHA-256 校验与离线包 |
+| 仓库体积/推送中断 | S0 | 已排除 tools，`.git` 约 25MB；弱网下仍推荐分次推送；必要时再排除大 tar |
 | 签名密钥丢失 | 发布 | 本地备份 + 指纹记录；必要时卸载重装 |
 | 续航 0/环境温度不可用 | S1 | 续航 0 显示 `--`；环境温度不展示，禁止伪造 |
 | TPMS 驻车休眠 | S4 | 行驶/手动触发重连；驻车 5 分钟重试；300 秒“停车休眠” |
