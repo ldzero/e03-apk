@@ -1,0 +1,24 @@
+﻿MainViewBinder R.id references: 22
+OK   car_connection_hint
+OK   car_placeholder_subtitle
+OK   car_speed_value
+OK   data_updated
+OK   fuel_data_status
+OK   fuel_progress
+OK   fuel_value
+OK   mode_comfort_button
+OK   mode_current_value
+OK   mode_eco_button
+OK   mode_sport_button
+OK   range_value
+OK   retry_button
+OK   service_status_text
+OK   service_toggle_button
+OK   tank_value
+OK   top_connection_dot
+OK   top_connection_status
+OK   top_service_dot
+OK   top_service_status
+OK   top_speed
+OK   vehicle_connection_status
+Result: BINDING ID CHECK PASS

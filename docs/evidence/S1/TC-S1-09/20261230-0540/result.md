@@ -1,0 +1,23 @@
+# TC-S1-09 主界面实时状态
+
+- 结果：PARTIAL（L1 构建/L2 通过；L3 截图、触控与服务联动待设备）
+- 执行者：AI
+- 时间：2026-12-30 05:40
+- 父提交：`414643d`
+- 已执行：
+  - `bash scripts/build.sh` -> 成功
+  - `bash scripts/verify.sh` -> `VERIFY PASS`
+  - `bash scripts/test.sh` -> `ALL L2 TESTS PASSED`（11 用例）
+  - 绑定 ID 静态核对（`binding-check.txt`）：`MainViewBinder` 引用的 `R.id.*` 全部存在于布局
+- 实现核对：
+  - 顶栏绑定连接/车速胶囊与服务状态胶囊；状态点使用 accent/muted
+  - 车辆卡片绑定连接状态、车模占位副标题、油量进度/油量/续航/油箱/更新时间；四轮保持 `-- bar` 占位，无伪造数据
+  - 模式卡片绑定当前模式、三枚按钮高亮、车速与写前读/回写占位；`writeFunction` 仍未启用
+  - 设置卡片绑定服务状态与启动/停止按钮真实调用 `ServiceController`
+  - 主界面启动时自动请求启动 `CoreService`；服务运行时启动只读车控数据源，服务停止时停止并降级显示
+  - UI 每 500ms 局部刷新（文本/颜色/进度变化才更新），油量在后台 `e03-ui-fuel` 每 1000ms 刷新；`onStop` 停止 UI 定时器与后台线程
+  - 无新增权限/依赖/契约变更
+- 待设备补证（L3）：
+  - 真机/模拟器截图确认 1280×720 三列无截断、触控区 ≥48dp
+  - 启动服务后连接车控，模式/ISS/车速/里程/油量/续航/油箱/更新时间同步；停止服务后 UI 降级
+- 证据文件：`build-output.txt`、`verify-output.txt`、`test-output.txt`、`binding-check.txt`

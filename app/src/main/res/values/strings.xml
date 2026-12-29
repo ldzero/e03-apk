@@ -8,9 +8,14 @@
     <string name="notification_text">核心服务运行中</string>
 
     <string name="brand_title">领克 03 · E03 车机助手</string>
+    <string name="status_connected">已连接</string>
     <string name="status_disconnected">未连接</string>
     <string name="status_service_stopped">服务未运行</string>
+    <string name="status_service_running">服务运行中</string>
+    <string name="status_live">实时</string>
     <string name="label_speed_short">车速 --</string>
+    <string name="speed_format">车速 %1$d km/h</string>
+    <string name="car_speed_format">%1$d km/h</string>
 
     <string name="nav_vehicle">车辆</string>
     <string name="nav_mode">模式</string>
@@ -19,6 +24,7 @@
     <string name="title_vehicle_status">车辆状态</string>
     <string name="car_placeholder_title">车模占位</string>
     <string name="car_placeholder_subtitle">未连接车辆 · 不加载网络模型</string>
+    <string name="car_placeholder_connected">已连接车控 · 本地数据</string>
     <string name="tyre_fl">左前</string>
     <string name="tyre_fr">右前</string>
     <string name="tyre_rl">左后</string>
@@ -29,9 +35,14 @@
     <string name="title_fuel_range">油量 / 续航</string>
     <string name="status_not_connected">未接入</string>
     <string name="fuel_placeholder">油量 --</string>
+    <string name="fuel_format">油量 %1$.1f L</string>
     <string name="range_placeholder">续航 -- km</string>
+    <string name="range_format">续航 %1$d km</string>
     <string name="tank_placeholder">油箱 -- L</string>
+    <string name="tank_format">油箱 %1$.1f L</string>
     <string name="data_updated_placeholder">数据更新 --</string>
+    <string name="data_updated_format">数据更新 %1$s</string>
+    <string name="action_retry">重试</string>
 
     <string name="title_drive_mode">驾驶模式</string>
     <string name="label_current_mode">当前模式</string>
@@ -48,6 +59,8 @@
     <string name="speed_placeholder">-- km/h</string>
     <string name="write_result_placeholder">写前读 / 写后回读：--</string>
     <string name="hint_car_static">未连接车控 · 静态占位</string>
+    <string name="hint_car_connected">已连接车控</string>
+    <string name="hint_car_disconnected">未连接车控 · 等待重连</string>
 
     <string name="title_settings">设置</string>
     <string name="section_display_unit">显示单位</string>
@@ -63,7 +76,9 @@
     <string name="action_enter">选择</string>
     <string name="section_core_service">核心服务</string>
     <string name="service_status_stopped">服务状态：未运行</string>
+    <string name="service_status_running">服务状态：运行中</string>
     <string name="action_start_service">启动服务</string>
+    <string name="action_stop_service">停止服务</string>
     <string name="section_about">关于</string>
     <string name="label_version">版本</string>
     <string name="label_log_diagnostics">日志诊断</string>

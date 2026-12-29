@@ -1,0 +1,18 @@
+== verify: /d/test/E03-APK-DevKit/dist/e03-app-0.1.0-414643d.apk ==
+-- 包名 / SDK / 版本 --
+package: name='com.lynkco.e03app' versionCode='1' versionName='0.1.0' platformBuildVersionName='' platformBuildVersionCode='' compileSdkVersion='29' compileSdkVersionCodename='10'
+sdkVersion:'26'
+targetSdkVersion:'29'
+-- 权限白名单 / 禁止 INTERNET --
+7
+-- Manifest 组件基线 --
+-- 无 AndroidX --
+-- 无 invokedynamic / lambda --
+-- 签名校验 --
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: d1376e6d5f94a5b2bc8d60a68f17f3d38943eaec1e7be90e95989702883add2c
+-- APK 大小 --
+  62910 字节（<= 5MB）
+VERIFY PASS

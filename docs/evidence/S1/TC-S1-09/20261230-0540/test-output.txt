@@ -1,0 +1,9 @@
+警告: [options] 源值 8 已过时，将在未来发行版中删除
+警告: [options] 目标值 8 已过时，将在未来发行版中删除
+警告: [options] 要隐藏有关已过时选项的警告, 请使用 -Xlint:-options。
+3 个警告
+LogTests: 4 cases passed; artifacts in build/test-tmp/
+CarRepositoryTests: 3 cases passed
+FuelReaderTests: 4 cases passed
+ALL L2 TESTS PASSED
+L2 鐢ㄤ緥閫氳繃
