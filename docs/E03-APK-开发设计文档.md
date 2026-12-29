@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 |---|---|
 | 项目名称 | 领克 E03 车机助手（`com.lynkco.e03app`） |
-| 文档版本 | v1.2（设计基线，修订版） |
+| 文档版本 | v1.3（设计基线，修订版） |
 | 编写日期 | 2026-12-29 |
-| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.2 |
+| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.3 |
 | 平台 | Android 10（API 29），1280×720 横屏，普通签名 APK |
 | 参考工程 | `E03-APK-DevKit/reference/probe-v9`（已真机验证的探针） |
 
@@ -16,6 +16,7 @@
 | v1.0 | 2026-12-29 | 初版设计基线 |
 | v1.1 | 2026-12-29 | 阶段编号改为 S0–S5；补全 `ServiceFacade`/`TpmsConfig`/`PermissionGuide`；按抓包校正传感器与油箱容量读数；补充 BLE 参数、驻车写入限制、仓库瘦身方案 |
 | v1.2 | 2026-12-29 | 执行工具链排除：重建单提交历史，`.git` 降至约 25MB，待推送约 89MB；更新资源策略与风险 |
+| v1.3 | 2026-12-29 | 新增蓝牙传感器配对（快速配置导入/手动逐轮扫描）设计；新增 `TpmsPowerPolicy` 可替换低功耗策略框架，参数待实车标定 |
 
 > 本文档定义架构、模块、接口、状态机、数据结构、构建与协作方式，是分步开发的施工图。需求口径以 SRS 为准；本文档中的类名、接口、键名在开发中保持稳定，变更需同步更新本文档。
 
@@ -173,6 +174,8 @@ com.lynkco.e03app
 │  └─ CarConstants.java             # 功能号/传感器号/模式值
 ├─ tpms/
 │  ├─ TpmsManager.java              # 扫描/绑定/调度/整体状态
+│  ├─ TpmsPairingController.java    # 快速导入/手动逐轮配对流程
+│  ├─ TpmsConfigImporter.java       # 配置文件解析/校验/原子应用
 │  ├─ TpmsScanner.java              # BLE 扫描
 │  ├─ TpmsGattSession.java          # 单路 GATT 状态机
 │  ├─ TpmsConfig.java               # 扫描/连接/重连参数
@@ -180,7 +183,13 @@ com.lynkco.e03app
 │  ├─ MockTpmsProtocol.java         # 模拟实现（无传感器时）
 │  ├─ BleTpmsProtocol.java          # 真实协议实现（S4）
 │  ├─ TpmsParser.java               # 纯解析逻辑
-│  └─ TpmsPosition.java             # FL/FR/RL/RR 枚举
+│  ├─ TpmsPosition.java             # FL/FR/RL/RR 枚举
+│  └─ policy/                       # 低功耗策略（可替换）
+│     ├─ TpmsPowerPolicy.java       # 策略接口
+│     ├─ TpmsPolicyFactory.java     # 按 ID 创建策略
+│     ├─ PeriodicLowPowerPolicy.java# 默认：周期唤醒
+│     ├─ DrivingOnlyPolicy.java     # 仅行驶时连接
+│     └─ AlwaysOnPolicy.java        # 调试用常连（非默认）
 ├─ data/
 │  ├─ AppPrefs.java                 # SharedPreferences 封装
 │  ├─ Settings.java                 # 用户设置读写
@@ -234,14 +243,14 @@ res/
 
 | 模块 ID | 模块 | 关键类 | 职责 | 依赖 | 阶段 |
 |---|---|---|---|---|---|
-| M-01 | 主界面 | `MainActivity`、`ui/*` | 状态展示、设置交互、匹配入口、日志面板、权限卡片 | M-04/05/06/07/08/13/14 | S0–S2 |
+| M-01 | 主界面 | `MainActivity`、`ui/*` | 状态展示、设置交互、快速/手动配对入口、日志面板、权限卡片 | M-04/05/06/07/08/13/14 | S0–S2 |
 | M-02 | 前台服务 | `CoreService`、`ServiceController`、`Heartbeat` | 生命周期、定时任务、心跳、模块编排 | M-03/04/05/06/07/08/10/16 | S0 |
 | M-03 | 车控适配 | `AdaptApiClient`、`CarGateway` | 反射连接、读写、监听、句柄管理 | 平台 | S1 |
 | M-04 | 车况聚合 | `CarRepository` | 合并模式/ISS/油量/车速为快照，通知 UI | M-03/07/09 | S1 |
 | M-05 | 驾驶模式记忆 | `DriveModeGuard` | 校验、写前读、写入、回读、限次 | M-03/04/13/14 | S2 |
 | M-06 | 启停守护 | `IssGuard` | 窗口判定、写回、冷却、限次 | M-03/04/13/14 | S2 |
 | M-07 | 油量读取 | `FuelReader` | ISensor 读取、换算、缓存 | M-03/10 | S1 |
-| M-08 | TPMS 管理 | `TpmsManager`、`TpmsScanner`、`TpmsGattSession` | 扫描、绑定、连接调度、重连、状态广播 | M-09/10/13/14 | S2/S4 |
+| M-08 | TPMS 管理 | `TpmsManager`、`TpmsPairingController`、`TpmsConfigImporter`、`TpmsScanner`、`TpmsGattSession` | 快速/手动配对、扫描、绑定、连接调度、重连、状态广播 | M-09/10/13/14/17 | S2/S4 |
 | M-09 | TPMS 协议 | `TpmsProtocol`、`TpmsParser` | 协议解析抽象与实现 | M-10 | S2/S4 |
 | M-10 | 数据与设置 | `AppPrefs`、`Settings`、`WidgetStateStore`、`UnitConverter` | 持久化、快照、单位换算、过期 | 平台 | S0–S1 |
 | M-11 | 小工具 | `TpmsWidgetProvider`、`WidgetRenderer` | RemoteViews 渲染、点击、缓存只读 | M-10 | S3 |
@@ -250,6 +259,7 @@ res/
 | M-14 | 通知 | `NotificationHelper` | 常驻通知、异常通知、渠道 | 平台 | S0 |
 | M-15 | 权限引导 | `PermissionCardView`、`PermissionGuide` | 状态检测、跳转、刷新 | 平台 | S1 |
 | M-16 | 构建与环境 | `scripts/*`、`env.sh` | 编译、签名、安装、校验、采集 | 资料包工具链 | S0 |
+| M-17 | TPMS 低功耗策略 | `TpmsPowerPolicy`、`TpmsPolicyFactory`、`PeriodicLowPowerPolicy` 等 | 扫描/连接/断开节奏，可替换、参数可配置 | M-10 | S2/S4 |
 
 ### 4.1 工作流分工（可并行/异地）
 
@@ -259,7 +269,7 @@ res/
 | B 车控与守护 | M-03、M-04、M-05、M-06、M-07 | 探针源码、功能号 | 车控接口与守护状态机 | A 完成后；可用模拟 Gateway |
 | C 界面 | M-01、M-15 | UI 设计稿、SRS 第 9 节 | 主界面、权限引导 | 与 B 并行，基于接口桩 |
 | D 数据与小工具 | M-10、M-11 | SRS 第 8 节、接口 | 缓存、RemoteViews、推送 | 与 B/C 并行 |
-| E TPMS | M-08、M-09 | 真实传感器协议（S4） | 扫描/连接/解析/重连 | 先做扫描与模拟协议，协议资料到位后闭环 |
+| E TPMS | M-08、M-09、M-17 | 真实传感器协议（S4） | 配对、扫描/连接/解析/重连、低功耗策略 | 先做扫描与模拟协议，协议资料到位后闭环 |
 | F 自启与稳定 | M-02、M-12 | 探针自启实现 | 三通道自启、保活、心跳 | A/B 完成后 |
 
 > 单人或小团队时按 S0→S5 顺序串行；多人协作时按 B/C/D 并行，E 在协议资料齐备后插入。
@@ -303,6 +313,9 @@ res/
 - 单位切换：`SegmentedControl` → `Settings.setTpmsUnit()`，立即重绘所有压力值；
 - 阈值：`SeekBar` 1.8~3.0 bar，步长 0.1；
 - 传感器行：显示轮位、MAC 后 4 位、连接状态、电量；“重新配对”打开扫描对话框；
+- 蓝牙传感器配对：设置卡提供“快速设置（导入配置）”与“手动设置（逐轮扫描）”两个入口，展示上次来源（快速/手动）与四轮绑定摘要；行驶中入口置灰；
+- 快速设置：`ACTION_OPEN_DOCUMENT`（`application/json`/`text/plain`）选择文件 → 解析 → 校验 → 预览对话框（轮位/MAC/名称/协议/策略）→ 确认应用；失败展示具体原因；
+- 手动设置：按 FL→FR→RL→RR 逐轮向导，每轮单独扫描 10 秒，选择设备、冲突检查、二次确认；支持跳过/重扫/取消；
 - 扫描对话框：`AlertDialog` + `ListView`（框架），10 秒倒计时，点击设备绑定到当前轮位；
 - 行车锁定：`CarRepository.speedKph > 1` 时，驾驶模式选择、设置卡与传感器行覆盖 `LockMaskView`，拦截触摸；文案“行驶中不可操作 / 停车后即可操作”；
 - 服务开关：启动/停止 `CoreService`，按钮状态随心跳刷新。
@@ -554,6 +567,57 @@ public interface TpmsProtocol {
 - 解析异常/长度不符返回 `null`，记录十六进制原文（限速）；
 - 真实协议未确认前，正式包必须使用“未接入”状态，不得启用 Mock 数据；Mock 仅 `debug` 构建且 UI 明确标注“模拟数据”。
 
+#### 5.7.6 蓝牙传感器配对（快速/手动）
+
+**目标**：让用户在不接触 ADB 的情况下完成四轮绑定，并支持批量导入与逐轮精配。
+
+```text
+快速：选择 JSON → 读取(≤64KB) → 解析(schema/version) → 校验轮位/MAC 唯一 → 预览
+      → 用户确认 → 备份旧绑定 → 原子写入 → 通知 TpmsManager 重建会话
+手动：FL → 扫描10s → 选择设备 → 冲突/覆盖确认 → 保存 → FR → RL → RR（可跳过）
+```
+
+- `TpmsPairingController` 负责流程编排；`TpmsConfigImporter` 只做解析与校验（纯逻辑，可桌面测试）；
+- 配置字段与约束见 SRS 8.5；`powerPolicy`/`policyParams` 可选，未知策略回退默认并提示；
+- 原子应用：先保存旧 4 轮 MAC 快照，写入失败或异常时回滚；
+- 配对全程不写 CCCD、不建立 GATT 数据连接；仅扫描与持久化；
+- 仅驻车（车速 <1 km/h）可进入；UI 与 Controller 双重校验；
+- 导入文件复制到 `getFilesDir()/tpms/imported-config.json`，便于复现与诊断；
+- 日志：来源、轮位、MAC、结果、耗时；不记录文件全文。
+
+#### 5.7.7 低功耗策略（可替换）
+
+**目标**：把“何时扫描、何时连接、何时断开、重试间隔”从 GATT 实现中抽离，便于实车测试后替换不同策略，而不改 UI/协议代码。
+
+```java
+public interface TpmsPowerPolicy {
+    String id();
+    void onServiceStart(PolicyContext ctx);
+    void onSpeedChanged(float kph, long now);
+    void onTyreUpdated(int position, long now);
+    void onConnectionLost(int position, int reason, long now);
+    long nextAttemptAt(int position, long now);   // 下一轮连接时间
+    boolean shouldStayConnected(int position, long now);
+    ScanWindow nextScanWindow(long now);          // null = 不扫描
+    void onServiceStop();
+}
+```
+
+| 策略 ID | 行为 | 用途 |
+|---|---|---|
+| `periodic_low_power`（默认） | 行驶时连接并保持；驻车 2 分钟后断开；每 5 分钟扫描 10 秒 + 连接窗口 30 秒；失败指数退避 | 正式默认，保守省电 |
+| `driving_only` | 仅车速>1 时连接，驻车立即断开 | 极低功耗 |
+| `manual_only` | 仅用户点击刷新时连接一次 | 调试/排障 |
+| `always_on` | 4 路常连，不主动断开 | 台架/实车对比测试，非默认 |
+
+- `TpmsPolicyFactory.create(id)` 按 ID 创建；未知 ID 回退 `periodic_low_power` 并记录；
+- 参数来源：`tpms_policy_params_json` 覆盖默认值；范围在 `TpmsConfig` 校验；
+- 默认参数（待实车标定）：`parkedDisconnectSec=120`、`parkedIntervalSec=300`、`scanWindowSec=10`、`connectWindowSec=30`、`movingKeepAliveSec=60`、`retryBackoffSec=1/2/5/10/30`；
+- 约束：禁止常驻扫描；单次扫描 ≤10 秒；同时连接 ≤4；蓝牙关闭时不重试；服务停止立即断开；
+- 策略决策日志限速输出（`TPMS/POLICY`），记录动作与原因，便于对比不同策略；
+- **替换方式**：新增策略类 → 在工厂注册 ID → 配置文件或设置项指定 ID → 实车验证；接口、UI、GATT 层不改；
+- 参数与最终策略待用户实车测试后提供，当前仅固定接口与保守默认值。
+
 ### 5.8 数据与设置（M-10）
 
 #### 5.8.1 快照模型
@@ -621,6 +685,13 @@ static String formatPressure(int kpa, String unit); // 1 位小数
 
 - 展示统一走 `formatPressure`，避免各处四舍五入不一致；
 - 阈值内部统一 bar，比较前换算。
+
+#### 5.8.4 配对配置存储与原子应用
+
+- 绑定关系仍写 `tpms_mac_fl/fr/rl/rr`，并写 `tpms_pairing_source`（quick/manual）、`tpms_config_version`；
+- 快速配置副本保存到 `getFilesDir()/tpms/imported-config.json`，用于复现与诊断；
+- 原子应用：读取旧 4 轮绑定 → 校验新配置 → 一次性提交 → 失败恢复旧值 → 通知 `TpmsManager` 重建会话；
+- 策略配置写 `tpms_power_policy` / `tpms_policy_params_json`，未知策略回退默认并记录。
 
 ### 5.9 小工具（M-11）
 
@@ -800,7 +871,44 @@ public interface ScanCallback {
     void onFinished();
     void onError(int code, String message);
 }
+
+public interface TpmsPairing {
+    void importConfig(String uri, ImportCallback callback); // 快速设置
+    void startManual(int position, ScanCallback callback);  // 手动逐轮
+    void confirmBind(int position, String mac);             // 冲突检查+原子写入
+    void cancelManual();
+}
+
+public interface ImportCallback {
+    void onPreview(ImportPreview preview); // 轮位/MAC/协议/策略
+    void onApplied(int count);
+    void onRejected(String reason);        // 具体原因，原绑定不变
+}
+
+public interface TpmsPowerPolicy {
+    String id();
+    long nextAttemptAt(int position, long now);
+    boolean shouldStayConnected(int position, long now);
+    ScanWindow nextScanWindow(long now);
+    void onSpeedChanged(float kph, long now);
+    void onConnectionLost(int position, int reason, long now);
+}
+
+final class ImportPreview {
+    int count;
+    String[] positions;
+    String[] macs;
+    String policyId;
+}
+
+final class ScanWindow {
+    long startAt;
+    long durationMs; // ≤10000
+}
 ```
+
+- `PolicyContext` 提供绑定轮位、当前车速、蓝牙开关状态、最后数据时间与策略参数；不持有 Activity/Context 引用，避免泄漏；
+- 策略实现不得直接操作 `BluetoothGatt`，只返回“何时尝试/是否保持/何时扫描”的决策，由 `TpmsManager` 执行。
 
 ### 6.4 状态分发
 
@@ -910,6 +1018,8 @@ BLE notification
 | DriveModeGuard | DISABLED/IDLE/EVALUATING/PARK_CHECK/WRITING/RETRY/SUSPENDED | 开关/目标模式 |
 | IssGuard | DISABLED/MONITOR/WINDOW_OPEN/INTERVENING/COOLDOWN/SUSPENDED | 开关 |
 | TpmsGattSession | UNBOUND/IDLE/CONNECTING/DISCOVERING/SUBSCRIBING/CONNECTED/BACKOFF/ERROR | 绑定 MAC |
+| TpmsPairing | IDLE/QUICK_PREVIEW/APPLYING/MANUAL_SCAN/MANUAL_CONFIRM/DONE/ERROR | 绑定 MAC/来源 |
+| TpmsPowerPolicy | ACTIVE/IDLE_DISCONNECT/SCAN_WINDOW/BACKOFF | 策略 ID/参数 |
 | UI 数据态 | LIVE/STALE/EMPTY/ERROR | 时间戳 |
 
 ---
@@ -1115,6 +1225,8 @@ bash scripts/build.sh
 | `IssGuardTest` | 窗口内/外、冷却、限次、暂停 |
 | `DriveModeGuardTest` | 非法值、相同值、回读失败、重试、非驻车拒绝写入 |
 | `TpmsParserTest` | 正常包/短包/异常值/哨兵值 |
+| `TpmsConfigImporterTest` | 合法/非法 JSON、重复 MAC、非法轮位、超大文件、未知策略回退 |
+| `TpmsPowerPolicyTest` | 行驶/驻车切换、断开阈值、扫描窗口、退避、未知策略 |
 | `WidgetJsonTest` | 序列化/反序列化/版本回退/过期判定 |
 
 ### 13.2 静态检查
@@ -1130,9 +1242,9 @@ bash scripts/build.sh
 |---|---|
 | S0 | 安装/启动/卸载；日志导出；服务手动启动 |
 | S1 | 车控连接；三模式/ISS/油量读取；断线重连；权限跳转 |
-| S2 | 记忆恢复；3 次模式切换守护；写入审计；行车锁定 |
+| S2 | 记忆恢复；3 次模式切换守护；快速/手动配对；行车锁定；策略切换 |
 | S3 | 小工具添加/刷新/重启保留/过期/点击 |
-| S4 | 真实 TPMS 四路连接/解析/重连/熄火恢复 |
+| S4 | 真实 TPMS 四路连接/解析/重连/熄火恢复；策略参数对比与标定 |
 | S5 | 三通道自启；5 分钟保活；全量验收 |
 
 ### 13.4 采集脚本（`scripts/device-check.sh`）
@@ -1178,17 +1290,19 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 | S1-6 | 过期/空态/未连接样式 | 降级展示 | 断连后正确降级 |
 | S1-7 | 真机只读验收 + Tag `v0.2.0` | 阶段记录 | S1 门禁通过 |
 
-### 14.3 S2 主界面控制（M-05/06/08/09）
+### 14.3 S2 主界面控制（M-05/06/08/09/17）
 
 | 任务 | 内容 | 产出 | 验收 |
 |---|---|---|---|
 | S2-1 | `DriveModeGuard` 校验/写入/回读/限次 | 模式记忆 | 重启恢复、不抢占 |
 | S2-2 | `IssGuard` 窗口/冷却/限次 | 启停守护 | 3 次切换均写回 0 |
 | S2-3 | 写入审计与 UI 结果提示 | 审计日志 | 字段完整 |
-| S2-4 | `TpmsScanner` 扫描 + 绑定 UI + 持久化 | 匹配功能 | 4 轮绑定保留 |
-| S2-5 | 车速驻车锁定（模式写入/设置/匹配） | 锁定遮罩 | 行车不可写/不可操作 |
-| S2-6 | 模拟协议联调（debug 专用，UI 标注） | 数据链路 | 主界面胎压可刷新 |
-| S2-7 | 真机控制验收 + Tag `v0.3.0` | 阶段记录 | S2 门禁通过 |
+| S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | 导入/校验/预览/原子应用 | 合法 4 轮导入成功，非法拒绝且原绑定不变 |
+| S2-5 | 手动逐轮扫描配对向导 | 逐轮绑定/跳过/重扫/取消 | 4 轮分别绑定，无脏数据 |
+| S2-6 | `TpmsPowerPolicy` 接口/工厂/默认策略 | 可替换策略框架 | 切换策略生效，未知回退默认 |
+| S2-7 | 车速驻车锁定（模式写入/设置/配对） | 锁定遮罩 | 行车不可写/不可操作 |
+| S2-8 | 模拟协议联调（debug 专用，UI 标注） | 数据链路 | 主界面胎压可刷新 |
+| S2-9 | 真机控制验收 + Tag `v0.3.0` | 阶段记录 | S2 门禁通过 |
 
 ### 14.4 S3 桌面小工具（M-10/11）
 
@@ -1202,7 +1316,7 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 | S3-6 | 重启保留/重装引导/点击打开 | 体验闭环 | 车机重启后仍在 |
 | S3-7 | 真机小工具验收 + Tag `v0.4.0` | 阶段记录 | S3 门禁通过 |
 
-### 14.5 S4 TPMS 真机闭环（M-08/09）
+### 14.5 S4 TPMS 真机闭环（M-08/09/17）
 
 | 任务 | 内容 | 产出 | 验收 |
 |---|---|---|---|
@@ -1213,6 +1327,7 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 | S4-5 | 熄火/重启/蓝牙重启恢复 | 自恢复 | 自动重连 |
 | S4-6 | 主界面与小工具真实数据联调 | 全链路 | 两端一致 |
 | S4-7 | 真机 TPMS 验收 + Tag `v0.5.0` | 阶段记录 | S4 门禁通过 |
+| S4-8 | 低功耗策略实车对比与参数标定 | 策略参数表 | 扫描/连接时长、唤醒间隔满足要求 |
 
 ### 14.6 S5 自启动、保活与发布（M-02/12）
 
@@ -1250,6 +1365,8 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 | FR-17 设置持久化 | M-10 | S0–S2 | 重启保留 |
 | FR-18 卸载清理 | M-02 | S5 | 卸载检查 |
 | FR-19 关于诊断 | M-01/13 | S5 | 信息一致 |
+| FR-20 快速/手动配对 | M-01/08 | S2 | 导入/逐轮绑定/非法拒绝 |
+| NFR-10 低功耗策略 | M-17 | S2/S4 | 策略切换/参数标定 |
 
 ---
 
@@ -1269,6 +1386,9 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 | 仓库体积/推送中断 | S0 | 已排除 tools，`.git` 约 25MB；弱网下仍推荐分次推送；必要时再排除大 tar |
 | 签名密钥丢失 | 发布 | 本地备份 + 指纹记录；必要时卸载重装 |
 | 续航 0/环境温度不可用 | S1 | 续航 0 显示 `--`；环境温度不展示，禁止伪造 |
+| 导入配置格式错误/重复 MAC | S2 | 严格校验 + 预览 + 原子写入/回滚；失败不落盘 |
+| 低功耗策略参数未标定 | S4 | 固定接口 + 保守默认；参数可配置，实车对比后替换 |
+| 不同 TPMS 协议 profile | S4 | 配置可指定 `protocol`；未知回退默认并提示；协议层独立 |
 | TPMS 驻车休眠 | S4 | 行驶/手动触发重连；驻车 5 分钟重试；300 秒“停车休眠” |
 
 ---
@@ -1292,7 +1412,7 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 
 - [ ] S0：构建脚本可一键产出签名 APK；服务可手动启动；日志可导出；Git 基线已提交（远程推送按需）
 - [ ] S1：主界面只读数据正确；权限引导可用；断连降级正常
-- [ ] S2：模式记忆重启恢复；ISS 守护 3 次切换通过；扫描绑定持久化；行车锁定
+- [ ] S2：模式记忆重启恢复；ISS 守护 3 次切换通过；快速/手动配对可用；低功耗策略可切换；行车锁定
 - [ ] S3：小工具可添加、刷新、重启保留、过期降级、点击打开
-- [ ] S4：真实 TPMS 四路数据稳定；重连恢复；主界面/小工具一致
+- [ ] S4：真实 TPMS 四路数据稳定；重连恢复；主界面/小工具一致；低功耗策略参数完成标定
 - [ ] S5：三通道自启通过；5 分钟保活；全量验收；发布 Tag
