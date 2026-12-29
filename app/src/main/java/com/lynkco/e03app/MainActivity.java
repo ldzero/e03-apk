@@ -4,10 +4,12 @@ import android.app.Activity;
 import android.os.Bundle;
 
 import com.lynkco.e03app.ui.MainViewBinder;
+import com.lynkco.e03app.ui.PermissionCardView;
 import com.lynkco.e03app.util.AppLog;
 
 public class MainActivity extends Activity {
     private MainViewBinder binder;
+    private PermissionCardView permissionCard;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -15,6 +17,7 @@ public class MainActivity extends Activity {
         AppLog.init(getFilesDir(), getExternalFilesDir(null));
         setContentView(R.layout.activity_main);
         binder = new MainViewBinder(this);
+        permissionCard = findViewById(R.id.permission_card_view);
     }
 
     @Override
@@ -24,8 +27,26 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onResume() {
+        super.onResume();
+        if (permissionCard != null) {
+            permissionCard.refresh();
+        }
+        binder.refreshNow();
+    }
+
+    @Override
     protected void onStop() {
         binder.stop();
         super.onStop();
+    }
+
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions,
+                                           int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (permissionCard != null) {
+            permissionCard.refresh();
+        }
     }
 }
