@@ -1,0 +1,21 @@
+# TC-S1-03 / TC-S1-04 驾驶模式与 ISS 读取
+
+- 结果：PARTIAL（L1/L2 通过；L3 logcat 与 L4 实车读写待设备）
+- 执行者：AI
+- 时间：2026-12-30 05:37
+- 父提交：`ff6ad57`
+- 已执行：
+  - `bash scripts/build.sh` -> 成功
+  - `bash scripts/verify.sh` -> `VERIFY PASS`
+  - `bash scripts/test.sh` -> `LogTests: 4`、`CarRepositoryTests: 3`、`ALL L2 TESTS PASSED`
+- L2 覆盖：
+  - 500ms 轮询读取模式/ISS/车速/总里程，注入 Clock 验证 `updatedAtMs`
+  - 合法模式（经济/舒适/运动）映射；未知值 -> `MODE_UNKNOWN`
+  - ISS 仅接受 0/1，其他值 -> `ISS_UNKNOWN`
+  - 负车速 -> NaN 未知；读取失败保留旧总里程
+  - 功能回调后 80ms 延迟复核，以复核读取值为准并更新时间
+  - 断连标记 `carConnected=false`、错误“未连接”，保留上次有效值
+  - 状态变化只更新快照并通过 Listener 回调
+- 静态核对：无新增权限/依赖；`writeFunction` 未启用写入
+- 待设备补证（L3/L4）：真车模式下 1.5s 内更新、切换模式变更日志、断线重连后恢复。
+- 证据文件：`build-output.txt`、`verify-output.txt`、`test-output.txt`

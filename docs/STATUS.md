@@ -9,11 +9,11 @@
 |---|---|
 | 当前阶段 | S1 主界面只读（静态开发中；S0-6/S0-7 待设备） |
 | 当前任务 | 无 |
-| 下一任务 | `S1-2` 车况聚合与模式/ISS 读取 |
-| 代码状态 | S0 骨架与静态主界面；`car/CarConstants`、`CarGateway`、`AdaptApiClient`（反射连接、句柄获取、退避重连、只读保护） |
-| 构建状态 | `build.sh` 可用；`verify.sh` 通过；`test.sh` 4 个 L2 用例通过 |
+| 下一任务 | `S1-3` 油量与续航 |
+| 代码状态 | S0 骨架与静态主界面；S1-1 反射连接；`data/VehicleSnapshot` 与 `car/CarRepository`（500ms 轮询、模式回调 80ms 复核、ISS 校验、异常保留旧值） |
+| 构建状态 | `build.sh` 可用；`verify.sh` 通过；`test.sh` 7 个 L2 用例通过（LogTests 4 + CarRepositoryTests 3） |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，**未推送** |
-| 最近提交 | 待提交 S1-1（父提交 `8ab6a79`） |
+| 最近提交 | 待提交 S1-2（父提交 `ff6ad57`） |
 
 ## 2. 已完成
 
@@ -27,6 +27,7 @@
 - S0-4：`NotificationHelper`（通道 `e03_core` / LOW / ID 1001）、`CoreService`（手动启动、`startForeground`、`START_STICKY`、幂等）、`ServiceController`；静态/L2 通过
 - S0-5：主界面静态骨架（顶栏 64dp、左导航 64dp、车辆状态/驾驶模式/设置三列、占位 `--`、触控目标 ≥48dp 静态核对）；静态/L2 通过，设备截图与触控实测待 S0-6
 - S1-1：`CarConstants`、`CarGateway`、`AdaptApiClient`（反射连接 Car/ICarFunction/ISensor/ICarInfo、连接与功能监听、1s~30s 退避重连、只读拒绝写入）；静态构建通过，L3/L4 待设备
+- S1-2：`VehicleSnapshot`、`CarRepository`（500ms 轮询模式/ISS/车速/总里程、回调 80ms 复核、非法值置未知、异常保留旧值、断连标记）；L2 3 用例通过，L3/L4 待设备
 
 ## 3. 待人工确认 / 阻塞
 
@@ -52,10 +53,11 @@
 | 2026-12-30 | S0-4 服务静态/L2（L3 待设备） | `docs/evidence/S0/TC-S0-05/20261230-0306/` |
 | 2026-12-30 | S0-5 主界面静态/布局校验（L3 截图待设备） | `docs/evidence/S0/TC-S0-06/20261230-0308/` |
 | 2026-12-30 | S1-1 车控连接静态构建（L3/L4 待设备） | `docs/evidence/S1/TC-S1-01/20261230-0536/` |
+| 2026-12-30 | S1-2 车况聚合 L2（L3/L4 待设备） | `docs/evidence/S1/TC-S1-03/20261230-0537/` |
 
 ## 5. 下一步
 
-1. 继续 `S1-2`~`S1-6` 静态实现与 L2 验收（用户指定优先连续推进），每任务独立提交。
+1. 继续 `S1-3`~`S1-6` 静态实现与 L2 验收（用户指定优先连续推进），每任务独立提交。
 2. 设备在线后补 `S0-6`/`S0-7` 及 S1 各任务 L3/L4 证据，最后执行 `S1-7` Tag `v0.2.0`。
 
 ## 6. 已知风险提醒
