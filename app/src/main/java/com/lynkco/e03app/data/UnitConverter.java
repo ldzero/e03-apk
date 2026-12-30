@@ -1,11 +1,16 @@
 package com.lynkco.e03app.data;
 
-/** 油量/续航换算与非法值过滤；纯 JVM 可测。 */
+import java.util.Locale;
+
+/** 油量/续航、胎压单位换算与非法值过滤；纯 JVM 可测。 */
 public final class UnitConverter {
     public static final float DEFAULT_TANK_CAPACITY_L = 50.0f;
     public static final float TANK_CAPACITY_MIN_L = 40.0f;
     public static final float TANK_CAPACITY_MAX_L = 80.0f;
     public static final float LOW_FUEL_RANGE_GUARD_L = 5.0f;
+    public static final float KPA_PER_BAR = 100.0f;
+    public static final float PSI_PER_BAR = 14.5038f;
+    public static final String PRESSURE_PLACEHOLDER = "--";
 
     private UnitConverter() {
     }
@@ -81,5 +86,53 @@ public final class UnitConverter {
             return Float.NaN;
         }
         return Math.round(value * 10.0f) / 10.0f;
+    }
+
+    // ---- 胎压单位换算（SDD 5.8.3；压力 <=0 / -128 视为无数据）----
+
+    /** kPa → bar；无数据（<=0）返回 NaN。 */
+    public static float kpaToBar(int kpa) {
+        if (kpa <= 0) {
+            return Float.NaN;
+        }
+        return kpa / KPA_PER_BAR;
+    }
+
+    /** kPa → psi；无数据（<=0）返回 NaN。 */
+    public static float kpaToPsi(int kpa) {
+        if (kpa <= 0) {
+            return Float.NaN;
+        }
+        return kpa / KPA_PER_BAR * PSI_PER_BAR;
+    }
+
+    /** bar → kPa；非法或 <=0 返回 NaN。 */
+    public static float barToKpa(float bar) {
+        if (Float.isNaN(bar) || Float.isInfinite(bar) || bar <= 0f) {
+            return Float.NaN;
+        }
+        return bar * KPA_PER_BAR;
+    }
+
+    /**
+     * 胎压展示统一入口：无数据（<=0/-128）返回 "--"；单位 bar/psi/kpa（大小写不敏感，
+     * 空或非法回退 bar）；bar/psi 固定 1 位小数，kpa 输出整数。
+     */
+    public static String formatPressure(int kpa, String unit) {
+        if (kpa <= 0) {
+            return PRESSURE_PLACEHOLDER;
+        }
+        String normalized = unit == null ? AppPrefs.UNIT_BAR : unit.trim().toLowerCase(Locale.ROOT);
+        if (AppPrefs.UNIT_KPA.equals(normalized)) {
+            return String.valueOf(kpa);
+        }
+        if (AppPrefs.UNIT_PSI.equals(normalized)) {
+            return format1(kpaToPsi(kpa));
+        }
+        return format1(kpaToBar(kpa));
+    }
+
+    private static String format1(float value) {
+        return String.format(Locale.US, "%.1f", value);
     }
 }

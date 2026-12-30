@@ -6,6 +6,7 @@ import com.lynkco.e03app.car.FuelReaderTests;
 import com.lynkco.e03app.car.IssGuardTests;
 import com.lynkco.e03app.data.FreshnessTests;
 import com.lynkco.e03app.data.SettingsTests;
+import com.lynkco.e03app.data.UnitConverterTests;
 import com.lynkco.e03app.data.WidgetStateStoreTests;
 import com.lynkco.e03app.tpms.TpmsConfigImporterTests;
 import com.lynkco.e03app.util.JsonTests;
@@ -26,6 +27,7 @@ public final class TestMain {
         JsonTests.run();
         SettingsTests.run();
         TpmsConfigImporterTests.run();
+        UnitConverterTests.run();
         WidgetStateStoreTests.run();
         System.out.println("ALL L2 TESTS PASSED");
     }

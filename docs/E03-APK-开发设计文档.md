@@ -692,7 +692,7 @@ final class TyreState {
 static float kpaToBar(int kpa)  { return kpa / 100f; }
 static float kpaToPsi(int kpa)  { return kpa / 100f * 14.5038f; }
 static float barToKpa(float bar){ return bar * 100f; }
-static String formatPressure(int kpa, String unit); // 1 位小数
+static String formatPressure(int kpa, String unit); // bar/psi 1 位小数，kpa 整数，无数据 "--"
 ```
 
 - 展示统一走 `formatPressure`，避免各处四舍五入不一致；
