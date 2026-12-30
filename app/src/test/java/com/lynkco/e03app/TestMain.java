@@ -1,6 +1,7 @@
 package com.lynkco.e03app;
 
 import com.lynkco.e03app.car.CarRepositoryTests;
+import com.lynkco.e03app.car.DriveLockPolicyTests;
 import com.lynkco.e03app.car.DriveModeGuardTests;
 import com.lynkco.e03app.car.FuelReaderTests;
 import com.lynkco.e03app.car.IssGuardTests;
@@ -26,6 +27,7 @@ public final class TestMain {
         FuelReaderTests.run();
         FreshnessTests.run();
         DriveModeGuardTests.run();
+        DriveLockPolicyTests.run();
         IssGuardTests.run();
         JsonTests.run();
         SettingsTests.run();

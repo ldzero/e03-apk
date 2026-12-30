@@ -52,7 +52,7 @@
 | S2-3 | 写入审计与 UI 结果提示 | S2-1/S2-2 | DONE（真机：模式按钮/开关/结果提示/审计；TC-S2-10 部分） |
 | S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | DOING（`TpmsConfigImporter` + 预览/审计纯逻辑 + L2 完成；Controller/URI/预览 UI 待实现） |
 | S2-5 | 手动逐轮扫描配对向导 | S2-4 | BLOCKED（真机绑定验收 `TC-S2-08` 后置到 S4 收尾阶段，依赖真实传感器 I-001；不阻塞 S2-8 其余项） |
-| S2-6 | 车速驻车锁定（写入/设置/配对） | S2-1~S2-5（已放宽：逻辑侧先做） | DOING（写入侧/导入门禁 L2+真机间接通过；`LockMaskView` 遮罩待实现） |
+| S2-6 | 车速驻车锁定（写入/设置/配对） | S2-1~S2-5（已放宽：逻辑侧先做） | DOING（写入侧/导入门禁 L2+真机间接通过；`DriveLockPolicy` 锁态纯逻辑 L2 完成；`LockMaskView` 遮罩待实现） |
 | S2-7 | 模拟协议联调（debug 专用，UI 标注） | TpmsProtocol 抽象（原 S2-5 依赖放宽，不依赖真实传感器；见 v1.8 门禁） | TODO（提前：设备在线即可执行） |
 | S2-8 | 真机控制验收 + Tag `v0.3.0` | S2-1~S2-4、S2-6、S2-7（S2-5 真机绑定验收后置 S4） | TODO（S2-1/2/3 已真机通过；待 S2-4/6/7） |
 
@@ -115,7 +115,7 @@
 | S3-5 逻辑侧：`WidgetStatusResolver` | 展示态判定（实时/过期/停车休眠/服务停止/未连接/无数据）与状态行文案，过期阈值 60s/300s（SDD 5.9.3） | L2：新增状态判定用例 | 已放宽 S3-3（v1.8 门禁）；样式渲染待设备 | DONE（`WidgetStatusResolverTests` 28 断言） |
 | S3-4 逻辑侧：`WidgetPublishPolicy` | 推送节流决策：胎压 1000ms、油量变化 >0.5L 立即、否则 30s 节流（SDD 5.9.3/5.6） | L2：新增节流决策用例 | 已放宽 S3-3（v1.8 门禁）；Handler/AppWidget 待设备 | DONE（`WidgetPublishPolicyTests` 27 断言） |
 | `UnitConverter` 压力换算 | SDD 5.8.3 `kpaToBar/kpaToPsi/barToKpa/formatPressure`（含非法值/无数据 `--`、单位回退） | L2：换算精度、非法值 | 无 | DONE（`UnitConverterTests` 22 断言） |
-| S2-6 锁态模型 | 统一模式/设置/配对入口的锁定判定与遮罩文案状态 | L2：车速 null/NaN/负值/0.9/1/12 | 复用 `DriveModeGuard.isParked`；**阈值边界待 I-015 确认**；UI 待设备 | BLOCKED（I-015） |
+| S2-6 锁态模型 | `DriveLockPolicy`：锁定 = 非驻车（≥1 或不可读），模式/设置/配对入口统一判定与遮罩文案 | L2：`DriveLockPolicyTests` 65 断言 | 复用 `DriveModeGuard.isParked`；I-015 已按方案 A 关闭；UI 待设备 | DONE（20261230-1656） |
 | S2-4 导入预览/确认/审计模型 | `TpmsImportPreview`（`Result` → 预览行/中文警告 + `confirm` 驻车门禁与应用）+ `TpmsPairingAudit`（`AUDIT_PAIR source/before/target/accepted/after/elapsedMs/reason`） | L2：`TpmsImportPreviewTests` 97 断言 | 已并入 S2-4；I-010 未决（按契约回退+警告） | DONE（20261230-1643） |
 | S2-3 结果模型 | 写入结果枚举与文案映射（审计日志已由 S2-1/S2-2 内联产出） | L2：状态→文案 | UI 呈现仍待设备 | 候选 |
 
@@ -124,4 +124,5 @@
 **门禁决议**：
 - 2026-12-30：负责人已确认放宽 `S1-7`（S2-4/S2-6）与 `S2-8`（S3-1）依赖；上述已完成项均为纯逻辑 + L2，L3/L4 仍待设备。
 - 2026-12-30（v1.8，负责人批准）：**依赖真实传感器的 S2-5 真机绑定验收（`TC-S2-08`）与 S4 全部后置到传感器到位后的收尾阶段**，传感器到位前先按 [TPMS-GUIDE.md](TPMS-GUIDE.md) 做好采集/交接准备；**S2-7 模拟协议联调（debug 专用）与 S5-1~S5-5 自启保活不依赖真实传感器，提前执行**（S5-6 发布仍在 S4 闭环后）；**S3-4/S3-5 逻辑侧按纯逻辑先行放宽 S3-3 依赖**（同 S3-1 先例），L3/L4 仍待设备。
+- 2026-12-30（I-015 方案 A，负责人批准）：**行车锁定统一为“非驻车 = 车速 ≥1 km/h 或不可读”**，与写入/配对门禁同源；SRS/SDD v1.9 已同步，S2-6 锁态纯逻辑 `DriveLockPolicy` 与 L2 完成；小工具展示过期阈值仍按行驶 `>1 km/h` 60s / 驻车 300s，不在锁定口径内。
 
