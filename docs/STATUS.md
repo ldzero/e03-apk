@@ -8,10 +8,10 @@
 | 项 | 值 |
 |---|---|
 | 当前阶段 | S0/S1 实机验收完成并打 Tag `v0.1.0`、`v0.2.0`；S2-1/S2-2 接入 + S2-3 真机通过；S2-9 需求修订 v1.5/v1.6 代码与 L1/L2 完成（设备离线，L3/L4 待复测）；**v1.8 阶段门禁调整：S2-5 真机绑定验收与 S4 后置到传感器到位后收尾，S2-7 与 S5-1~S5-5 提前** |
-| 当前任务 | v1.8 门禁调整 + 《TPMS 协议采集与开发指南》+ 离线纯逻辑：`UnitConverter` 压力换算、S3-5 `WidgetStatusResolver`、S3-4 `WidgetPublishPolicy` |
-| 下一任务 | 离线纯逻辑（S2-6 锁态模型、S2-4 预览/审计模型，候选）→ 设备在线后复测 `TC-S2-01/02/04/04b/05/11/12` → S2-4 配对 UI、S2-6 `LockMaskView`、S0-4 导出入口 → S2-8（不含 `TC-S2-08`）→ S3 验收 → S2-7 模拟协议 / S5-1~S5-5 → 传感器到位后 S4 + S2-5 真机绑定 → S5-6 发布 |
-| 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI |
-| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 等）；`dist/e03-app-0.1.0-0c89d55.apk`（99774 字节，构建时 HEAD 为 `0c89d55`，工作区含 v1.6 改动）；`verify.sh` PASS |
+| 当前任务 | v1.8 门禁调整 + 《TPMS 协议采集与开发指南》+ 离线纯逻辑：`UnitConverter` 压力换算、S3-5 `WidgetStatusResolver`、S3-4 `WidgetPublishPolicy`；L1/L2 通过 |
+| 下一任务 | 离线纯逻辑候选：S2-6 锁态模型、S2-4 预览/审计模型；设备在线后复测 `TC-S2-01/02/04/04b/05/11/12` → S2-4 配对 UI、S2-6 `LockMaskView`、S0-4 导出入口 → S2-8（不含 `TC-S2-08`）→ S3 验收 → S2-7 模拟协议 / S5-1~S5-5 → 传感器到位后 S4 + S2-5 真机绑定 → S5-6 发布 |
+| 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI；新增纯逻辑 `UnitConverter` 压力换算、`WidgetStatusResolver`（小工具展示态）、`WidgetPublishPolicy`（小工具推送节流） |
+| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 / UnitConverter 22 / WidgetStatusResolver 28 / WidgetPublishPolicy 27 等）；`dist/e03-app-0.1.0-e6a683b.apk`（99774 字节，构建时 HEAD 为 `e6a683b`，工作区含 S3-4 改动）；`verify.sh` PASS |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，已推送 `main`（`a706cd2..e3bf1e3`，I-003 关闭） |
 | 最近提交 | `0c89d55`（docs(contract) v1.6 上电时序适配）+ 本次 v1.6 代码/测试/证据；此前 `a1f56f3`（feat(s2) v1.5）、`bd39f77`（docs v1.5）；Tag `v0.1.0`、`v0.2.0` |
 
@@ -62,7 +62,12 @@
   - 冷启动实测：内核/fsck 0~4.6s、zygote 5.32s、360 环影 native 守护 5.60s、bootanim 9.26~25.26s、`boot_completed` 17.4s、Launcher ~19.9s、桌面卡片 23~30s
   - 结论：普通 APK 无法缩短整体开机时间，最早约 19~25s 由系统绑定通道拉起；本 APK 不注册 BOOT_COMPLETED、无 native 服务、不增加开机负担；v1.6 的 120s 上电会话判定仍适用
   - S5 要求：优先通知监听/无障碍通道；启动 Intent 必须携带“开机触发”标记，避免被 120s 判定误判为中途启动（已记入 TASKS S5-1/2/3 与 KNOWN-LIMITS 第 7 节）
-- 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`、`docs/evidence/S2/L2/20261230-1550/`
+- **v1.8 门禁调整与离线纯逻辑（2026-12-30）**：
+  - 文档：SRS/SDD v1.8、`docs/TPMS-GUIDE.md`（TPMS 协议采集与开发指南）、TASKS 依赖/门禁/离线池、S3 任务卡（`2008d82`）
+  - 门禁：S2-5 真机绑定验收（`TC-S2-08`）与 S4 后置到传感器到位后收尾；S2-7 模拟协议与 S5-1~S5-5 提前；S3-4/S3-5 逻辑侧放宽 S3-3 依赖
+  - 代码/测试：`UnitConverter` 压力换算（`UnitConverterTests` 22 断言）、S3-5 `WidgetStatusResolver`（28 断言）、S3-4 `WidgetPublishPolicy`（27 断言）；L1/L2 全通过
+  - 证据：`docs/evidence/S3/L2/20261230-1630/result.md`
+- 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`、`docs/evidence/S2/L2/20261230-1550/`、`docs/evidence/S3/L2/20261230-1630/`
 
 ## 3. 待人工确认 / 阻塞
 
@@ -102,6 +107,7 @@
 | 2026-12-30 | TC-S2-10 写入审计（模式/ISS） | `docs/evidence/S2/TC-S2-10/20261230-1208/` |
 | 2026-12-30 | S2-9 v1.5 需求修订 L1/L2 | `docs/evidence/S2/L2/20261230-1535/result.md` |
 | 2026-12-30 | S2-9 v1.6 上电时序适配 L1/L2 | `docs/evidence/S2/L2/20261230-1550/result.md` |
+| 2026-12-30 | S3-4/S3-5 逻辑侧 + UnitConverter 压力换算 L1/L2 | `docs/evidence/S3/L2/20261230-1630/result.md` |
 
 ## 5. 下一步
 
@@ -129,4 +135,5 @@
 - 车机 ROM 油箱容量标定为 55L 与实车 50L 不符；v1.5 默认 50L + 标定覆盖开关默认开。
 - `TC-S2-03` 行驶拒绝受安全规则限制未做真车行驶测试，仅有 L2 与 UI 预检查；需人工在安全场地补验。
 - `LockMaskView` 行驶遮罩尚未实现，目前为点击时预检查 + Toast。
+- v1.8 起 S2-5 真机绑定验收（`TC-S2-08`）与 S4 后置到传感器到位后收尾，传感器到位前先按 [TPMS-GUIDE.md](TPMS-GUIDE.md) 准备采集；S2-7 模拟协议与 S5-1~S5-5 不依赖真实传感器，可提前执行。
 - `E03-APK-DevKit/env.sh` 导出的 `E03_PYTHON` 指向 WindowsApps `python3`；脚本已改为优先使用 `python` 3.10。

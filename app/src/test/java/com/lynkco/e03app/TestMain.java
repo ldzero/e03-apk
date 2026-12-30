@@ -7,6 +7,7 @@ import com.lynkco.e03app.car.IssGuardTests;
 import com.lynkco.e03app.data.FreshnessTests;
 import com.lynkco.e03app.data.SettingsTests;
 import com.lynkco.e03app.data.UnitConverterTests;
+import com.lynkco.e03app.data.WidgetPublishPolicyTests;
 import com.lynkco.e03app.data.WidgetStateStoreTests;
 import com.lynkco.e03app.data.WidgetStatusResolverTests;
 import com.lynkco.e03app.tpms.TpmsConfigImporterTests;
@@ -31,6 +32,7 @@ public final class TestMain {
         UnitConverterTests.run();
         WidgetStateStoreTests.run();
         WidgetStatusResolverTests.run();
+        WidgetPublishPolicyTests.run();
         System.out.println("ALL L2 TESTS PASSED");
     }
 }
