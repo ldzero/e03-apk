@@ -16,6 +16,7 @@
 | [0007](0007-drive-restore-and-iss-scope.md) | 驾驶模式单开关恢复与 ISS 守护限定经济/舒适 | 接受 |
 | [0008](0008-tank-capacity-override.md) | 油箱容量用户标定优先（默认 50L、覆盖开关默认开） | 接受 |
 | [0009](0009-speed-kmh-direct.md) | 车速原始值即 km/h 直接使用，不乘 3.6 | 接受 |
+| [0010](0010-startup-timing-adaptation.md) | 上电时序适配：上电会话判定与用户选择采纳 | 接受 |
 
 ## 模板
 

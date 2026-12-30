@@ -1,7 +1,7 @@
 # 冻结契约（CONTRACTS）
 
 > 本文件是代码必须遵守的稳定接口与常量。**修改任何一项都需要先更新 SRS/SDD、写 ADR，并通知人确认。**
-> 最后更新：2026-12-30（v1.5 需求修订，见 ADR-0007/0008/0009）
+> 最后更新：2026-12-30（v1.6 上电时序适配，见 ADR-0007/0008/0009/0010）
 
 ## 1. 应用身份
 
@@ -44,8 +44,8 @@ int INFO_FUEL_CAPACITY = 2097408;     // mL，实测 55000
 - 驾驶模式回调值不可信，必须延时 50~150ms 用 `getFunctionValue` 复核。
 - 驾驶模式写入仅在车速 <1 km/h；车速不可读时禁止写。
 - **车速口径**：`SENSOR_CAR_SPEED=1048832` 原始值即 `km/h`，直接使用，禁止乘 3.6；仅过滤 NaN/负值/哨兵。
-- 驾驶模式恢复：单开关 `restore_last_drive_mode`（默认 true）；上电/首次连接进入 15 秒启动保护窗口，窗口内忽略 ECU 默认模式并按 1 秒重试；窗口外只记录 `last_drive_mode` 不写回。
-- ISS 守护只写 0，不写 1；仅经济/舒适模式生效（经济↔舒适、进入经济/舒适、上电后保持关闭），运动模式关闭窗口不写；无 ISS 偏好记忆。
+- 驾驶模式恢复：单开关 `restore_last_drive_mode`（默认 true）；**上电会话**（Android 开机 120 秒内启动服务，`SystemClock.elapsedRealtime() < 120000`）首次连接进入 15 秒启动保护窗口（以首连为起点，非 ECU 上电瞬间）；窗口内首次合法读数记为 ECU 基线并忽略，偏离基线或首次即为运动模式（ECU 默认不会运动）视为用户选择并采纳、停止恢复；窗口内信号未就绪/非驻车按 1 秒重试；窗口外与中途启动（非上电会话）只记录 `last_drive_mode` 不写回。
+- ISS 守护只写 0，不写 1；仅经济/舒适模式生效（经济↔舒适、进入经济/舒适、上电会话保持关闭），运动模式关闭窗口不写；上电关闭仅在上电会话执行，中途启动不误关用户已开启的 ISS；无 ISS 偏好记忆。
 - 油箱容量：`tank_capacity_override`（默认 true）时用户标定值 `tank_capacity_l`（默认 50L，范围 40~80）优先于 `INFO_FUEL_CAPACITY`（实测 55000mL=55L）；关闭覆盖后回退 ICarInfo 优先。
 - 环境温度、挡位、点火、手刹不可用，不得作为依赖。
 - 续航 0 且油量 >5L 视为不可用，显示 `--`。
@@ -136,7 +136,7 @@ public interface FunctionWatcher {
 public interface DriveModeController {
     int readMode();
     boolean requestApply(int mode);
-    void onStartup();
+    void onStartup(boolean powerOnCycle);
     void evaluate(String trigger);
     void onStartupWindowEnd();
     void onModeObserved(int mode);
