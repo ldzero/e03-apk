@@ -1,6 +1,7 @@
 package com.lynkco.e03app.car;
 
 import android.content.Context;
+import android.os.Looper;
 
 import com.lynkco.e03app.util.AppLog;
 
@@ -230,6 +231,10 @@ public class AdaptApiClient implements CarGateway {
             AppLog.i(AppLog.TAG_CAR, "尝试连接 AdaptAPI");
             if (isClosed()) {
                 return;
+            }
+            // E03 实测：Car.create() 内部会创建 Handler，必须在有 Looper 的线程调用
+            if (Looper.myLooper() == null) {
+                Looper.prepare();
             }
             detachCurrentCar();
 
