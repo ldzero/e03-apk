@@ -99,5 +99,7 @@
     <string name="label_version">版本</string>
     <string name="label_log_diagnostics">日志诊断</string>
     <string name="action_view">查看</string>
+    <string name="toast_log_exported">日志已导出：%1$s</string>
+    <string name="toast_log_export_failed">日志导出失败：%1$s</string>
     <string name="hint_static_preview">静态骨架 · 未接入车控 / BLE</string>
 </resources>

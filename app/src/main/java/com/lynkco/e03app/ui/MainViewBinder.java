@@ -27,6 +27,7 @@ import com.lynkco.e03app.data.VehicleSnapshot;
 import com.lynkco.e03app.util.AppLog;
 import com.lynkco.e03app.util.Clock;
 
+import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
@@ -87,6 +88,7 @@ public class MainViewBinder {
     private final TextView tankMinusButton;
     private final TextView tankPlusButton;
     private final Switch tankOverrideSwitch;
+    private final View logExportRow;
 
     private final int colorInk;
     private final int colorDim;
@@ -165,6 +167,7 @@ public class MainViewBinder {
         tankMinusButton = activity.findViewById(R.id.tank_minus_button);
         tankPlusButton = activity.findViewById(R.id.tank_plus_button);
         tankOverrideSwitch = activity.findViewById(R.id.tank_override_switch);
+        logExportRow = activity.findViewById(R.id.log_export_row);
 
         colorInk = context.getColor(R.color.ink);
         colorDim = context.getColor(R.color.dim);
@@ -240,6 +243,14 @@ public class MainViewBinder {
                 onTankOverrideChanged(isChecked);
             }
         });
+        if (logExportRow != null) {
+            logExportRow.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    exportLogs();
+                }
+            });
+        }
     }
 
     public void start() {
@@ -673,6 +684,38 @@ public class MainViewBinder {
         AppLog.i(AppLog.TAG_UI, "油箱标定覆盖开关: " + enabled);
         session.setTankCapacityOverride(enabled);
         writeResultMessage = null;
+    }
+
+    /** S0-4 日志导出入口：后台线程调用 AppLog.export()，主线程 Toast 展示导出路径或失败原因。 */
+    private void exportLogs() {
+        AppLog.i(AppLog.TAG_UI, "手动导出日志");
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                final File exported = AppLog.export();
+                final String error = AppLog.getLastError();
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        if (activity.isFinishing()) {
+                            return;
+                        }
+                        String message;
+                        if (exported != null) {
+                            String path = exported.getAbsolutePath();
+                            message = activity.getString(R.string.toast_log_exported, path);
+                            AppLog.i(AppLog.TAG_UI, "日志导出成功: " + path);
+                        } else {
+                            String reason = error == null || error.length() == 0
+                                    ? "未知错误" : error;
+                            message = activity.getString(R.string.toast_log_export_failed, reason);
+                            AppLog.w(AppLog.TAG_UI, "日志导出失败: " + reason);
+                        }
+                        Toast.makeText(activity, message, Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        }, "e03-log-export").start();
     }
 
     private String modeName(int mode) {

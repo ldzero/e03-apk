@@ -8,10 +8,10 @@
 | 项 | 值 |
 |---|---|
 | 当前阶段 | S0/S1 实机验收完成并打 Tag `v0.1.0`、`v0.2.0`；S2-1/S2-2 接入 + S2-3 真机通过；S2-9 需求修订 v1.5/v1.6 代码与 L1/L2 完成（设备离线，L3/L4 待复测）；**v1.8 阶段门禁调整：S2-5 真机绑定验收与 S4 后置到传感器到位后收尾，S2-7 与 S5-1~S5-5 提前** |
-| 当前任务 | v1.8 门禁调整 + 《TPMS 协议采集与开发指南》+ 离线纯逻辑：`UnitConverter` 压力换算、S3-5 `WidgetStatusResolver`、S3-4 `WidgetPublishPolicy`、S2-4 `TpmsImportPreview`/`TpmsPairingAudit`、S2-6 `DriveLockPolicy`；L1/L2 通过 |
-| 下一任务 | Android 侧离线编码（S0-4 日志导出入口 → S2-4 配对 UI → S3-2/S3-3，以及 `LockMaskView` 遮罩）需确认放宽离线池边界；设备在线后复测 `TC-S2-01/02/04/04b/05/11/12` 并推进 S2-8/S3/S2-7/S5-1~S5-5；传感器到位后 S4 + S2-5 真机绑定 → S5-6 发布 |
-| 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI；新增纯逻辑 `UnitConverter` 压力换算、`WidgetStatusResolver`（小工具展示态）、`WidgetPublishPolicy`（小工具推送节流）、`TpmsImportPreview`/`TpmsPairingAudit`（S2-4 预览与配对审计）、`DriveLockPolicy`（S2-6 行车锁定：非驻车即锁，行驶/不可读文案） |
-| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / DriveLockPolicy 65 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 / TpmsConfigImporter 16 / TpmsImportPreview 97 / UnitConverter 22 / WidgetStatusResolver 28 / WidgetPublishPolicy 27 等）；`dist/e03-app-0.1.0-16d97ef.apk`（103870 字节，构建时 HEAD 为 `16d97ef`，工作区含 S2-6 锁态改动）；`verify.sh` PASS |
+| 当前任务 | 离线纯逻辑完成（UnitConverter / S3-5 / S3-4 / S2-4 预览审计 / S2-6 `DriveLockPolicy`）+ Android 侧离线编码第 1 项 S0-4 日志导出 UI 入口完成；L1/L2 通过 |
+| 下一任务 | 按顺序继续 Android 侧离线编码：S2-4 配对 UI（复用 `TpmsImportPreview`/`TpmsPairingAudit`）→ S3-2 → S3-3 → S2-6 `LockMaskView`；设备在线后复测 `TC-S2-01/02/04/04b/05/11/12`、补 L3（含 `TC-S0-04` 导出）并推进 S2-8/S3/S2-7/S5-1~S5-5；传感器到位后 S4 + S2-5 真机绑定 → S5-6 发布 |
+| 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI；新增纯逻辑 `UnitConverter` 压力换算、`WidgetStatusResolver`（小工具展示态）、`WidgetPublishPolicy`（小工具推送节流）、`TpmsImportPreview`/`TpmsPairingAudit`（S2-4 预览与配对审计）、`DriveLockPolicy`（S2-6 行车锁定：非驻车即锁，行驶/不可读文案）；设置卡“日志诊断”行可点击后台导出日志并 Toast 路径/失败 |
+| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / DriveLockPolicy 65 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 / TpmsConfigImporter 16 / TpmsImportPreview 97 / UnitConverter 22 / WidgetStatusResolver 28 / WidgetPublishPolicy 27 等）；`dist/e03-app-0.1.0-2e93890.apk`（103870 字节，构建时 HEAD 为 `2e93890`，工作区含 S0-4 导出入口改动）；`verify.sh` PASS |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，已推送 `main`（`a706cd2..e3bf1e3`，I-003 关闭） |
 | 最近提交 | `64bb83f`（feat(s3) S3-4 逻辑侧）+ `e6a683b`（feat(s3) S3-5 逻辑侧）+ `99244de`（feat(s3) UnitConverter 压力换算）+ `2008d82`（docs(plan) v1.8 门禁与 TPMS 指南）；此前 `d617917`（docs 推送记录）、`e3bf1e3`（docs v1.7）、`9b20d79`（feat(s2) v1.6）；Tag `v0.1.0`、`v0.2.0` |
 
@@ -71,6 +71,10 @@
   - 文档：SRS/SDD v1.9 统一行车锁定口径为“非驻车（车速 ≥1 km/h 或不可读）”，不可读文案“无法确认驻车状态 / 停车后即可操作”；I-015 关闭
   - 代码/测试：`DriveLockPolicy`（`DriveLockPolicyTests` 65 断言：驻车边界 0/0.5/0.9/0.999 不锁、≥1 行驶锁、null/NaN/负/±Infinity 不可读锁、与 `isParked` 全输入一致、文案无“P 挡”）；L1/L2 全通过
   - 证据：`docs/evidence/S2/L2/20261230-1656/result.md`；`LockMaskView` 遮罩待实现/设备
+- **S0-4 日志导出 UI 入口（2026-12-30，Android 侧离线编码第 1 项）**：
+  - `card_settings.xml` 日志诊断行可点击 → `MainViewBinder.exportLogs()` 后台线程调用 `AppLog.export()`，主线程 Toast 导出路径/失败原因（`toast_log_exported`/`toast_log_export_failed`）；无新增权限/组件
+  - L1：`build.sh`/`verify.sh` PASS；L3 真机导出取证待设备
+  - 证据：`docs/evidence/S0/TC-S0-04/20261230-1658/result.md`
 - 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`、`docs/evidence/S2/L2/20261230-1550/`、`docs/evidence/S3/L2/20261230-1630/`
 
 ## 3. 待人工确认 / 阻塞
@@ -85,7 +89,7 @@
 | I-007 | 实车 L4 剩余项：TC-S1-02 真断线、S2-01~05（写入/重启；S2-9 已改 v1.6，待复测）、S4 胎压、S5 自启保活 | 阶段验收 | 人 |
 | I-010 | SRS 8.2 括号项与 8.5/契约“未知 protocol 回退并提示”冲突 | S2-4 导入行为歧义 | 人（待确认） |
 | I-014 | 车机重启后 ADB 调试自动关闭（init 覆盖 `persist.sys.usb.config`），普通 APK 无法常驻 | 每次重启需人工开 ADB；下次在线可试 `settings put global adb_enabled 1` | 人/AI |
-| W-01 | 豁免记录（S0/S1 Tag）：`TC-S0-04` L3 导出无 UI 入口；`TC-S1-02` 真断线/重启；`TC-S1-04` 非法 ISS 注入（逻辑覆盖） | 后续在 S5/人工 L4 复核 | 人/AI |
+| W-01 | 豁免记录（S0/S1 Tag）：`TC-S0-04` L3 导出 UI 入口已补（待设备复验）；`TC-S1-02` 真断线/重启；`TC-S1-04` 非法 ISS 注入（逻辑覆盖） | 后续在 S5/人工 L4 复核 | 人/AI |
 
 ## 4. 最近证据
 
@@ -114,10 +118,11 @@
 | 2026-12-30 | S3-4/S3-5 逻辑侧 + UnitConverter 压力换算 L1/L2 | `docs/evidence/S3/L2/20261230-1630/result.md` |
 | 2026-12-30 | S2-4 导入预览/审计模型 L1/L2 | `docs/evidence/S2/L2/20261230-1643/result.md` |
 | 2026-12-30 | S2-6 锁态纯逻辑（I-015 方案 A）L1/L2 | `docs/evidence/S2/L2/20261230-1656/result.md` |
+| 2026-12-30 | S0-4 日志导出 UI 入口 L1（L3 待设备） | `docs/evidence/S0/TC-S0-04/20261230-1658/result.md` |
 
 ## 5. 下一步
 
-0. **离线纯逻辑（已完成 UnitConverter / S3-5 / S3-4 / S2-4 预览与审计 / S2-6 锁态）**：纯逻辑离线池已清空；若同意放宽离线池到可编译 Android 代码，按 S0-4 日志导出入口 → S2-4 配对 UI（复用 `TpmsImportPreview`/`TpmsPairingAudit`）→ S3-2/S3-3 → S2-6 `LockMaskView`（使用 `DriveLockPolicy`）推进。
+0. **离线纯逻辑已完成**（UnitConverter / S3-5 / S3-4 / S2-4 预览与审计 / S2-6 锁态）；**Android 侧离线编码进行中**：S0-4 日志导出入口已完成，继续 S2-4 配对 UI（复用 `TpmsImportPreview`/`TpmsPairingAudit`）→ S3-2 → S3-3 → S2-6 `LockMaskView`（使用 `DriveLockPolicy`）。
 1. **设备在线后先复测 S2-9 真机项**：`TC-S2-01/02/11`（上电恢复/窗口重试/跟随）、`TC-S2-04/04b/05`（经济↔舒适/上电默认 ISS=1/运动不写/窗口外手动 ISS）、`TC-S2-12`（油箱标定 UI 与 44%/40%）；并尝试 `adb shell settings put global adb_enabled 1` + `adb reboot` 验证 ADB 是否能保留（I-014）。
 2. **S2-4 配对 UI（优先）**：实现 `TpmsPairingController` + `ACTION_OPEN_DOCUMENT`（`application/json`）读取 ≤64KB → `TpmsConfigImporter` 解析校验 → 预览对话框（轮位/MAC/协议/警告）→ 确认原子应用；补 `TC-S2-06/07/09` 真机与 `TC-S2-10` 配对审计。
 3. **S2-6 行驶遮罩**：实现 `LockMaskView`（车速 ≥1 覆盖驾驶模式/设置/传感器区并拦截触摸，文案“行驶中不可操作 / 停车后即可操作”）；当前仅点击时预检查 + Toast。

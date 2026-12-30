@@ -8,7 +8,7 @@
 
 | 阶段 | 内容 | 卡片 | 测试 | 状态 |
 |---|---|---|---|---|
-| S0 | 工程骨架、构建、日志、服务空壳、静态主界面 | [tasks/S0.md](tasks/S0.md) | [testcases/S0.md](testcases/S0.md) | DONE（Tag `v0.1.0`；TC-S0-04 L3 导出待 UI 入口） |
+| S0 | 工程骨架、构建、日志、服务空壳、静态主界面 | [tasks/S0.md](tasks/S0.md) | [testcases/S0.md](testcases/S0.md) | DONE（Tag `v0.1.0`；TC-S0-04 L3 导出 UI 入口已补，待设备复验） |
 | S1 | 主界面只读：车控、模式/ISS、油量/续航、权限引导 | [tasks/S1.md](tasks/S1.md) | [testcases/S1.md](testcases/S1.md) | DONE（Tag `v0.2.0`；TC-S1-02 真断线豁免待人工） |
 | S2 | 主界面控制：模式记忆、ISS 守护、快速/手动配对 | [tasks/S2.md](tasks/S2.md) | [testcases/S2.md](testcases/S2.md) | DOING（S2-1/2/3 真机通过；S2-4 配对 UI、S2-6 遮罩、S2-7 模拟协议待做；S2-5 真机绑定后置） |
 | S3 | 1×2 桌面小工具 | [tasks/S3.md](tasks/S3.md) | [testcases/S3.md](testcases/S3.md) | DOING（S3-1 完成；S3-4/S3-5 逻辑侧离线先做） |
@@ -21,10 +21,10 @@
 |---|---|---|---|---|
 | S0-1 | 创建 `app/` 工程、Manifest、资源骨架、图标 | 无 | DONE | [S0.md#s0-1](tasks/S0.md#s0-1) |
 | S0-2 | 构建/安装/校验脚本与签名 | S0-1 | DONE | [S0.md#s0-2](tasks/S0.md#s0-2) |
-| S0-3 | `AppLog` / `FileLog` 日志 | S0-1 | DONE | [S0.md#s0-3](tasks/S0.md#s0-3) |
+| S0-3 | `AppLog` / `FileLog` 日志 | S0-1 | DONE（含日志导出 UI 入口；L3 导出待设备复验） | [S0.md#s0-3](tasks/S0.md#s0-3) |
 | S0-4 | `NotificationHelper` + `CoreService` 空壳 | S0-2/S0-3 | DONE | [S0.md#s0-4](tasks/S0.md#s0-4) |
 | S0-5 | 主界面静态骨架（1280×720） | S0-1 | DONE | [S0.md#s0-5](tasks/S0.md#s0-5) |
-| S0-6 | 真机安装、启动、卸载验证 | S0-2~S0-5 | DONE（2026-12-30 真机；TC-S0-04 导出 BLOCKED） | [S0.md#s0-6](tasks/S0.md#s0-6) |
+| S0-6 | 真机安装、启动、卸载验证 | S0-2~S0-5 | DONE（2026-12-30 真机；TC-S0-04 导出 UI 已补，L3 待设备） | [S0.md#s0-6](tasks/S0.md#s0-6) |
 | S0-7 | Git 基线 Tag `v0.1.0` | S0-6 | DONE（Tag `v0.1.0`） | [S0.md#s0-7](tasks/S0.md#s0-7) |
 
 ## 3. S1 任务清单
