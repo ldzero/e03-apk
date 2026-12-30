@@ -1,0 +1,31 @@
+== 1/9 æ£€æŸ¥å·¥å…·é“¾ ==
+  JAVA   : /d/data/test/e03-apk/E03-APK-DevKit/tools/jdk/bin/java.exe
+  ANDROID: /d/data/test/e03-apk/E03-APK-DevKit/tools/android-sdk/platforms/android-10/android.jar
+  TOOLS  : /d/data/test/e03-apk/E03-APK-DevKit/tools/android-sdk/build-tools/android-10
+  PYTHON : /d/Programs/Python/Python38/python
+  VERSION: 0.1.0 (1)
+== 2/9 aapt2 compile èµ„æº ==
+== 3/9 aapt2 link ç”ŸæˆåŸºç¡€ APK ä¸ R.java ==
+aapt2.exe W 12-30 09:48:49 21832 21128 ApkAssets.cpp:138] resources.arsc in APK 'D:/data/test/e03-apk/E03-APK-DevKit/tools/android-sdk/platforms/android-10/android.jar' is compressed.
+== 4/9 javac --release 8 ==
+¾¯¸æ: [options] Ô´Öµ 8 ÒÑ¹ıÊ±£¬½«ÔÚÎ´À´·¢ĞĞ°æÖĞÉ¾³ı
+¾¯¸æ: [options] Ä¿±êÖµ 8 ÒÑ¹ıÊ±£¬½«ÔÚÎ´À´·¢ĞĞ°æÖĞÉ¾³ı
+¾¯¸æ: [options] ÒªÒş²ØÓĞ¹ØÒÑ¹ıÊ±Ñ¡ÏîµÄ¾¯¸æ, ÇëÊ¹ÓÃ -Xlint:-options¡£
+×¢: app\src\main\java\com\lynkco\e03app\ui\MainViewBinder.javaÊ¹ÓÃ»ò¸²¸ÇÁËÒÑ¹ıÊ±µÄ API¡£
+×¢: ÓĞ¹ØÏêÏ¸ĞÅÏ¢, ÇëÊ¹ÓÃ -Xlint:deprecation ÖØĞÂ±àÒë¡£
+3 ¸ö¾¯¸æ
+== 5/9 dx è½¬æ¢ classes.dex ==
+== 6/9 æ³¨å…¥ classes.dex ==
+== 7/9 zipalign ==
+== 8/9 è°ƒè¯•ç­¾å ==
+== 9/9 æ ¡éªŒäº§ç‰© ==
+package: name='com.lynkco.e03app' versionCode='1' versionName='0.1.0' platformBuildVersionName='' platformBuildVersionCode='' compileSdkVersion='29' compileSdkVersionCodename='10'
+sdkVersion:'26'
+targetSdkVersion:'29'
+Verified using v1 scheme (JAR signing): false
+Verified using v2 scheme (APK Signature Scheme v2): true
+Verified using v3 scheme (APK Signature Scheme v3): true
+Signer #1 certificate SHA-256 digest: 22786f533ca18fb0cb141b34510aacc46371237886d02f8895efbaa0c855d138
+Signer #1 public key SHA-256 digest: a09116745600f8a1c91e2dc5e274e22c1214c3b789d778d45b327a9102629a71
+-rw-r--r-- 1 admin 197121 86K 12æœˆ 30 09:49 /d/data/test/e03-apk/dist/e03-app-0.1.0-1ff8eaf.apk
+æ„å»ºå®Œæˆï¼š/d/data/test/e03-apk/dist/e03-app-0.1.0-1ff8eaf.apk

@@ -8,12 +8,12 @@
 | 项 | 值 |
 |---|---|
 | 当前阶段 | S1 代码完成；S2-1/S2-2/S2-4(Importer)/S2-6(逻辑侧)/S3-1 纯逻辑先行（L2 通过）；S0-6/S0-7/S1-7 与其余待设备 |
-| 当前任务 | 无进行中任务（离线批次 20261230-0939 已完成，等待设备补 L3/L4） |
-| 下一任务 | `S0-6` 真机安装/启动/卸载验证（需设备，未执行）；离线剩余候选见 TASKS 第 6 节（S2-3、UnitConverter 压力换算） |
+| 当前任务 | 实机测试准备完成（离线预检 APK 就绪，等待设备） |
+| 下一任务 | `S0-6` 真机安装/启动/卸载验证（需设备，未执行）；出发前按 `RUNBOOK.md` 4.2 检查并运行 `scripts/device-accept.sh` |
 | 代码状态 | S0 骨架；S1-1~S1-4 只读车况与主界面；S1-5 权限引导；S1-6 `data/Freshness`（120s）+ `MainViewBinder` 统一降级；S2-1 `DriveModeGuard`；S2-2 `IssGuard`；新增 `data/KeyValueStore`、`data/AppPrefs`、`data/Settings`（实现 `DriveModeSettings`，含 `applyTpmsBindings` 原子写入/回滚）；`util/Json` 纯 Java 最小 JSON；`tpms/TpmsPosition`、`TpmsMac`、`TpmsConfigImporter`（解析/校验/未知协议回退/驻车校验/原子应用）；`data/TyreState`、`WidgetSnapshot`、`WidgetStateStore`、`WidgetStateStoreImpl`（小工具缓存 JSON） |
-| 构建状态 | `bash scripts/test.sh` 全部 L2 通过（原 11 用例 + `FreshnessTests` 9 断言 + `DriveModeGuardTests` 9 + `IssGuardTests` 7 + `JsonTests` 6 + `SettingsTests` 9 + `TpmsConfigImporterTests` 16 + `WidgetStateStoreTests` 9）；`build.sh` 生成 `dist/e03-app-0.1.0-a706cd2.apk`（86K）；`verify.sh` PASS（87486 字节）；`device-accept.sh` 仅 `bash -n` 通过 |
+| 构建状态 | `bash scripts/test.sh` 全部 L2 通过（原 11 用例 + `FreshnessTests` 9 断言 + `DriveModeGuardTests` 9 + `IssGuardTests` 7 + `JsonTests` 6 + `SettingsTests` 9 + `TpmsConfigImporterTests` 16 + `WidgetStateStoreTests` 9）；实机前预检生成唯一 `dist/e03-app-0.1.0-1ff8eaf.apk`（87486 字节，md5 `2329df15f6fbbe63b219979d392c3fef`）；`verify.sh` PASS；`device-accept.sh` 已加固并 `bash -n` 通过（实机首跑待设备） |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，**未推送** |
-| 最近提交 | `a706cd2`（父提交）；工作区含未提交改动（S2-1/S2-2/S2-4(Importer)/S2-6/S3-1、`device-accept.sh`、文档） |
+| 最近提交 | `1ff8eaf`（chore(scripts)）；工作区为实机前预检证据与 STATUS 更新 |
 
 ## 2. 已完成
 
@@ -74,11 +74,12 @@
 | 2026-12-30 | S2-1/S2-2 纯逻辑 L2（L3/L4 待设备） | `docs/evidence/S2/L2/20261230-0900/` |
 | 2026-12-30 | P0 Settings/Json + S2-4 Importer + S2-6 逻辑侧 L2（L3/L4 待设备） | `docs/evidence/S2/L2/20261230-0939/` |
 | 2026-12-30 | S3-1 小工具缓存 L2（L3/L4 待设备） | `docs/evidence/S3/L2/20261230-0939/` |
+| 2026-12-30 | 实机前预检：构建/静态校验/L2（commit `1ff8eaf`） | `docs/evidence/S0/TC-S0-01/20261230-0948/` |
 
 ## 5. 下一步
 
 1. **设备空窗期**：离线批次已完成（`KeyValueStore/AppPrefs/Settings`、`Json`、S2-4 Importer、S2-6 逻辑侧、S3-1），见 [TASKS.md 第 6 节](TASKS.md#6-离线可开发池不依赖实机待排期)；剩余候选仅 S2-3 结果模型、`UnitConverter` 压力换算，价值低、可按需开卡；`S1-7`/`S2-8` 门禁已确认放宽。
-2. 设备在线后**一次跑完**：`bash scripts/device-accept.sh`（S0-2/S0-4/S0-5/S0-6、S1 只读采集），再按 `docs/evidence/README.md` 归档并补 `S0-6`/`S0-7`/`S1-7`；
+2. 设备在线后**一次跑完**：出发前按 `RUNBOOK.md` 4.2 检查；现场 `bash scripts/device-accept.sh`（S0-2/S0-4/S0-5/S0-6、S1 只读采集），再按 `docs/evidence/README.md` 归档并补 `S0-6`/`S0-7`/`S1-7`；现场不改代码，异常按 4.2.3 记录；
 3. 同一次上车补 S2-1/S2-2 的 L3/L4：`TC-S2-01`~`TC-S2-05`（重启恢复、行车拒绝、审计字段、ISS 连续切换、窗口外不干预）；
 4. 设备验收通过后补 S2-4 `TpmsPairingController`/预览 UI 与 S3-2~S3-7，再打 Tag `v0.1.0`、`v0.2.0`；
 5. I-009 已关闭；后续 L1/L2 直接在 Git Bash 中运行 `scripts/*.sh`；I-010 待确认。
