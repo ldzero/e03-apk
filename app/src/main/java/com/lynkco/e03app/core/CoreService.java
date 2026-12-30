@@ -38,12 +38,14 @@ public class CoreService extends Service {
         } else {
             AppLog.d(AppLog.TAG_CORE, "CoreService start ignored (already foreground)");
         }
+        CarSession.get(this).start();
         return START_STICKY;
     }
 
     @Override
     public void onDestroy() {
         AppLog.i(AppLog.TAG_CORE, "CoreService onDestroy");
+        CarSession.get(this).stop();
         AppLog.flush();
         stopForeground(true);
         foregroundStarted = false;

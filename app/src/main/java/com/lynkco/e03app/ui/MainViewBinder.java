@@ -14,6 +14,7 @@ import com.lynkco.e03app.car.AdaptApiClient;
 import com.lynkco.e03app.car.CarConstants;
 import com.lynkco.e03app.car.CarRepository;
 import com.lynkco.e03app.car.FuelReader;
+import com.lynkco.e03app.core.CarSession;
 import com.lynkco.e03app.core.CoreService;
 import com.lynkco.e03app.core.ServiceController;
 import com.lynkco.e03app.data.Freshness;
@@ -25,15 +26,10 @@ import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
-import java.util.concurrent.Executors;
-import java.util.concurrent.ScheduledExecutorService;
-import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.TimeUnit;
 
 /** 主界面局部刷新绑定；页面不可见时停止 UI 定时器与后台刷新，统一处理降级/过期状态。 */
 public class MainViewBinder {
     private static final long UI_TICK_MS = 500L;
-    private static final long FUEL_POLL_MS = 1000L;
     private static final String TEXT_NO_DATA = "暂无数据";
     private static final String TEXT_STALE = "数据过期";
     private static final String TEXT_FETCH_FAILED = "读取失败";
@@ -51,6 +47,7 @@ public class MainViewBinder {
     private final Handler mainHandler = new Handler(Looper.getMainLooper());
     private final SimpleDateFormat timeFormat = new SimpleDateFormat("HH:mm:ss", Locale.CHINA);
     private final Clock clock = Clock.SYSTEM;
+    private final CarSession session;
     private final AdaptApiClient gateway;
     private final CarRepository repository;
     private final FuelReader fuelReader;
@@ -111,31 +108,16 @@ public class MainViewBinder {
         }
     };
 
-    private final Runnable fuelTask = new Runnable() {
-        @Override
-        public void run() {
-            if (!dataStarted) {
-                return;
-            }
-            try {
-                fuelReader.refresh();
-            } catch (RuntimeException e) {
-                AppLog.e(AppLog.TAG_CAR, "油量刷新异常", e);
-            }
-        }
-    };
-
     private boolean uiStarted;
-    private volatile boolean dataStarted;
     private boolean autoStartRequested;
-    private ScheduledExecutorService backgroundExecutor;
 
     public MainViewBinder(Activity activity) {
         this.activity = activity;
         Context context = activity;
-        gateway = new AdaptApiClient(context);
-        repository = new CarRepository(gateway, Clock.SYSTEM);
-        fuelReader = new FuelReader(gateway, Clock.SYSTEM);
+        session = CarSession.get(context);
+        gateway = session.getGateway();
+        repository = session.getRepository();
+        fuelReader = session.getFuelReader();
 
         topConnectionStatus = activity.findViewById(R.id.top_connection_status);
         topConnectionDot = activity.findViewById(R.id.top_connection_dot);
@@ -193,16 +175,6 @@ public class MainViewBinder {
                 ServiceController.start(activity);
             }
         }
-        backgroundExecutor = Executors.newSingleThreadScheduledExecutor(new ThreadFactory() {
-            @Override
-            public Thread newThread(Runnable runnable) {
-                Thread thread = new Thread(runnable, "e03-ui-fuel");
-                thread.setDaemon(true);
-                return thread;
-            }
-        });
-        backgroundExecutor.scheduleWithFixedDelay(fuelTask, 0L, FUEL_POLL_MS,
-                TimeUnit.MILLISECONDS);
         mainHandler.post(loopRunnable);
     }
 
@@ -214,12 +186,6 @@ public class MainViewBinder {
         mainHandler.removeCallbacks(loopRunnable);
         mainHandler.removeCallbacks(refreshRunnable);
         repository.removeListener(vehicleListener);
-        stopDataSources();
-        ScheduledExecutorService toStop = backgroundExecutor;
-        backgroundExecutor = null;
-        if (toStop != null) {
-            toStop.shutdownNow();
-        }
     }
 
     public void refreshNow() {
@@ -251,11 +217,10 @@ public class MainViewBinder {
 
     private void tick() {
         boolean serviceRunning = isCoreServiceRunning();
-        syncDataSources(serviceRunning);
 
         VehicleSnapshot snapshot = repository.getSnapshot();
         FuelReader.Reading fuel = fuelReader.getReading();
-        boolean connected = serviceRunning && dataStarted && snapshot.carConnected;
+        boolean connected = serviceRunning && snapshot.carConnected;
         long now = clock.now();
         int state = computeState(serviceRunning, connected, snapshot, fuel, now);
 
@@ -309,24 +274,6 @@ public class MainViewBinder {
             return 0L;
         }
         return Math.max(fuel.fuelUpdatedAtMs, fuel.rangeUpdatedAtMs);
-    }
-
-    private void syncDataSources(boolean serviceRunning) {
-        if (serviceRunning && !dataStarted) {
-            dataStarted = true;
-            repository.start();
-            AppLog.i(AppLog.TAG_UI, "核心服务运行，启动车控只读数据源");
-        } else if (!serviceRunning && dataStarted) {
-            stopDataSources();
-            AppLog.i(AppLog.TAG_UI, "核心服务停止，停止车控数据源");
-        }
-    }
-
-    private void stopDataSources() {
-        if (dataStarted) {
-            dataStarted = false;
-            repository.stop();
-        }
     }
 
     private boolean isCoreServiceRunning() {

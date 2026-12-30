@@ -134,8 +134,54 @@ public class AdaptApiClient implements CarGateway {
 
     @Override
     public boolean writeFunction(int func, int value) {
-        AppLog.w(AppLog.TAG_CAR, "S1 只读阶段拒绝写入 func=" + func + " target=" + value);
-        return false;
+        Object fn = carFunction;
+        if (fn == null) {
+            AppLog.w(AppLog.TAG_CAR, "写入拒绝：车控未连接 func=" + func + " target=" + value);
+            return false;
+        }
+        if (func != CarConstants.FUNC_DRIVE_MODE && func != CarConstants.FUNC_ENGINE_STOP_START) {
+            AppLog.w(AppLog.TAG_CAR, "写入拒绝：非白名单功能号 func=" + func);
+            return false;
+        }
+        try {
+            boolean tried = false;
+            Method twoArgs = findMethodInClass(fn.getClass(), "setFunctionValue", int.class, int.class);
+            if (twoArgs != null) {
+                tried = true;
+                Object result = twoArgs.invoke(fn, func, value);
+                boolean ok = Boolean.TRUE.equals(result);
+                AppLog.i(AppLog.TAG_CAR, "写入 func=" + func + " target=" + value
+                        + " 两参 返回=" + result);
+                if (ok) {
+                    return true;
+                }
+            }
+            // 启停只认两参（zone=0）；驾驶模式两参失败才降级三参 zone=2 → zone=1
+            if (func == CarConstants.FUNC_DRIVE_MODE) {
+                Method threeArgs = findMethodInClass(fn.getClass(), "setFunctionValue",
+                        int.class, int.class, int.class);
+                if (threeArgs != null) {
+                    tried = true;
+                    int[] zones = new int[]{2, 1};
+                    for (int i = 0; i < zones.length; i++) {
+                        Object result = threeArgs.invoke(fn, func, zones[i], value);
+                        boolean ok = Boolean.TRUE.equals(result);
+                        AppLog.i(AppLog.TAG_CAR, "写入 func=" + func + " target=" + value
+                                + " zone=" + zones[i] + " 返回=" + result);
+                        if (ok) {
+                            return true;
+                        }
+                    }
+                }
+            }
+            if (!tried) {
+                AppLog.w(AppLog.TAG_CAR, "写入失败：未找到 setFunctionValue 重载 func=" + func);
+            }
+            return false;
+        } catch (Throwable t) {
+            AppLog.w(AppLog.TAG_CAR, "写入异常 func=" + func + ": " + rootCause(t));
+            return false;
+        }
     }
 
     @Override
