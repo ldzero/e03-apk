@@ -13,7 +13,7 @@
 | 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI；新增纯逻辑 `UnitConverter` 压力换算、`WidgetStatusResolver`（小工具展示态）、`WidgetPublishPolicy`（小工具推送节流） |
 | 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 / UnitConverter 22 / WidgetStatusResolver 28 / WidgetPublishPolicy 27 等）；`dist/e03-app-0.1.0-e6a683b.apk`（99774 字节，构建时 HEAD 为 `e6a683b`，工作区含 S3-4 改动）；`verify.sh` PASS |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，已推送 `main`（`a706cd2..e3bf1e3`，I-003 关闭） |
-| 最近提交 | `0c89d55`（docs(contract) v1.6 上电时序适配）+ 本次 v1.6 代码/测试/证据；此前 `a1f56f3`（feat(s2) v1.5）、`bd39f77`（docs v1.5）；Tag `v0.1.0`、`v0.2.0` |
+| 最近提交 | `64bb83f`（feat(s3) S3-4 逻辑侧）+ `e6a683b`（feat(s3) S3-5 逻辑侧）+ `99244de`（feat(s3) UnitConverter 压力换算）+ `2008d82`（docs(plan) v1.8 门禁与 TPMS 指南）；此前 `d617917`（docs 推送记录）、`e3bf1e3`（docs v1.7）、`9b20d79`（feat(s2) v1.6）；Tag `v0.1.0`、`v0.2.0` |
 
 ## 2. 已完成
 
