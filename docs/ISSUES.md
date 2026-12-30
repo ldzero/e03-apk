@@ -21,7 +21,7 @@
 | I-012 | 缺陷（P1，已修复） | S1-4 主界面未展示 ISS 状态（SDD 5.1.2 要求“启停 开/关/未知”、SRS FR-05 要求“展示开/关/未知”），TC-S1-04 无法在 UI 验收 | FR-05、TC-S1-04 | AI | RESOLVED（`card_drive_mode.xml` 增加“启停”行 + `iss_current_value`，`MainViewBinder` 按 `snapshot.iss` 绑定 开/关/未知，未知/非实时灰色；真机复验通过） |
 | I-013 | 缺陷（P1，已修复） | ISS 守护写回 0 偶发回读仍为 1（车机模式切换后二次置 1 或写后生效延迟），事件驱动下失败后无重试，ISS 停留在开 | TC-S2-04 可靠性 | AI | RESOLVED（`CarSession.scheduleIssCheck` 对 ISS=1 追加 2.2s 延迟复核，仍为 1 时再次调用 `IssGuard.onIssChanged`；提交 `617cde6`；真机复测 2/2 写回成功，延迟复核分支未在真机触发） |
 | I-014 | 环境/平台限制 | 车机每次重启后 ADB 调试自动关闭，希望 ADB 常驻 | 真机调试不便 | 人/AI | OPEN（普通 APK 无法保证：`dmesg.txt:858` 显示 init 启动把 `persist.sys.usb.config` 从 adb 覆盖为 host，且不 root/不改系统分区；每次重启需人工重新打开 ADB。下次设备在线时可尝试 `adb shell settings put global adb_enabled 1` 后 `adb reboot` 验证是否保留，结论记录到 ENV/RUNBOOK；不得通过 root 或修改系统属性实现） |
-| I-015 | 需求边界 | 行车锁定阈值边界不一致：SRS 3.1/8.5（约 L216/L501）为“车速 <1 km/h 才允许写入/进入配对，≥1 或不可读拒绝”，而 SRS（约 L230/L296/L381）与 SDD 5.1/5.7.3/5.9.3 写“车速 >1 km/h 锁定/过期”；车速恰为 1.0 km/h 时写入被拒但遮罩可能不显示 | S2-6 锁态模型与 `LockMaskView` 阈值需统一；影响 TC-S2-03 / 行车锁定边界验收 | 人 | OPEN（建议方案 A：锁定判定统一为 `!DriveModeGuard.isParked(speed)`（≥1 或不可读即锁定），与 CONTRACTS 写入规则一致，并同步将 SRS/SDD 锁定阈值文案改为 ≥1；备选方案 B：保持 >1 锁定，车速=1.0 仅写入侧拒绝+Toast。待负责人确认后实现 S2-6 逻辑侧与遮罩；小工具过期阈值已按 SRS L337 的 >1 实现，不在本问题范围） |
+| I-015 | 需求边界 | 行车锁定阈值边界不一致：SRS 3.1/8.5（约 L216/L501）为“车速 <1 km/h 才允许写入/进入配对，≥1 或不可读拒绝”，而 SRS（约 L230/L296/L381）与 SDD 5.1/5.7.3/5.9.3 写“车速 >1 km/h 锁定/过期”；车速恰为 1.0 km/h 时写入被拒但遮罩可能不显示 | S2-6 锁态模型与 `LockMaskView` 阈值需统一；影响 TC-S2-03 / 行车锁定边界验收 | 人 | RESOLVED（2026-12-30 负责人确认方案 A：锁定 = 非驻车 `!DriveModeGuard.isParked(speed)`，车速 ≥1 km/h 或不可读即锁定；已同步 SRS/SDD v1.9 锁定阈值与文案，新增纯逻辑 `DriveLockPolicy` 与 L2 `DriveLockPolicyTests`；小工具过期阈值保持 SRS L337 的行驶 `>1 km/h` 60s / 驻车 300s，不在本问题范围） |
 
 ## 模板
 

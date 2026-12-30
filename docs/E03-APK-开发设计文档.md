@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 |---|---|
 | 项目名称 | 领克 E03 车机助手（`com.lynkco.e03app`） |
-| 文档版本 | v1.8（设计基线，修订版） |
+| 文档版本 | v1.9（设计基线，修订版） |
 | 编写日期 | 2026-12-29 |
-| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.8 |
+| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.9 |
 | 平台 | Android 10（API 29），1280×720 横屏，普通签名 APK |
 | 参考工程 | `E03-APK-DevKit/reference/probe-v9`（已真机验证的探针） |
 
@@ -22,6 +22,7 @@
 | v1.6 | 2026-12-30 | 适配 ECU 1~2s / Android 约 15s 启动时序：上电会话判定（Android 开机 120s 内）、首连基线/运动采纳、窗口内用户切换采纳并停止恢复、中途启动跳过自动恢复与上电 ISS 关闭（ADR-0010） |
 | v1.7 | 2026-12-30 | 校正冷启动实测口径（`boot_completed` 17.5s、Launcher 20s、bootanim 退出 25.3s、桌面卡片 23~30s）；明确普通 APK 最早约 19~25s 由系统绑定通道拉起、无法缩短整体开机时间；S5 自启须通过 Intent 标记开机触发（见 KNOWN-LIMITS 第 7 节） |
 | v1.8 | 2026-12-30 | 阶段依赖调整：S2-5 真机绑定验收与 S4 后置至传感器到位后；S2-7 与 S5-1~S5-5 提前；补充 `UnitConverter.formatPressure` 非法值口径、小工具纯逻辑 `WidgetStatusResolver`/`WidgetPublishPolicy` 职责（S3-4/S3-5 逻辑侧先行）、S2-4 预览/审计纯逻辑 `TpmsImportPreview`/`TpmsPairingAudit` |
+| v1.9 | 2026-12-30 | 按 I-015 决议（方案 A）统一行车锁定口径：新增纯逻辑 `DriveLockPolicy`（锁定 = `!DriveModeGuard.isParked`，车速 ≥1 km/h 或不可读）；`LockMaskView`、写入预检查、配对入口共用该判定；不可读时文案“无法确认驻车状态 / 停车后即可操作” |
 
 > 本文档定义架构、模块、接口、状态机、数据结构、构建与协作方式，是分步开发的施工图。需求口径以 SRS 为准；本文档中的类名、接口、键名在开发中保持稳定，变更需同步更新本文档。
 
@@ -175,6 +176,7 @@ com.lynkco.e03app
 │  ├─ CarRepository.java            # 车况状态聚合
 │  ├─ CarInfoReader.java            # ICarInfo 油箱容量等读取
 │  ├─ DriveModeGuard.java           # 模式记忆状态机
+│  ├─ DriveLockPolicy.java          # 行车锁定判定/遮罩文案（纯逻辑）
 │  ├─ IssGuard.java                 # 启停守护状态机
 │  ├─ FuelReader.java               # 油量/续航/里程
 │  └─ CarConstants.java             # 功能号/传感器号/模式值
@@ -288,7 +290,7 @@ res/
   - `TyreReadoutView`：绘制轮位、数值、单位、温度；支持 `normal/alarm/stale/empty` 四态；
   - `CarSilhouetteView`：用 `Path` 绘制俯视车模剪影，不依赖图片；
   - `FuelBarView`：油量百分比条 + 刻度；
-  - `LockMaskView`：半透明遮罩 + 锁图标 + 两行文案；
+  - `LockMaskView`：半透明遮罩 + 锁图标 + 两行文案（显隐与文案取 `DriveLockPolicy.resolve(speedKph)`）；
 - 所有文案走 `strings.xml`，颜色/尺寸走资源，禁止硬编码散落。
 
 #### 5.1.2 状态绑定
@@ -306,7 +308,7 @@ res/
 
 #### 5.1.3 交互
 
-- 模式切换：点击三模式按钮 → 先检查车速，>1 km/h 时拒绝并提示“请停车后切换”；驻车时发送 `DriveModeGuard.requestApply(mode)`；写入中按钮禁用；结果以回读为准，失败 Toast + 日志；
+- 模式切换：点击三模式按钮 → 先检查锁定状态（`DriveLockPolicy.isLocked(speedKph)`），锁定时拒绝并提示“请停车后切换”；驻车时发送 `DriveModeGuard.requestApply(mode)`；写入中按钮禁用；结果以回读为准，失败 Toast + 日志；
 - 记忆开关：`Switch` → `Settings.setDriveMemoryEnabled()`，开启时要求选择目标模式；
 - 启停守护：`Switch` → `Settings.setIssGuardEnabled()`，开启时提示“仅在驾驶模式切换窗口内拦截”；
 - 单位切换：`SegmentedControl` → `Settings.setTpmsUnit()`，立即重绘所有压力值；
@@ -316,7 +318,7 @@ res/
 - 快速设置：`ACTION_OPEN_DOCUMENT`（`application/json`/`text/plain`）选择文件 → 解析 → 校验 → 预览对话框（轮位/MAC/名称/协议）→ 确认应用；失败展示具体原因；
 - 手动设置：按 FL→FR→RL→RR 逐轮向导，每轮单独扫描 10 秒，选择设备、冲突检查、二次确认；支持跳过/重扫/取消；
 - 扫描对话框：`AlertDialog` + `ListView`（框架），10 秒倒计时，点击设备绑定到当前轮位；
-- 行车锁定：`CarRepository.speedKph > 1` 时，驾驶模式选择、设置卡与传感器行覆盖 `LockMaskView`，拦截触摸；文案“行驶中不可操作 / 停车后即可操作”；
+- 行车锁定（I-015 方案 A）：锁定判定统一为**非驻车**，即 `DriveLockPolicy.resolve(speedKph)` 的 `locked = !DriveModeGuard.isParked(speedKph)`；车速 `0 ≤ speed < 1` 为 `UNLOCKED`（不锁）；车速 `≥1 km/h` 为 `LOCKED_DRIVING`（文案“行驶中不可操作 / 停车后即可操作”）；车速不可读（`null`/`NaN`/`Infinite`/负值）为 `LOCKED_SPEED_UNKNOWN`（文案“无法确认驻车状态 / 停车后即可操作”）。锁定时驾驶模式选择、设置卡（记忆/守护/油箱/单位等控件）、配对入口与传感器行覆盖 `LockMaskView`，拦截触摸；文案不出现“P 挡”。纯逻辑 `DriveLockPolicy` 可桌面 JVM 测试（与写入/导入门禁同源）；小工具展示过期阈值仍按行驶 `>1 km/h` 60s / 驻车 300s（SRS L337），不在锁定口径内；
 - 服务开关：启动/停止 `CoreService`，按钮状态随心跳刷新。
 
 #### 5.1.4 主界面刷新策略
@@ -577,7 +579,7 @@ CONNECTED ──断开/超时──► BACKOFF ──退避到期──► CONNE
 - 结果去重（MAC），按 RSSI 排序；
 - 绑定校验：MAC 合法、未被其他轮位占用；
 - 绑定写入 `AppPrefs`，并通知 `TpmsManager` 重建会话；
-- 行车锁定由 `CarRepository.speedKph > 1` 判定，UI 与 Manager 双重校验。
+- 行车锁定由 `DriveLockPolicy.resolve(CarRepository.speedKph)` 判定（非驻车即锁定，与 `DriveModeGuard.isParked` 同源），UI 与 Manager 双重校验。
 
 #### 5.7.4 连接调度
 
