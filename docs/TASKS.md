@@ -2,7 +2,7 @@
 
 > 一次只做一个任务。任务卡在 `docs/tasks/Sx.md`，验收用例在 `docs/testcases/Sx.md`。
 > 状态：`TODO` / `DOING` / `BLOCKED` / `DONE`
-> 最后更新：2026-12-30（S0/S1 实机验收与 Tag 完成；S2-1/2/3 真机通过；S2-9 需求修订 v1.5/v1.6/v1.7 文档与 L1/L2 完成，L3/L4 待设备）
+> 最后更新：2026-12-30（S0/S1 实机验收与 Tag 完成；S2-1/2/3 真机通过；S2-9 需求修订 v1.5/v1.6/v1.7 文档与 L1/L2 完成；**v1.8 阶段门禁调整：S2-5 真机绑定验收与 S4 后置到传感器到位后，S2-7 与 S5-1~S5-5 提前**）
 
 ## 1. 阶段总览
 
@@ -10,10 +10,10 @@
 |---|---|---|---|---|
 | S0 | 工程骨架、构建、日志、服务空壳、静态主界面 | [tasks/S0.md](tasks/S0.md) | [testcases/S0.md](testcases/S0.md) | DONE（Tag `v0.1.0`；TC-S0-04 L3 导出待 UI 入口） |
 | S1 | 主界面只读：车控、模式/ISS、油量/续航、权限引导 | [tasks/S1.md](tasks/S1.md) | [testcases/S1.md](testcases/S1.md) | DONE（Tag `v0.2.0`；TC-S1-02 真断线豁免待人工） |
-| S2 | 主界面控制：模式记忆、ISS 守护、快速/手动配对 | [tasks/S2.md](tasks/S2.md) | [testcases/S2.md](testcases/S2.md) | DOING（S2-1/2/3 真机通过；S2-4 配对 UI、S2-6 遮罩、S2-5/7 待做） |
-| S3 | 1×2 桌面小工具 | [tasks/S3.md](tasks/S3.md) | [testcases/S3.md](testcases/S3.md) | DOING |
-| S4 | TPMS 真实协议闭环（低功耗策略待测试后补充） | 阶段启动时按模板细化 | [testcases/S4.md](testcases/S4.md) | TODO |
-| S5 | 自启动、保活、全量验收、发布 | 阶段启动时按模板细化 | [testcases/S5.md](testcases/S5.md) | TODO |
+| S2 | 主界面控制：模式记忆、ISS 守护、快速/手动配对 | [tasks/S2.md](tasks/S2.md) | [testcases/S2.md](testcases/S2.md) | DOING（S2-1/2/3 真机通过；S2-4 配对 UI、S2-6 遮罩、S2-7 模拟协议待做；S2-5 真机绑定后置） |
+| S3 | 1×2 桌面小工具 | [tasks/S3.md](tasks/S3.md) | [testcases/S3.md](testcases/S3.md) | DOING（S3-1 完成；S3-4/S3-5 逻辑侧离线先做） |
+| S4 | TPMS 真实协议闭环（低功耗策略待测试后补充） | 阶段启动时按模板细化，先读 [TPMS-GUIDE.md](TPMS-GUIDE.md) | [testcases/S4.md](testcases/S4.md) | TODO（**后置**：传感器到位后收尾，含 S2-5 真机绑定验收） |
+| S5 | 自启动、保活、全量验收、发布 | 阶段启动时按模板细化 | [testcases/S5.md](testcases/S5.md) | TODO（**S5-1~S5-5 可提前至 S4 之前**；S5-6 发布待 S4 闭环） |
 
 ## 2. S0 任务清单
 
@@ -51,10 +51,10 @@
 | S2-2 | `IssGuard` 窗口/冷却/限次 | S1-7 | DONE（逻辑 L2 + 真机 TC-S2-04/05；I-013 修复） |
 | S2-3 | 写入审计与 UI 结果提示 | S2-1/S2-2 | DONE（真机：模式按钮/开关/结果提示/审计；TC-S2-10 部分） |
 | S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | DOING（`TpmsConfigImporter` + L2 完成；Controller/URI/预览 UI 待实现） |
-| S2-5 | 手动逐轮扫描配对向导 | S2-4 | TODO（需真实 BLE 传感器 I-001） |
-| S2-6 | 车速驻车锁定（写入/设置/配对） | S2-1~S2-5 | DOING（写入侧/导入门禁 L2+真机间接通过；`LockMaskView` 遮罩待实现） |
-| S2-7 | 模拟协议联调（debug 专用，UI 标注） | S2-5 | TODO |
-| S2-8 | 真机控制验收 + Tag `v0.3.0` | S2-1~S2-7 | TODO（S2-1/2/3 已真机通过；待 S2-4/5/6/7） |
+| S2-5 | 手动逐轮扫描配对向导 | S2-4 | BLOCKED（真机绑定验收 `TC-S2-08` 后置到 S4 收尾阶段，依赖真实传感器 I-001；不阻塞 S2-8 其余项） |
+| S2-6 | 车速驻车锁定（写入/设置/配对） | S2-1~S2-5（已放宽：逻辑侧先做） | DOING（写入侧/导入门禁 L2+真机间接通过；`LockMaskView` 遮罩待实现） |
+| S2-7 | 模拟协议联调（debug 专用，UI 标注） | TpmsProtocol 抽象（原 S2-5 依赖放宽，不依赖真实传感器；见 v1.8 门禁） | TODO（提前：设备在线即可执行） |
+| S2-8 | 真机控制验收 + Tag `v0.3.0` | S2-1~S2-4、S2-6、S2-7（S2-5 真机绑定验收后置 S4） | TODO（S2-1/2/3 已真机通过；待 S2-4/6/7） |
 
 任务卡：[tasks/S2.md](tasks/S2.md)（S2-1/S2-2/S2-3/S2-4/S2-6 已细化）
 
@@ -65,8 +65,8 @@
 | S3-1 | `WidgetSnapshot` + `WidgetStateStore` JSON | S2-8 | DONE（L2 通过，L3/L4 待设备） |
 | S3-2 | `widget_tpms_fuel.xml` + `tpms_widget_info.xml` 1×2 布局 | S3-1 | TODO |
 | S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | S3-1/S3-2 | TODO |
-| S3-4 | `WidgetPublisher` 节流推送 | S3-3 | TODO |
-| S3-5 | 过期/空态/服务停止样式 | S3-3 | TODO |
+| S3-4 | `WidgetPublisher` 节流推送 | S3-3（已放宽：`WidgetPublishPolicy` 逻辑侧先行，见 v1.8 门禁） | TODO（逻辑侧先行） |
+| S3-5 | 过期/空态/服务停止样式 | S3-3（已放宽：`WidgetStatusResolver` 逻辑侧先行，见 v1.8 门禁） | TODO（逻辑侧先行） |
 | S3-6 | 重启保留/重装引导/点击打开 | S3-3 | TODO |
 | S3-7 | 真机小工具验收 + Tag `v0.4.0` | S3-1~S3-6 | TODO |
 
@@ -74,8 +74,8 @@
 
 | ID | 任务 | 依赖 | 状态 |
 |---|---|---|---|
-| S4-1 | 收集真实传感器协议（UUID/广播/通知格式） | S3-7 | TODO |
-| S4-2 | `BleTpmsProtocol` + `TpmsParser` | S4-1 | TODO |
+| S4-1 | 收集真实传感器协议（UUID/广播/通知格式）；**含 S2-5 手动配对真机绑定验收 TC-S2-08** | 传感器到位（I-001）；采集方法先按 [TPMS-GUIDE.md](TPMS-GUIDE.md) | TODO（后置收尾） |
+| S4-2 | `BleTpmsProtocol` + `TpmsParser`（先用 S4-1 样本做 L2 golden vectors） | S4-1 | TODO |
 | S4-3 | `TpmsGattSession` 建连/订阅/超时 | S4-2 | TODO |
 | S4-4 | 四路调度、休眠唤醒与重连 | S4-3 | TODO |
 | S4-5 | 熄火/重启/蓝牙重启恢复 | S4-4 | TODO |
@@ -86,12 +86,12 @@
 
 | ID | 任务 | 依赖 | 状态 |
 |---|---|---|---|
-| S5-1 | 通知监听自启（优先系统绑定通道，实测最早约开机后 19~25s） | S4-7 | TODO |
-| S5-2 | 无障碍自启（同上；与 S5-1 比较实测触发时点，选更早者作为主通道） | S5-1 | TODO |
-| S5-3 | JobScheduler 自启（可能被系统延后；启动 Intent 必须携带“开机触发”标记，避免被 120s 上电会话判定误判为中途启动） | S5-1 | TODO |
-| S5-4 | 心跳/电池白名单/有限重启 | S5-1~S5-3 | TODO |
-| S5-5 | 全量验收清单逐项验证 | S5-4 | TODO |
-| S5-6 | 发布构建、Tag `v1.0.0`、远程同步 | S5-5 | TODO |
+| S5-1 | 通知监听自启（优先系统绑定通道，实测最早约开机后 19~25s） | S3-7（v1.8 提前，不依赖真实传感器） | TODO（可提前） |
+| S5-2 | 无障碍自启（同上；与 S5-1 比较实测触发时点，选更早者作为主通道） | S5-1 | TODO（可提前） |
+| S5-3 | JobScheduler 自启（可能被系统延后；启动 Intent 必须携带“开机触发”标记，避免被 120s 上电会话判定误判为中途启动） | S5-1 | TODO（可提前） |
+| S5-4 | 心跳/电池白名单/有限重启 | S5-1~S5-3 | TODO（可提前） |
+| S5-5 | 全量验收清单逐项验证 | S5-4（TPMS 真实传感器项由 S4 收尾补齐） | TODO（可提前） |
+| S5-6 | 发布构建、Tag `v1.0.0`、远程同步 | S5-5 + S4-7（待 S4 闭环） | TODO |
 
 ## 5. 规则
 
@@ -112,10 +112,16 @@
 | S2-4 的 `TpmsConfigImporter` | 契约第 4 节配置 JSON 解析/校验（≤64KB、schema/version、轮位与 MAC 唯一、未知 protocol 回退）与原子应用 | L2：`TpmsConfigImporterTests` 16 用例（覆盖 `TC-S2-07` + 合法 4 轮 + 回滚 + 驻车拒绝） | 已放宽 S1-7；`TpmsPairingController`/URI/预览 UI/L3/L4 待设备 | DOING（离线部分 DONE） |
 | S2-6 驻车锁定（逻辑侧） | 配对/导入/设置入口的车速 <1 门禁判定 | L2：车速 <1 / ≥1 / 不可读 / NaN / null / 负值 | 可并入 S2-4；UI 锁定待设备 | DOING（逻辑部分 DONE） |
 | S3-1 `WidgetSnapshot` + 编解码 | 契约第 5 节小工具 JSON 编解码、版本回退/损坏回退空快照、非法值净化、`WidgetStateStoreImpl` | L2：`WidgetStateStoreTests` 9 用例 | 已放宽 S2-8；存储用 `KeyValueStore` 接口隔离；渲染/AppWidget 待设备 | DONE（20261230-0939） |
+| S3-5 逻辑侧：`WidgetStatusResolver` | 展示态判定（实时/过期/停车休眠/服务停止/未连接/无数据）与状态行文案，过期阈值 60s/300s（SDD 5.9.3） | L2：新增状态判定用例 | 已放宽 S3-3（v1.8 门禁）；样式渲染待设备 | DOING（逻辑侧先行） |
+| S3-4 逻辑侧：`WidgetPublishPolicy` | 推送节流决策：胎压 1000ms、油量变化 >0.5L 立即、否则 30s 节流（SDD 5.9.3/5.6） | L2：新增节流决策用例 | 已放宽 S3-3（v1.8 门禁）；Handler/AppWidget 待设备 | DOING（逻辑侧先行） |
+| `UnitConverter` 压力换算 | SDD 5.8.3 `kpaToBar/kpaToPsi/barToKpa/formatPressure`（含非法值/无数据 `--`、单位回退） | L2：换算精度、非法值 | 无 | DOING |
+| S2-6 锁态模型 | 统一模式/设置/配对入口的锁定判定与遮罩文案状态 | L2：车速 null/NaN/负值/0.9/1/12 | 复用 `DriveModeGuard.isParked`；UI 待设备 | 候选 |
+| S2-4 导入预览/确认/审计模型 | `TpmsConfigImporter.Result` → 预览条目（轮位/MAC/协议回退/中文警告）+ 确认应用 + 审计字段 | L2：预览与审计用例 | 归入 S2-4；I-010 未决（按契约回退+警告） | 候选 |
 | S2-3 结果模型 | 写入结果枚举与文案映射（审计日志已由 S2-1/S2-2 内联产出） | L2：状态→文案 | UI 呈现仍待设备 | 候选 |
-| `UnitConverter` 压力换算 | SDD 5.8.3 `kpaToBar/kpaToPsi/barToKpa/formatPressure`（当前 `UnitConverter` 只有油量/续航） | L2：换算精度、非法值 | 无，可并入其他任务 | 候选 |
 
-**当前不可离线**：S2-5/S2-7（BLE 扫描与配对）、S3-2/3 布局渲染与 1×2 目检、S4（协议未知 I-001）、S5（自启保活）、S0-6/S0-7/S1-7/S2-8 验收与打 Tag。
+**当前不可离线**：S2-5 真机绑定验收（`TC-S2-08`，I-001）、S4-1~S4-7（真实 TPMS 协议，I-001）；S3-2/S3-3 布局与 AppWidget 目检/刷新需设备（代码可离线编写，需另确认）；S5-1~S5-5 需车机重启/保活实测；S0-6/S0-7/S1-7/S2-8/S3-7/S4-7 验收与打 Tag。
 
-**门禁决议**：2026-12-30 负责人已确认放宽 `S1-7`（S2-4/S2-6）与 `S2-8`（S3-1）依赖；上述已完成项均为纯逻辑 + L2，L3/L4 仍待设备。
+**门禁决议**：
+- 2026-12-30：负责人已确认放宽 `S1-7`（S2-4/S2-6）与 `S2-8`（S3-1）依赖；上述已完成项均为纯逻辑 + L2，L3/L4 仍待设备。
+- 2026-12-30（v1.8，负责人批准）：**依赖真实传感器的 S2-5 真机绑定验收（`TC-S2-08`）与 S4 全部后置到传感器到位后的收尾阶段**，传感器到位前先按 [TPMS-GUIDE.md](TPMS-GUIDE.md) 做好采集/交接准备；**S2-7 模拟协议联调（debug 专用）与 S5-1~S5-5 自启保活不依赖真实传感器，提前执行**（S5-6 发布仍在 S4 闭环后）；**S3-4/S3-5 逻辑侧按纯逻辑先行放宽 S3-3 依赖**（同 S3-1 先例），L3/L4 仍待设备。
 

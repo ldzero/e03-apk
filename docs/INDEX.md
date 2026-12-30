@@ -41,6 +41,7 @@
 | [ENV.md](ENV.md) | 工具链、版本、环境恢复 |
 | [RUNBOOK.md](RUNBOOK.md) | 构建、安装、授权、抓日志、真机测试 |
 | [TESTPLAN.md](TESTPLAN.md) | 测试层级、证据规范、人工协作 |
+| [TPMS-GUIDE.md](TPMS-GUIDE.md) | 传感器到位前的采集准备、记录模板与 S4/S2-5 交接 |
 | [TRACEABILITY.md](TRACEABILITY.md) | 需求-任务-用例追踪 |
 | [KNOWN-LIMITS.md](KNOWN-LIMITS.md) | 已验证不可用/禁止事项（负知识） |
 | [ISSUES.md](ISSUES.md) | 缺陷与待决问题 |

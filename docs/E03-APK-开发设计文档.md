@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 |---|---|
 | 项目名称 | 领克 E03 车机助手（`com.lynkco.e03app`） |
-| 文档版本 | v1.7（设计基线，修订版） |
+| 文档版本 | v1.8（设计基线，修订版） |
 | 编写日期 | 2026-12-29 |
-| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.7 |
+| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.8 |
 | 平台 | Android 10（API 29），1280×720 横屏，普通签名 APK |
 | 参考工程 | `E03-APK-DevKit/reference/probe-v9`（已真机验证的探针） |
 
@@ -21,6 +21,7 @@
 | v1.5 | 2026-12-30 | 驾驶模式记忆改为单开关恢复 + 上电启动保护窗口重试；ISS 守护限定经济/舒适并支持上电强制关闭；油箱默认 50L + 标定覆盖开关；车速口径明确为 km/h 直用不乘 3.6 |
 | v1.6 | 2026-12-30 | 适配 ECU 1~2s / Android 约 15s 启动时序：上电会话判定（Android 开机 120s 内）、首连基线/运动采纳、窗口内用户切换采纳并停止恢复、中途启动跳过自动恢复与上电 ISS 关闭（ADR-0010） |
 | v1.7 | 2026-12-30 | 校正冷启动实测口径（`boot_completed` 17.5s、Launcher 20s、bootanim 退出 25.3s、桌面卡片 23~30s）；明确普通 APK 最早约 19~25s 由系统绑定通道拉起、无法缩短整体开机时间；S5 自启须通过 Intent 标记开机触发（见 KNOWN-LIMITS 第 7 节） |
+| v1.8 | 2026-12-30 | 阶段依赖调整：S2-5 真机绑定验收与 S4 后置至传感器到位后；S2-7 与 S5-1~S5-5 提前；补充 `UnitConverter.formatPressure` 非法值口径、小工具纯逻辑 `WidgetStatusResolver`/`WidgetPublishPolicy` 职责（S3-4/S3-5 逻辑侧先行） |
 
 > 本文档定义架构、模块、接口、状态机、数据结构、构建与协作方式，是分步开发的施工图。需求口径以 SRS 为准；本文档中的类名、接口、键名在开发中保持稳定，变更需同步更新本文档。
 
@@ -695,6 +696,8 @@ static String formatPressure(int kpa, String unit); // 1 位小数
 ```
 
 - 展示统一走 `formatPressure`，避免各处四舍五入不一致；
+- `formatPressure`：压力 ≤0 或 `-128`（无数据哨兵）返回 `--`；单位只接受 `bar/psi/kpa`（大小写不敏感），非法/空回退 `bar`；`kpa` 单位输出整数 kPa（如 `240`），`bar/psi` 固定 1 位小数（如 `2.4`/`34.8`）；
+- 换算函数非法输入（NaN/Infinite/≤0 的 bar）返回 `NaN`，不抛异常；
 - 阈值内部统一 bar，比较前换算。
 
 #### 5.8.4 配对配置存储与原子应用
@@ -755,6 +758,11 @@ CoreService 数据变化
 - 自定义 Action `com.lynkco.e03app.action.REFRESH_WIDGET`：重渲染缓存；
 - 数据过期：行驶中 `speedKph>1 && now-updatedAt>60000` → 灰色 + “已过期 HH:mm”；驻车 `now-updatedAt>300000` → “停车休眠”；
 - 服务心跳停止：`serviceAlive=false` → “服务未运行”。
+
+纯逻辑辅助（不依赖 Android，L2 可测）：
+
+- `WidgetStatusResolver`（S3-5 逻辑侧）：输入 `WidgetSnapshot` 与 `now`，输出展示态与状态行文案；优先级 `NO_DATA`（无有效更新）→ `SERVICE_STOPPED`（`serviceAlive=false`）→ `DISCONNECTED`（`carConnected=false`）→ 行驶过期 `STALE`（`speedKph>1 && age>60000`，文案“已过期 HH:mm”）→ 驻车休眠 `PARKED_SLEEP`（`age>300000`，文案“停车休眠”）→ `REALTIME`（“实时”）；`STALE`/`PARKED_SLEEP`/`SERVICE_STOPPED`/`DISCONNECTED`/`NO_DATA` 均需灰显（`isGrey=true`），仅 `REALTIME` 非灰显；NaN 车速按驻车阈值处理；时钟回拨视为新鲜；
+- `WidgetPublishPolicy`（S3-4 逻辑侧）：胎压变化节流 1000ms（首次立即推送）；车况/油量变化时，油量与上次推送值差 >0.5L 立即推送，否则 30s 节流；推送决策成功时更新上次推送时间与油量基准。
 
 ### 5.10 自启动通道（M-12）
 
@@ -1268,7 +1276,7 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 
 ## 14. 分步开发计划与模块分工
 
-> 严格顺序：S0 骨架 → S1 主界面只读 → S2 主界面控制 → S3 小工具 → S4 TPMS 真机 → S5 自启与发布。每个任务完成后提交一次 Git，并更新阶段验收记录。
+> 严格顺序（v1.8 调整，负责人批准）：S0 骨架 → S1 主界面只读 → S2 主界面控制（S2-1~S2-4、S2-6、S2-7，不含 S2-5 真机绑定验收）→ S3 小工具 → S5-1~S5-5 自启与保活 → S4 TPMS 真机闭环（含 S2-5 真机绑定验收 TC-S2-08，传感器到位后启动）→ S5-6 发布与 `v1.0.0`。S2-5 真机绑定验收与 S4 依赖真实传感器（I-001），后置收尾；S2-7 模拟协议（debug）与 S5-1~S5-5 不依赖真实传感器，提前执行。每个任务完成后提交一次 Git，并更新阶段验收记录。
 
 ### 14.1 S0 工程骨架（M-16/13/14/02）
 
@@ -1339,8 +1347,10 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 | S5-2 | 无障碍自启 | 通道 2 | 重启后服务启动 |
 | S5-3 | JobScheduler 自启 | 通道 3 | 周期任务触发 |
 | S5-4 | 心跳/电池白名单/有限重启 | 保活 | 熄屏 5 分钟存活 |
-| S5-5 | 全量验收清单逐项验证 | 验收报告 | SRS 12.2 全通过 |
-| S5-6 | 发布构建、Tag `v1.0.0`、远程同步 | 发布 APK | 签名/指纹记录 |
+| S5-5 | 全量验收清单逐项验证 | 验收报告 | SRS 12.2 全通过（TPMS 真实传感器项由 S4 收尾补齐） |
+| S5-6 | 发布构建、Tag `v1.0.0`、远程同步 | 发布 APK | 签名/指纹记录（待 S4 闭环后） |
+
+> 14.5 S4 与 14.6 S5-6 为后置收尾；S5-1~S5-5 不依赖真实传感器，可在 S3 完成后提前执行。S2-5 真机绑定验收（TC-S2-08）在传感器到位后随 S4-1 采集一并验证，S2-7 模拟协议联调（debug 专用）在设备在线后即可执行。
 
 ---
 

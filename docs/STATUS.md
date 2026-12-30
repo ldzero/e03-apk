@@ -7,9 +7,9 @@
 
 | 项 | 值 |
 |---|---|
-| 当前阶段 | S0/S1 实机验收完成并打 Tag `v0.1.0`、`v0.2.0`；S2-1/S2-2 接入 + S2-3 真机通过；S2-9 需求修订 v1.5/v1.6 代码与 L1/L2 完成（设备离线，L3/L4 待复测） |
-| 当前任务 | S2-9（需求修订 v1.5 + v1.6 上电时序适配）：单开关恢复+启动保护窗口+上电会话/基线采纳/中途启动保护、ISS 仅经济/舒适+上电关闭、油箱 50L+标定覆盖开关、车速 km/h 口径回归；L1/L2 通过 |
-| 下一任务 | 设备在线后：复测 `TC-S2-01/02/04/04b/05/11/12`；然后 S2-4 配对 UI（`TC-S2-06/07/09`）、S2-6 `LockMaskView`、S0-4 日志导出入口 |
+| 当前阶段 | S0/S1 实机验收完成并打 Tag `v0.1.0`、`v0.2.0`；S2-1/S2-2 接入 + S2-3 真机通过；S2-9 需求修订 v1.5/v1.6 代码与 L1/L2 完成（设备离线，L3/L4 待复测）；**v1.8 阶段门禁调整：S2-5 真机绑定验收与 S4 后置到传感器到位后收尾，S2-7 与 S5-1~S5-5 提前** |
+| 当前任务 | v1.8 门禁调整 + 《TPMS 协议采集与开发指南》+ 离线纯逻辑：`UnitConverter` 压力换算、S3-5 `WidgetStatusResolver`、S3-4 `WidgetPublishPolicy` |
+| 下一任务 | 离线纯逻辑（S2-6 锁态模型、S2-4 预览/审计模型，候选）→ 设备在线后复测 `TC-S2-01/02/04/04b/05/11/12` → S2-4 配对 UI、S2-6 `LockMaskView`、S0-4 导出入口 → S2-8（不含 `TC-S2-08`）→ S3 验收 → S2-7 模拟协议 / S5-1~S5-5 → 传感器到位后 S4 + S2-5 真机绑定 → S5-6 发布 |
 | 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI |
 | 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 等）；`dist/e03-app-0.1.0-0c89d55.apk`（99774 字节，构建时 HEAD 为 `0c89d55`，工作区含 v1.6 改动）；`verify.sh` PASS |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，已推送 `main`（`a706cd2..e3bf1e3`，I-003 关闭） |
@@ -70,11 +70,10 @@
 
 | 编号 | 事项 | 影响 | 责任 |
 |---|---|---|---|
-| I-001 | 真实 TPMS 品牌/型号/MAC/UUID/数据格式 | S4 无法闭环，S2-5/S2-7 受阻 | 人（实车测试） |
+| I-001 | 真实 TPMS 品牌/型号/MAC/UUID/数据格式 | S4 与 S2-5 真机绑定验收后置到传感器到位后（v1.8 门禁）；S2-7 模拟协议不受阻 | 人（实车测试） |
 | I-002 | 低功耗策略与参数 | S4 后补充设计 | 人（实车测试） |
-| I-003 | GitHub 首次推送（约 25MB 包） | 异地同步 | 人（网络/凭据） |
 | I-006 | 签名密钥与证书指纹 | 发布 | 人（本地保管） |
-| I-007 | 实车 L4 剩余项：TC-S1-02 真断线、S2-01~05（写入/重启）、S4 胎压、S5 自启保活 | 阶段验收 | 人 |
+| I-007 | 实车 L4 剩余项：TC-S1-02 真断线、S2-01~05（写入/重启；S2-9 已改 v1.6，待复测）、S4 胎压、S5 自启保活 | 阶段验收 | 人 |
 | I-010 | SRS 8.2 括号项与 8.5/契约“未知 protocol 回退并提示”冲突 | S2-4 导入行为歧义 | 人（待确认） |
 | I-014 | 车机重启后 ADB 调试自动关闭（init 覆盖 `persist.sys.usb.config`），普通 APK 无法常驻 | 每次重启需人工开 ADB；下次在线可试 `settings put global adb_enabled 1` | 人/AI |
 | W-01 | 豁免记录（S0/S1 Tag）：`TC-S0-04` L3 导出无 UI 入口；`TC-S1-02` 真断线/重启；`TC-S1-04` 非法 ISS 注入（逻辑覆盖） | 后续在 S5/人工 L4 复核 | 人/AI |
@@ -106,12 +105,16 @@
 
 ## 5. 下一步
 
-0. **设备在线后先复测 S2-9 真机项**：`TC-S2-01/02/11`（上电恢复/窗口重试/跟随）、`TC-S2-04/04b/05`（经济↔舒适/上电默认 ISS=1/运动不写/窗口外手动 ISS）、`TC-S2-12`（油箱标定 UI 与 44%/40%）；并尝试 `adb shell settings put global adb_enabled 1` + `adb reboot` 验证 ADB 是否能保留（I-014）。
-1. **S2-4 配对 UI（优先）**：实现 `TpmsPairingController` + `ACTION_OPEN_DOCUMENT`（`application/json`）读取 ≤64KB → `TpmsConfigImporter` 解析校验 → 预览对话框（轮位/MAC/协议/警告）→ 确认原子应用；补 `TC-S2-06/07/09` 真机与 `TC-S2-10` 配对审计；`TC-S2-08` 依赖真实 BLE 传感器（I-001）。
-2. **S2-6 行驶遮罩**：实现 `LockMaskView`（车速 ≥1 覆盖驾驶模式/设置/传感器区并拦截触摸，文案“行驶中不可操作 / 停车后即可操作”）；当前仅点击时预检查 + Toast。
-3. **S0-4 日志导出 UI**：关于/日志诊断卡“查看”调用 `AppLog.export()`，补 `TC-S0-04` L3 导出证据。
-4. **S2-8 收尾**：补齐 S2-4/5/6/7 后按 `TC-S2-*` 全量验收并打 Tag `v0.3.0`；S2-7 模拟协议联调需 debug 构建。
-5. 人侧事项：I-010 契约确认、I-003 首次推送、I-006 签名密钥、I-007 剩余 L4（含 TC-S2-03 行驶拒绝）。
+0. **离线纯逻辑（当前）**：`UnitConverter` 压力换算、S3-5 `WidgetStatusResolver`、S3-4 `WidgetPublishPolicy`；候选 S2-6 锁态模型、S2-4 预览/审计模型。
+1. **设备在线后先复测 S2-9 真机项**：`TC-S2-01/02/11`（上电恢复/窗口重试/跟随）、`TC-S2-04/04b/05`（经济↔舒适/上电默认 ISS=1/运动不写/窗口外手动 ISS）、`TC-S2-12`（油箱标定 UI 与 44%/40%）；并尝试 `adb shell settings put global adb_enabled 1` + `adb reboot` 验证 ADB 是否能保留（I-014）。
+2. **S2-4 配对 UI（优先）**：实现 `TpmsPairingController` + `ACTION_OPEN_DOCUMENT`（`application/json`）读取 ≤64KB → `TpmsConfigImporter` 解析校验 → 预览对话框（轮位/MAC/协议/警告）→ 确认原子应用；补 `TC-S2-06/07/09` 真机与 `TC-S2-10` 配对审计。
+3. **S2-6 行驶遮罩**：实现 `LockMaskView`（车速 ≥1 覆盖驾驶模式/设置/传感器区并拦截触摸，文案“行驶中不可操作 / 停车后即可操作”）；当前仅点击时预检查 + Toast。
+4. **S0-4 日志导出 UI**：关于/日志诊断卡“查看”调用 `AppLog.export()`，补 `TC-S0-04` L3 导出证据。
+5. **S2-8 收尾（不含 S2-5 真机绑定）**：补齐 S2-4/6/7 后按 `TC-S2-*` 验收并打 Tag `v0.3.0`；`TC-S2-08` 后置到 S4 收尾；S2-7 模拟协议联调需 debug 构建。
+6. **S3 收尾**：S3-2/S3-3/S3-6 与 `TC-S3-*` 验收（胎压无数据/`--` 可验），Tag `v0.4.0`。
+7. **S2-7 与 S5-1~S5-5 提前**：模拟协议联调、通知监听/无障碍/JobScheduler 自启、心跳/白名单/保活、全量验收（TPMS 真实数据项由 S4 补齐）；S5-6 发布待 S4 闭环。
+8. **传感器到位后收尾**：按 [TPMS-GUIDE.md](TPMS-GUIDE.md) 采集 → S4-1~S4-7（含 `TC-S2-08` 手动配对真机绑定）→ Tag `v0.5.0` → S5-6 发布 `v1.0.0`。
+9. 人侧事项：I-010 契约确认、I-006 签名密钥、I-007 剩余 L4（含 TC-S2-03 行驶拒绝）、传感器到位后提供真实样本。
 
 ## 6. 已知风险提醒
 
