@@ -8,6 +8,7 @@ import com.lynkco.e03app.data.FreshnessTests;
 import com.lynkco.e03app.data.SettingsTests;
 import com.lynkco.e03app.data.UnitConverterTests;
 import com.lynkco.e03app.data.WidgetStateStoreTests;
+import com.lynkco.e03app.data.WidgetStatusResolverTests;
 import com.lynkco.e03app.tpms.TpmsConfigImporterTests;
 import com.lynkco.e03app.util.JsonTests;
 import com.lynkco.e03app.util.LogTests;
@@ -29,6 +30,7 @@ public final class TestMain {
         TpmsConfigImporterTests.run();
         UnitConverterTests.run();
         WidgetStateStoreTests.run();
+        WidgetStatusResolverTests.run();
         System.out.println("ALL L2 TESTS PASSED");
     }
 }

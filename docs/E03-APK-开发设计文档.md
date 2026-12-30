@@ -761,8 +761,8 @@ CoreService 数据变化
 
 纯逻辑辅助（不依赖 Android，L2 可测）：
 
-- `WidgetStatusResolver`（S3-5 逻辑侧）：输入 `WidgetSnapshot` 与 `now`，输出展示态与状态行文案；优先级 `NO_DATA`（无有效更新）→ `SERVICE_STOPPED`（`serviceAlive=false`）→ `DISCONNECTED`（`carConnected=false`）→ 行驶过期 `STALE`（`speedKph>1 && age>60000`，文案“已过期 HH:mm”）→ 驻车休眠 `PARKED_SLEEP`（`age>300000`，文案“停车休眠”）→ `REALTIME`（“实时”）；`STALE`/`PARKED_SLEEP`/`SERVICE_STOPPED`/`DISCONNECTED`/`NO_DATA` 均需灰显（`isGrey=true`），仅 `REALTIME` 非灰显；NaN 车速按驻车阈值处理；时钟回拨视为新鲜；
-- `WidgetPublishPolicy`（S3-4 逻辑侧）：胎压变化节流 1000ms（首次立即推送）；车况/油量变化时，油量与上次推送值差 >0.5L 立即推送，否则 30s 节流；推送决策成功时更新上次推送时间与油量基准。
+- `WidgetStatusResolver`（S3-5 逻辑侧）：输入 `WidgetSnapshot` 与 `now`，输出展示态与状态行文案；优先级 `NO_DATA`（无有效更新，文案“暂无数据”）→ `SERVICE_STOPPED`（`serviceAlive=false`，“服务未运行”）→ `DISCONNECTED`（`carConnected=false`，“未连接”）→ 行驶过期 `STALE`（`speedKph>1 && age>60000`，文案“已过期 HH:mm”）→ 驻车休眠 `PARKED_SLEEP`（`age>300000`，文案“停车休眠”）→ `REALTIME`（“实时”）；`STALE`/`PARKED_SLEEP`/`SERVICE_STOPPED`/`DISCONNECTED`/`NO_DATA` 均需灰显（`isGrey=true`），仅 `REALTIME` 非灰显；NaN 车速按驻车阈值处理；时钟回拨视为新鲜；
+- `WidgetPublishPolicy`（S3-4 逻辑侧）：胎压与车况各自维护上次推送时间（首次立即推送）；胎压变化距上次胎压推送 `<1000ms` 抑制、`>=1000ms` 放行；车况/油量变化时，油量与上次推送基准差 `>0.5L` 立即推送，否则距上次车况推送 `>=30s` 才推送；油量不可用（NaN/Infinite）按时间节流；决策为推送时更新对应来源的上次推送时间，车况推送同时更新油量基准；时钟回拨按到期处理。
 
 ### 5.10 自启动通道（M-12）
 

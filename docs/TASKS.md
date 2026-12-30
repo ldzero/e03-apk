@@ -112,7 +112,7 @@
 | S2-4 的 `TpmsConfigImporter` | 契约第 4 节配置 JSON 解析/校验（≤64KB、schema/version、轮位与 MAC 唯一、未知 protocol 回退）与原子应用 | L2：`TpmsConfigImporterTests` 16 用例（覆盖 `TC-S2-07` + 合法 4 轮 + 回滚 + 驻车拒绝） | 已放宽 S1-7；`TpmsPairingController`/URI/预览 UI/L3/L4 待设备 | DOING（离线部分 DONE） |
 | S2-6 驻车锁定（逻辑侧） | 配对/导入/设置入口的车速 <1 门禁判定 | L2：车速 <1 / ≥1 / 不可读 / NaN / null / 负值 | 可并入 S2-4；UI 锁定待设备 | DOING（逻辑部分 DONE） |
 | S3-1 `WidgetSnapshot` + 编解码 | 契约第 5 节小工具 JSON 编解码、版本回退/损坏回退空快照、非法值净化、`WidgetStateStoreImpl` | L2：`WidgetStateStoreTests` 9 用例 | 已放宽 S2-8；存储用 `KeyValueStore` 接口隔离；渲染/AppWidget 待设备 | DONE（20261230-0939） |
-| S3-5 逻辑侧：`WidgetStatusResolver` | 展示态判定（实时/过期/停车休眠/服务停止/未连接/无数据）与状态行文案，过期阈值 60s/300s（SDD 5.9.3） | L2：新增状态判定用例 | 已放宽 S3-3（v1.8 门禁）；样式渲染待设备 | DOING（逻辑侧先行） |
+| S3-5 逻辑侧：`WidgetStatusResolver` | 展示态判定（实时/过期/停车休眠/服务停止/未连接/无数据）与状态行文案，过期阈值 60s/300s（SDD 5.9.3） | L2：新增状态判定用例 | 已放宽 S3-3（v1.8 门禁）；样式渲染待设备 | DONE（`WidgetStatusResolverTests` 28 断言） |
 | S3-4 逻辑侧：`WidgetPublishPolicy` | 推送节流决策：胎压 1000ms、油量变化 >0.5L 立即、否则 30s 节流（SDD 5.9.3/5.6） | L2：新增节流决策用例 | 已放宽 S3-3（v1.8 门禁）；Handler/AppWidget 待设备 | DOING（逻辑侧先行） |
 | `UnitConverter` 压力换算 | SDD 5.8.3 `kpaToBar/kpaToPsi/barToKpa/formatPressure`（含非法值/无数据 `--`、单位回退） | L2：换算精度、非法值 | 无 | DONE（`UnitConverterTests` 22 断言） |
 | S2-6 锁态模型 | 统一模式/设置/配对入口的锁定判定与遮罩文案状态 | L2：车速 null/NaN/负值/0.9/1/12 | 复用 `DriveModeGuard.isParked`；UI 待设备 | 候选 |
