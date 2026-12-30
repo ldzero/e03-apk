@@ -9,7 +9,7 @@
 |---|---|---|---|---|---|
 | I-001 | 外部依赖 | 真实 TPMS 品牌/型号/MAC/UUID/数据格式未提供 | S4 无法闭环 | 人 | BLOCKED |
 | I-002 | 设计待定 | 低功耗策略与参数待实车测试 | S4 后补充 | 人 | OPEN |
-| I-003 | 同步 | GitHub 远程未推送 | 异地协作受阻 | 人 | OPEN |
+| I-003 | 同步 | GitHub 远程未推送 | 异地协作受阻 | 人 | RESOLVED（2026-12-30 已推送 `main` 至 `origin`，`a706cd2..e3bf1e3`） |
 | I-004 | 环境 | `E03-APK-DevKit/tools/` 不在 Git | clone 后无法构建 | 人/AI | OPEN |
 | I-005 | 工具 | `python3` 指向 WindowsApps 3.14 | 脚本可能行为不一致 | AI | RESOLVED（用 `python` 3.10） |
 | I-006 | 外部依赖 | 发布签名密钥与证书指纹未提供/未记录 | 无法发布、不能覆盖升级 | 人 | OPEN |
