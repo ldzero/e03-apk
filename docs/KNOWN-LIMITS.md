@@ -61,4 +61,30 @@
 - “已支持低功耗策略”
 - “支持车窗/空调控制”
 - “可替代原车 TPMS 报警”
+- “可缩短车机启动时间 / 实现 2~5 秒快速启动”
 - “已通过全部实车验收”（未执行 L4 前）
+
+## 7. 车机启动时序与优化边界（2026-12-30 证据）
+
+冷启动实测（内核 uptime/墙钟换算，证据 `E03-APK-DevKit/extracted/dumps/dmesg.txt`、`logcat-full.txt`）：
+
+| 时刻 | 事件 |
+|---|---|
+| 0~4.6s | 内核启动、10+ 分区 e2fsck/recovery、WLAN 驱动 |
+| 5.19~5.62s | VPU/JPU、camera-provider、cameraserver、`avm_daemon_server`（360 环影）就绪 |
+| 5.32s | zygote 启动 |
+| 9.26s | bootanim 开始播放 |
+| 17.4~17.5s | `sys.boot_completed=1` |
+| 18.85s | `finishUserUnlockedCompleted`，置 `service.bootanim.exit=1` |
+| 19.7~19.9s | `startHomeActivity` → Launcher resumed |
+| 25.26s | bootanim 进程退出（开机动画真正结束） |
+| 23~30s | 原厂三框 AppWidget 陆续刷新完成 |
+
+结论与限制：
+
+- **360 环影 2~5s 出画面**是 init 直接拉起的 native 守护 + Camera/VPU 直通，不经 zygote/system_server/bootanim/Launcher，普通 APK 无法复制；
+- **普通 APK 无法缩短整体开机时间**：内核分区 fsck 与约 16 秒开机动画占绝大部分，且不在应用可控范围；
+- **本 APK 最早可运行时机**受 system_server/用户解锁/Launcher 约束，约在上电后 19~25s；应优先用通知监听/无障碍等系统绑定通道（S5），JobScheduler 可能被明显延后；
+- **本 APK 不增加开机负担**：不注册 `BOOT_COMPLETED` Receiver、无 native 服务、无开机扫描，`CoreService` 仅启动前台通知与轻量车控会话；
+- **对现有逻辑的影响**：ECU 默认模式/ISS 状态在 1~2s 已确定，Android 连接时已稳定约 18~24s；v1.6 的 ECU 基线忽略、上电首次运动采纳、120 秒上电会话判定与中途启动保护正是为此设计；120 秒窗口覆盖开机风暴（实测 `app_ecarx_policy.xml` 106 项 `autostart="1"`）下的自启延迟。S5 若用可能延迟的通道启动服务，应通过 Intent 标记“开机触发”（见 TASKS S5 备注），避免被误判为中途启动而跳过恢复；
+- **不做的优化**：修改系统策略/白名单、native 守护、开机动画/桌面替换、默认悬浮窗均违反红线或不可行。

@@ -58,6 +58,10 @@
   - 代码：`onStartup(boolean powerOnCycle)`；上电会话判定 `elapsedRealtime()<120s`；窗口内首次合法读数为 ECU 基线，偏离基线或首次即运动（ECU 默认不会运动）视为用户选择并采纳、停止恢复；中途启动跳过自动恢复与上电关闭 ISS
   - L1/L2：`test.sh`（DriveModeGuard 13 用例）、`build.sh`、`verify.sh` 全通过；证据 `docs/evidence/S2/L2/20261230-1550/`
   - 待设备：上电期间用户切运动采纳、中途启动不覆盖、上电 ISS 关闭与运动不写
+- **启动时序调研（2026-12-30，文档 v1.7）**：
+  - 冷启动实测：内核/fsck 0~4.6s、zygote 5.32s、360 环影 native 守护 5.60s、bootanim 9.26~25.26s、`boot_completed` 17.4s、Launcher ~19.9s、桌面卡片 23~30s
+  - 结论：普通 APK 无法缩短整体开机时间，最早约 19~25s 由系统绑定通道拉起；本 APK 不注册 BOOT_COMPLETED、无 native 服务、不增加开机负担；v1.6 的 120s 上电会话判定仍适用
+  - S5 要求：优先通知监听/无障碍通道；启动 Intent 必须携带“开机触发”标记，避免被 120s 判定误判为中途启动（已记入 TASKS S5-1/2/3 与 KNOWN-LIMITS 第 7 节）
 - 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`、`docs/evidence/S2/L2/20261230-1550/`
 
 ## 3. 待人工确认 / 阻塞
