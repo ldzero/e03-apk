@@ -55,8 +55,19 @@ done < <(grep -oE "uses-permission: name='[^']+'" "$TMP/permissions.txt" \
 grep -c "uses-permission:" "$TMP/permissions.txt" || true
 
 echo "-- Manifest 组件基线 --"
+if grep -q "android.intent.action.BOOT_COMPLETED" "$TMP/manifest-tree.txt"; then
+  fail "Manifest 不得注册 BOOT_COMPLETED 广播（含 receiver）"
+fi
 if grep -q "E: receiver" "$TMP/manifest-tree.txt"; then
-  fail "Manifest 不应声明 receiver（含 BOOT_COMPLETED）"
+  if [ "$(grep -c "E: receiver" "$TMP/manifest-tree.txt")" -ne 1 ]; then
+    fail "Manifest 仅允许 TpmsWidgetProvider 一个 receiver"
+  fi
+  if ! grep -q "TpmsWidgetProvider" "$TMP/manifest-tree.txt"; then
+    fail "唯一 receiver 必须是 TpmsWidgetProvider"
+  fi
+  if ! grep -q "android.appwidget.action.APPWIDGET_UPDATE" "$TMP/manifest-tree.txt"; then
+    fail "TpmsWidgetProvider 需声明 APPWIDGET_UPDATE intent-filter"
+  fi
 fi
 if grep -q "android:process" "$TMP/manifest-tree.txt"; then
   fail "Manifest 不应使用 android:process"

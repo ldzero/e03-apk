@@ -113,7 +113,13 @@
 
     <string name="widget_title">领克 03</string>
     <string name="widget_time_placeholder">--:--</string>
+    <string name="widget_fuel_percent_format">燃油 %1$d%%</string>
     <string name="widget_fuel_percent_placeholder">燃油 --</string>
+    <string name="widget_fuel_liters_format">油量 %1$.1f L</string>
+    <string name="widget_fuel_liters_placeholder">油量 --</string>
+    <string name="widget_range_format">续航 %1$d km</string>
+    <string name="widget_range_placeholder">续航 -- km</string>
+    <string name="widget_fuel_detail_format">%1$s · %2$s</string>
     <string name="widget_fuel_range_placeholder">油量 -- · 续航 --</string>
     <string name="widget_status_placeholder">暂无数据</string>
     <string name="hint_static_preview">静态骨架 · 未接入车控 / BLE</string>

@@ -1138,6 +1138,7 @@ aapt2 dump badging / dump permissions
 - `javap -v` 或 `dexdump` 检查无 `invokedynamic`；
 - `apksigner verify --print-certs` 指纹记录；
 - 包名/SDK 版本断言；
+- Manifest 组件基线：禁止 `android.intent.action.BOOT_COMPLETED`；仅允许一个 receiver（`TpmsWidgetProvider`，须含 `APPWIDGET_UPDATE` intent-filter）；禁止 `android:process`；仅一个 `MainActivity` 且 `exported=true`；
 - APK 大小 ≤5MB（不含调试符号）。
 
 ---

@@ -36,5 +36,17 @@
         <service
             android:name=".core.CoreService"
             android:exported="false" />
+
+        <!-- S3-3 小工具 Provider：唯一允许的 receiver（APPWIDGET_UPDATE），不注册 BOOT_COMPLETED -->
+        <receiver
+            android:name=".widget.TpmsWidgetProvider"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/tpms_widget_info" />
+        </receiver>
     </application>
 </manifest>

@@ -64,9 +64,9 @@
 |---|---|---|---|
 | S3-1 | `WidgetSnapshot` + `WidgetStateStore` JSON | S2-8 | DONE（L2 通过，L3/L4 待设备） |
 | S3-2 | `widget_tpms_fuel.xml` + `tpms_widget_info.xml` 1×2 布局 | S3-1 | DONE（L1 布局/Provider 配置完成；L4 目检待设备） |
-| S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | S3-1/S3-2 | TODO |
-| S3-4 | `WidgetPublisher` 节流推送 | S3-3（已放宽：`WidgetPublishPolicy` 逻辑侧先行，见 v1.8 门禁） | TODO（逻辑侧先行） |
-| S3-5 | 过期/空态/服务停止样式 | S3-3（已放宽：`WidgetStatusResolver` 逻辑侧先行，见 v1.8 门禁） | TODO（逻辑侧先行） |
+| S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | S3-1/S3-2 | DONE（L1 渲染/Provider/Manifest 完成；L3/L4 待设备） |
+| S3-4 | `WidgetPublisher` 节流推送 | S3-3（已放宽：`WidgetPublishPolicy` 逻辑侧先行，见 v1.8 门禁） | DOING（逻辑侧 `WidgetPublishPolicy` 完成；`WidgetPublisher`/服务接线待做） |
+| S3-5 | 过期/空态/服务停止样式 | S3-3（已放宽：`WidgetStatusResolver` 逻辑侧先行，见 v1.8 门禁） | DOING（`WidgetStatusResolver` + `WidgetRenderer` 灰显/状态行已接；L3/L4 `TC-S3-04/05` 待设备） |
 | S3-6 | 重启保留/重装引导/点击打开 | S3-3 | TODO |
 | S3-7 | 真机小工具验收 + Tag `v0.4.0` | S3-1~S3-6 | TODO |
 
