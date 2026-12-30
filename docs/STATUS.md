@@ -11,9 +11,9 @@
 | 当前任务 | S2-9（需求修订 v1.5）：单开关「恢复上次驾驶模式」+启动保护窗口、ISS 守护仅经济/舒适+上电关闭、油箱 50L+标定覆盖开关、车速 km/h 口径回归；L1/L2 通过 |
 | 下一任务 | 设备在线后：复测 `TC-S2-01/02/04/04b/05/11/12`；然后 S2-4 配对 UI（`TC-S2-06/07/09`）、S2-6 `LockMaskView`、S0-4 日志导出入口 |
 | 代码状态 | `DriveModeGuard` 改为单开关恢复+15s 启动保护窗口（`onStartup`/`evaluate`/`onStartupWindowEnd`/`onModeObserved`）；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 支持标定优先与动态重算；设置页新增油箱标定 UI；`CarSession` 启动窗口每 1s 重试与油箱配置变更刷新 |
-| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 10 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 等）；`dist/e03-app-0.1.0-bd39f77.apk`（99774 字节，基于 docs 提交 `bd39f77` 构建，含全部改动）；`verify.sh` PASS |
+| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 10 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 等）；`dist/e03-app-0.1.0-bd39f77.apk`（99774 字节，构建时 HEAD 为 `bd39f77`，工作区含全部 S2-9 改动）；`verify.sh` PASS |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，**未推送**（I-003） |
-| 最近提交 | `bd39f77`（docs(contract) 需求修订 v1.5）+ 本次 S2-9 代码与证据提交；Tag `v0.1.0`、`v0.2.0` |
+| 最近提交 | `a1f56f3`（feat(s2) S2-9 代码/测试/证据/状态）+ `bd39f77`（docs(contract) 需求修订 v1.5）；Tag `v0.1.0`、`v0.2.0` |
 
 ## 2. 已完成
 
