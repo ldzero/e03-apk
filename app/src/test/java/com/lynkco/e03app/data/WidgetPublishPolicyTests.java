@@ -52,7 +52,14 @@ public final class WidgetPublishPolicyTests {
         check(independent.onVehicleChanged(T0, 22.0f), "车况首次");
         check(independent.onTyreChanged(T0 + 100L), "胎压不受车况计时影响");
         check(!independent.onVehicleChanged(T0 + 200L, 22.0f), "车况仍按自身计时");
-        System.out.println("WidgetPublishPolicyTests: 27 assertions passed");
+
+        // 外部强制推送后同步节流基准
+        WidgetPublishPolicy forced = new WidgetPublishPolicy();
+        check(forced.onVehicleChanged(T0, 22.0f), "强制推送前首次");
+        forced.markPublished(T0 + 500L, 23.0f);
+        check(!forced.onVehicleChanged(T0 + 600L, 22.6f), "同步基准后差 0.4L 不立即");
+        check(forced.onVehicleChanged(T0 + 700L, 22.4f), "同步基准后差 0.6L 立即");
+        System.out.println("WidgetPublishPolicyTests: 30 assertions passed");
     }
 
     private static void check(boolean condition, String message) {

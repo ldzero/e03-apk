@@ -22,7 +22,7 @@
 | v1.6 | 2026-12-30 | 适配 ECU 1~2s / Android 约 15s 启动时序：上电会话判定（Android 开机 120s 内）、首连基线/运动采纳、窗口内用户切换采纳并停止恢复、中途启动跳过自动恢复与上电 ISS 关闭（ADR-0010） |
 | v1.7 | 2026-12-30 | 校正冷启动实测口径（`boot_completed` 17.5s、Launcher 20s、bootanim 退出 25.3s、桌面卡片 23~30s）；明确普通 APK 最早约 19~25s 由系统绑定通道拉起、无法缩短整体开机时间；S5 自启须通过 Intent 标记开机触发（见 KNOWN-LIMITS 第 7 节） |
 | v1.8 | 2026-12-30 | 阶段依赖调整：S2-5 真机绑定验收与 S4 后置至传感器到位后；S2-7 与 S5-1~S5-5 提前；补充 `UnitConverter.formatPressure` 非法值口径、小工具纯逻辑 `WidgetStatusResolver`/`WidgetPublishPolicy` 职责（S3-4/S3-5 逻辑侧先行）、S2-4 预览/审计纯逻辑 `TpmsImportPreview`/`TpmsPairingAudit` |
-| v1.9 | 2026-12-30 | 按 I-015 决议（方案 A）统一行车锁定口径：新增纯逻辑 `DriveLockPolicy`（锁定 = `!DriveModeGuard.isParked`，车速 ≥1 km/h 或不可读）；`LockMaskView`、写入预检查、配对入口共用该判定；不可读时文案“无法确认驻车状态 / 停车后即可操作”；补充 S2-4 `TpmsPairingController` 读取/确认/副本/审计实现说明与日志导出入口 |
+| v1.9 | 2026-12-30 | 按 I-015 决议（方案 A）统一行车锁定口径：新增纯逻辑 `DriveLockPolicy`（锁定 = `!DriveModeGuard.isParked`，车速 ≥1 km/h 或不可读）；`LockMaskView`、写入预检查、配对入口共用该判定；不可读时文案“无法确认驻车状态 / 停车后即可操作”；补充 S2-4 `TpmsPairingController` 读取/确认/副本/审计实现说明与日志导出入口；补充 S3-4 `WidgetPublisher` 服务推送接线与 `WidgetPublishPolicy.markPublished` |
 
 > 本文档定义架构、模块、接口、状态机、数据结构、构建与协作方式，是分步开发的施工图。需求口径以 SRS 为准；本文档中的类名、接口、键名在开发中保持稳定，变更需同步更新本文档。
 
@@ -765,7 +765,8 @@ CoreService 数据变化
 纯逻辑辅助（不依赖 Android，L2 可测）：
 
 - `WidgetStatusResolver`（S3-5 逻辑侧）：输入 `WidgetSnapshot` 与 `now`，输出展示态与状态行文案；优先级 `NO_DATA`（无有效更新，文案“暂无数据”）→ `SERVICE_STOPPED`（`serviceAlive=false`，“服务未运行”）→ `DISCONNECTED`（`carConnected=false`，“未连接”）→ 行驶过期 `STALE`（`speedKph>1 && age>60000`，文案“已过期 HH:mm”）→ 驻车休眠 `PARKED_SLEEP`（`age>300000`，文案“停车休眠”）→ `REALTIME`（“实时”）；`STALE`/`PARKED_SLEEP`/`SERVICE_STOPPED`/`DISCONNECTED`/`NO_DATA` 均需灰显（`isGrey=true`），仅 `REALTIME` 非灰显；NaN 车速按驻车阈值处理；时钟回拨视为新鲜；
-- `WidgetPublishPolicy`（S3-4 逻辑侧）：胎压与车况各自维护上次推送时间（首次立即推送）；胎压变化距上次胎压推送 `<1000ms` 抑制、`>=1000ms` 放行；车况/油量变化时，油量与上次推送基准差 `>0.5L` 立即推送，否则距上次车况推送 `>=30s` 才推送；油量不可用（NaN/Infinite）按时间节流；决策为推送时更新对应来源的上次推送时间，车况推送同时更新油量基准；时钟回拨按到期处理。
+- `WidgetPublishPolicy`（S3-4 逻辑侧）：胎压与车况各自维护上次推送时间（首次立即推送）；胎压变化距上次胎压推送 `<1000ms` 抑制、`>=1000ms` 放行；车况/油量变化时，油量与上次推送基准差 `>0.5L` 立即推送，否则距上次车况推送 `>=30s` 才推送；油量不可用（NaN/Infinite）按时间节流；决策为推送时更新对应来源的上次推送时间，车况推送同时更新油量基准；时钟回拨按到期处理；外部强制推送（连接变化/油量由未知变已知/服务启停）后可调用 `markPublished(nowMs, fuelL)` 同步基准。
+- `WidgetPublisher`（S3-4 Android 侧，SDD 5.9.3）：由 `CarSession` 持有；`onVehicleState` 合并 `VehicleSnapshot.withFuel(fuelReading)`，经 `WidgetPublishPolicy` 节流（连接变化、油量由未知变已知时强制立即推送），写 `WidgetStateStore.updateVehicle` 后主线程渲染推送；`onTyresChanged` 1000ms 节流写 `updateTyres`（待 S4/S2-7 胎压源接入）；`onServiceAlive` 写 `markServiceAlive` 并立即推送；无 AppWidget 实例时只写缓存不构建 RemoteViews。
 
 ### 5.10 自启动通道（M-12）
 

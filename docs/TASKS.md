@@ -65,8 +65,8 @@
 | S3-1 | `WidgetSnapshot` + `WidgetStateStore` JSON | S2-8 | DONE（L2 通过，L3/L4 待设备） |
 | S3-2 | `widget_tpms_fuel.xml` + `tpms_widget_info.xml` 1×2 布局 | S3-1 | DONE（L1 布局/Provider 配置完成；L4 目检待设备） |
 | S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | S3-1/S3-2 | DONE（L1 渲染/Provider/Manifest 完成；L3/L4 待设备） |
-| S3-4 | `WidgetPublisher` 节流推送 | S3-3（已放宽：`WidgetPublishPolicy` 逻辑侧先行，见 v1.8 门禁） | DOING（逻辑侧 `WidgetPublishPolicy` 完成；`WidgetPublisher`/服务接线待做） |
-| S3-5 | 过期/空态/服务停止样式 | S3-3（已放宽：`WidgetStatusResolver` 逻辑侧先行，见 v1.8 门禁） | DOING（`WidgetStatusResolver` + `WidgetRenderer` 灰显/状态行已接；L3/L4 `TC-S3-04/05` 待设备） |
+| S3-4 | `WidgetPublisher` 节流推送 | S3-3 | DOING（`WidgetPublishPolicy` L2 30 断言 + `WidgetPublisher`/`CarSession` 接线 L1 完成；L3/L4 `TC-S3-02` 待设备；胎压源待 S4/S2-7） |
+| S3-5 | 过期/空态/服务停止样式 | S3-3 | DOING（`WidgetStatusResolver` + `WidgetRenderer` 灰显/状态行已接；L3/L4 `TC-S3-04/05` 待设备） |
 | S3-6 | 重启保留/重装引导/点击打开 | S3-3 | TODO |
 | S3-7 | 真机小工具验收 + Tag `v0.4.0` | S3-1~S3-6 | TODO |
 
@@ -113,7 +113,7 @@
 | S2-6 驻车锁定（逻辑侧） | 配对/导入/设置入口的车速 <1 门禁判定 | L2：车速 <1 / ≥1 / 不可读 / NaN / null / 负值 | 可并入 S2-4；UI 锁定待设备 | DOING（逻辑部分 DONE） |
 | S3-1 `WidgetSnapshot` + 编解码 | 契约第 5 节小工具 JSON 编解码、版本回退/损坏回退空快照、非法值净化、`WidgetStateStoreImpl` | L2：`WidgetStateStoreTests` 9 用例 | 已放宽 S2-8；存储用 `KeyValueStore` 接口隔离；渲染/AppWidget 待设备 | DONE（20261230-0939） |
 | S3-5 逻辑侧：`WidgetStatusResolver` | 展示态判定（实时/过期/停车休眠/服务停止/未连接/无数据）与状态行文案，过期阈值 60s/300s（SDD 5.9.3） | L2：新增状态判定用例 | 已放宽 S3-3（v1.8 门禁）；样式渲染待设备 | DONE（`WidgetStatusResolverTests` 28 断言） |
-| S3-4 逻辑侧：`WidgetPublishPolicy` | 推送节流决策：胎压 1000ms、油量变化 >0.5L 立即、否则 30s 节流（SDD 5.9.3/5.6） | L2：新增节流决策用例 | 已放宽 S3-3（v1.8 门禁）；Handler/AppWidget 待设备 | DONE（`WidgetPublishPolicyTests` 27 断言） |
+| S3-4 逻辑侧：`WidgetPublishPolicy` | 推送节流决策：胎压 1000ms、油量变化 >0.5L 立即、否则 30s 节流（SDD 5.9.3/5.6）；`markPublished` 外部强制推送同步基准 | L2：`WidgetPublishPolicyTests` 30 断言 | `WidgetPublisher`/`CarSession` 接线见 S3-4 主任务；L3/L4 待设备 | DONE（`WidgetPublishPolicyTests` 30 断言） |
 | `UnitConverter` 压力换算 | SDD 5.8.3 `kpaToBar/kpaToPsi/barToKpa/formatPressure`（含非法值/无数据 `--`、单位回退） | L2：换算精度、非法值 | 无 | DONE（`UnitConverterTests` 22 断言） |
 | S2-6 锁态模型 | `DriveLockPolicy`：锁定 = 非驻车（≥1 或不可读），模式/设置/配对入口统一判定与遮罩文案 | L2：`DriveLockPolicyTests` 65 断言 | 复用 `DriveModeGuard.isParked`；I-015 已按方案 A 关闭；UI 待设备 | DONE（20261230-1656） |
 | S2-4 导入预览/确认/审计模型 | `TpmsImportPreview`（`Result` → 预览行/中文警告 + `confirm` 驻车门禁与应用）+ `TpmsPairingAudit`（`AUDIT_PAIR source/before/target/accepted/after/elapsedMs/reason`） | L2：`TpmsImportPreviewTests` 97 断言 | 已并入 S2-4；I-010 未决（按契约回退+警告） | DONE（20261230-1643） |

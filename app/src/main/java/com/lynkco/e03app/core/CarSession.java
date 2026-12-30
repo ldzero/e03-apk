@@ -43,6 +43,7 @@ public final class CarSession {
     private final FuelReader fuelReader;
     private final DriveModeGuard driveGuard;
     private final IssGuardStateMachine issGuard;
+    private final WidgetPublisher widgetPublisher;
     private final ScheduledExecutorService guardExecutor;
     private final Object startLock = new Object();
 
@@ -72,6 +73,7 @@ public final class CarSession {
             } catch (RuntimeException e) {
                 AppLog.e(AppLog.TAG_CAR, "油量刷新异常", e);
             }
+            widgetPublisher.onVehicleState(repository.getSnapshot(), fuelReader.getReading());
         }
     };
 
@@ -91,6 +93,7 @@ public final class CarSession {
                 settings.isTankCapacityOverride());
         this.driveGuard = new DriveModeGuard(gateway, Clock.SYSTEM, settings);
         this.issGuard = new IssGuardStateMachine(gateway, Clock.SYSTEM);
+        this.widgetPublisher = new WidgetPublisher(context);
         this.guardExecutor = Executors.newSingleThreadScheduledExecutor(new ThreadFactory() {
             @Override
             public Thread newThread(Runnable runnable) {
@@ -146,6 +149,7 @@ public final class CarSession {
             });
             fuelScheduler.scheduleWithFixedDelay(fuelTask, 0L, FUEL_POLL_MS, TimeUnit.MILLISECONDS);
             repository.start();
+            widgetPublisher.onServiceAlive(true);
             AppLog.i(AppLog.TAG_CORE, "CarSession start restore=" + settings.isRestoreLastDriveMode()
                     + " last=" + settings.getLastDriveMode()
                     + " issGuard=" + settings.isIssGuardEnabled());
@@ -165,6 +169,7 @@ public final class CarSession {
         }
         repository.removeListener(repositoryListener);
         repository.stop();
+        widgetPublisher.onServiceAlive(false);
         cancelStartupTimers();
         if (toStop != null) {
             toStop.shutdownNow();
@@ -246,6 +251,7 @@ public final class CarSession {
 
     /** 车况变化分发：连接/重连触发记忆评估，合法模式变化开 ISS 守护窗口，ISS 变化交给守护。 */
     private void handleSnapshot(VehicleSnapshot snapshot) {
+        widgetPublisher.onVehicleState(snapshot, fuelReader.getReading());
         if (!snapshot.carConnected) {
             hadConnection = false;
             lastMode = CarConstants.MODE_UNKNOWN;

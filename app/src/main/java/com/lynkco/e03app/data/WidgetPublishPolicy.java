@@ -47,6 +47,14 @@ public final class WidgetPublishPolicy {
         return false;
     }
 
+    /**
+     * 外部因服务状态/连接变化等强制推送车况后，同步节流时间与油量基准，
+     * 避免随后 30s 内真实油量变化被误抑制。
+     */
+    public synchronized void markPublished(long nowMs, float fuelL) {
+        markVehiclePublished(nowMs, fuelL);
+    }
+
     private void markVehiclePublished(long nowMs, float fuelL) {
         vehiclePublished = true;
         lastVehiclePublishAtMs = nowMs;
