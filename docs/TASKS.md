@@ -115,7 +115,7 @@
 | S3-5 逻辑侧：`WidgetStatusResolver` | 展示态判定（实时/过期/停车休眠/服务停止/未连接/无数据）与状态行文案，过期阈值 60s/300s（SDD 5.9.3） | L2：新增状态判定用例 | 已放宽 S3-3（v1.8 门禁）；样式渲染待设备 | DONE（`WidgetStatusResolverTests` 28 断言） |
 | S3-4 逻辑侧：`WidgetPublishPolicy` | 推送节流决策：胎压 1000ms、油量变化 >0.5L 立即、否则 30s 节流（SDD 5.9.3/5.6） | L2：新增节流决策用例 | 已放宽 S3-3（v1.8 门禁）；Handler/AppWidget 待设备 | DONE（`WidgetPublishPolicyTests` 27 断言） |
 | `UnitConverter` 压力换算 | SDD 5.8.3 `kpaToBar/kpaToPsi/barToKpa/formatPressure`（含非法值/无数据 `--`、单位回退） | L2：换算精度、非法值 | 无 | DONE（`UnitConverterTests` 22 断言） |
-| S2-6 锁态模型 | 统一模式/设置/配对入口的锁定判定与遮罩文案状态 | L2：车速 null/NaN/负值/0.9/1/12 | 复用 `DriveModeGuard.isParked`；UI 待设备 | 候选 |
+| S2-6 锁态模型 | 统一模式/设置/配对入口的锁定判定与遮罩文案状态 | L2：车速 null/NaN/负值/0.9/1/12 | 复用 `DriveModeGuard.isParked`；**阈值边界待 I-015 确认**；UI 待设备 | BLOCKED（I-015） |
 | S2-4 导入预览/确认/审计模型 | `TpmsConfigImporter.Result` → 预览条目（轮位/MAC/协议回退/中文警告）+ 确认应用 + 审计字段 | L2：预览与审计用例 | 归入 S2-4；I-010 未决（按契约回退+警告） | 候选 |
 | S2-3 结果模型 | 写入结果枚举与文案映射（审计日志已由 S2-1/S2-2 内联产出） | L2：状态→文案 | UI 呈现仍待设备 | 候选 |
 
