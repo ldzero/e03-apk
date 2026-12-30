@@ -14,8 +14,8 @@ import java.util.Map;
  * 通过 {@link KeyValueStore} 隔离 Android SharedPreferences，L2 可直接测试。
  */
 public class Settings implements DriveModeSettings {
-    public static final int TANK_CAPACITY_MIN_L = 20;
-    public static final int TANK_CAPACITY_MAX_L = 120;
+    public static final int TANK_CAPACITY_MIN_L = 40;
+    public static final int TANK_CAPACITY_MAX_L = 80;
 
     private final KeyValueStore store;
 
@@ -26,29 +26,32 @@ public class Settings implements DriveModeSettings {
         this.store = store;
     }
 
-    // ---- 驾驶模式记忆 / ISS 守护（DriveModeSettings）----
+    // ---- 驾驶模式恢复 / ISS 守护（DriveModeSettings）----
 
-    public boolean isDriveMemoryEnabled() {
-        return readBoolean(AppPrefs.KEY_DRIVE_MEMORY_ENABLED,
-                AppPrefs.DEFAULT_DRIVE_MEMORY_ENABLED);
+    public boolean isRestoreLastDriveMode() {
+        return readBoolean(AppPrefs.KEY_RESTORE_LAST_DRIVE_MODE,
+                AppPrefs.DEFAULT_RESTORE_LAST_DRIVE_MODE);
     }
 
-    public boolean setDriveMemoryEnabled(boolean enabled) {
-        return commit(store.edit().putBoolean(AppPrefs.KEY_DRIVE_MEMORY_ENABLED, enabled));
+    public boolean setRestoreLastDriveMode(boolean enabled) {
+        return commit(store.edit().putBoolean(AppPrefs.KEY_RESTORE_LAST_DRIVE_MODE, enabled));
     }
 
-    public int getDriveTargetMode() {
-        int mode = readInt(AppPrefs.KEY_DRIVE_TARGET_MODE, AppPrefs.DEFAULT_DRIVE_TARGET_MODE);
-        return isValidMode(mode) ? mode : AppPrefs.DEFAULT_DRIVE_TARGET_MODE;
+    /** 上次有效模式；缺失时回退旧 drive_target_mode 做一次性迁移，非法则默认舒适。 */
+    public int getLastDriveMode() {
+        String key = readContains(AppPrefs.KEY_LAST_DRIVE_MODE)
+                ? AppPrefs.KEY_LAST_DRIVE_MODE : AppPrefs.KEY_DRIVE_TARGET_MODE;
+        int mode = readInt(key, AppPrefs.DEFAULT_LAST_DRIVE_MODE);
+        return isValidMode(mode) ? mode : AppPrefs.DEFAULT_LAST_DRIVE_MODE;
     }
 
-    /** 非法目标模式忽略并返回 false，不覆盖旧值。 */
-    public boolean setDriveTargetMode(int mode) {
+    /** 非法模式忽略并返回 false，不覆盖旧值。 */
+    public boolean setLastDriveMode(int mode) {
         if (!isValidMode(mode)) {
-            AppLog.w(AppLog.TAG_CORE, "忽略非法目标模式: " + mode);
+            AppLog.w(AppLog.TAG_CORE, "忽略非法上次模式: " + mode);
             return false;
         }
-        return commit(store.edit().putInt(AppPrefs.KEY_DRIVE_TARGET_MODE, mode));
+        return commit(store.edit().putInt(AppPrefs.KEY_LAST_DRIVE_MODE, mode));
     }
 
     public boolean isIssGuardEnabled() {
@@ -60,23 +63,23 @@ public class Settings implements DriveModeSettings {
     }
 
     @Override
-    public boolean isMemoryEnabled() {
-        return isDriveMemoryEnabled();
+    public boolean isRestoreEnabled() {
+        return isRestoreLastDriveMode();
     }
 
     @Override
-    public void setMemoryEnabled(boolean enabled) {
-        setDriveMemoryEnabled(enabled);
+    public void setRestoreEnabled(boolean enabled) {
+        setRestoreLastDriveMode(enabled);
     }
 
     @Override
-    public int getTargetMode() {
-        return getDriveTargetMode();
+    public int getLastMode() {
+        return getLastDriveMode();
     }
 
     @Override
-    public void setTargetMode(int mode) {
-        setDriveTargetMode(mode);
+    public void setLastMode(int mode) {
+        setLastDriveMode(mode);
     }
 
     // ---- 油箱容量 ----
@@ -95,6 +98,16 @@ public class Settings implements DriveModeSettings {
             return false;
         }
         return commit(store.edit().putInt(AppPrefs.KEY_TANK_CAPACITY_L, liters));
+    }
+
+    /** 用户标定值是否优先于 ICarInfo 容量（默认 true）。 */
+    public boolean isTankCapacityOverride() {
+        return readBoolean(AppPrefs.KEY_TANK_CAPACITY_OVERRIDE,
+                AppPrefs.DEFAULT_TANK_CAPACITY_OVERRIDE);
+    }
+
+    public boolean setTankCapacityOverride(boolean override) {
+        return commit(store.edit().putBoolean(AppPrefs.KEY_TANK_CAPACITY_OVERRIDE, override));
     }
 
     // ---- 胎压单位与阈值 ----

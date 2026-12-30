@@ -4,8 +4,9 @@ import com.lynkco.e03app.util.AppLog;
 import com.lynkco.e03app.util.Clock;
 
 /**
- * S2-2 启停守护状态机（对应 SDD 5.5）。
- * 只拦截“驾驶模式变化后 8 秒内 ISS 变 1”；只写 0、绝不写 1；写前回读确认；写后延时回读；
+ * S2-2/S2-9 启停守护状态机（对应 SDD 5.5，ADR-0007）。
+ * 仅经济/舒适模式生效：进入经济/舒适、经济↔舒适切换、上电后保持 ISS 关闭（含已为 1 或上电默认 1）；
+ * 运动模式关闭窗口且不写 ISS；只写 0、绝不写 1；写前回读确认；写后延时回读；
  * 冷却 2 秒；单轮最多 3 次；连续失败 2 次暂停。
  */
 public class IssGuardStateMachine implements IssGuard {
@@ -75,7 +76,10 @@ public class IssGuardStateMachine implements IssGuard {
         AppLog.i(AppLog.TAG_CAR, "ISS 守护开关: " + value + " state=" + state);
     }
 
-    /** 驾驶模式变化后开启 8 秒窗口；新窗口同时解除上一轮暂停。 */
+    /**
+     * 驾驶模式变化/上电首次合法模式：仅经济/舒适开 8 秒窗口；若当前 ISS 已为 1 立即按干预流程处理；
+     * 运动模式关闭窗口且不写 ISS。
+     */
     @Override
     public synchronized void onDriveModeChanged(int mode) {
         if (!enabled) {
@@ -85,11 +89,23 @@ public class IssGuardStateMachine implements IssGuard {
             AppLog.w(AppLog.TAG_CAR, "ISS 守护忽略非法模式: " + mode);
             return;
         }
+        if (mode == CarConstants.MODE_SPORT) {
+            windowUntilMs = -1L;
+            state = STATE_MONITOR;
+            AppLog.i(AppLog.TAG_CAR, "ISS 守护：运动模式不生效，关闭窗口");
+            return;
+        }
         windowUntilMs = clock.now() + WINDOW_MS;
         writesThisRound = 0;
         failCount = 0;
         state = STATE_WINDOW_OPEN;
         AppLog.i(AppLog.TAG_CAR, "ISS 守护窗口开启 " + WINDOW_MS + "ms mode=" + mode);
+        Integer current = safeReadFunction(CarConstants.FUNC_ENGINE_STOP_START);
+        if (current != null
+                && CarRepository.normalizeIss(current.intValue()) == CarConstants.ISS_ON) {
+            AppLog.i(AppLog.TAG_CAR, "ISS 守护：进入经济/舒适时 ISS 已为 1，立即处理");
+            onIssChanged(CarConstants.ISS_ON);
+        }
     }
 
     @Override

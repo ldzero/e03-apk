@@ -16,6 +16,7 @@ import com.lynkco.e03app.util.Clock;
 
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadFactory;
 import java.util.concurrent.TimeUnit;
 
@@ -30,6 +31,7 @@ public final class CarSession {
 
     private static final long FUEL_POLL_MS = 1000L;
     private static final long ISS_RECHECK_DELAY_MS = 2200L;
+    private static final long STARTUP_RETRY_MS = 1000L;
     private static CarSession instance;
 
     private final Settings settings;
@@ -42,6 +44,8 @@ public final class CarSession {
     private final Object startLock = new Object();
 
     private ScheduledExecutorService fuelScheduler;
+    private ScheduledFuture<?> startupRetryFuture;
+    private ScheduledFuture<?> startupEndFuture;
     private boolean started;
     private boolean hadConnection;
     private int lastMode = CarConstants.MODE_UNKNOWN;
@@ -80,7 +84,8 @@ public final class CarSession {
         this.settings = new Settings(new SharedPrefsStore(context));
         this.gateway = new AdaptApiClient(context);
         this.repository = new CarRepository(gateway, Clock.SYSTEM);
-        this.fuelReader = new FuelReader(gateway, Clock.SYSTEM, settings.getTankCapacityL());
+        this.fuelReader = new FuelReader(gateway, Clock.SYSTEM, settings.getTankCapacityL(),
+                settings.isTankCapacityOverride());
         this.driveGuard = new DriveModeGuard(gateway, Clock.SYSTEM, settings);
         this.issGuard = new IssGuardStateMachine(gateway, Clock.SYSTEM);
         this.guardExecutor = Executors.newSingleThreadScheduledExecutor(new ThreadFactory() {
@@ -125,6 +130,7 @@ public final class CarSession {
             hadConnection = false;
             lastMode = CarConstants.MODE_UNKNOWN;
             lastIss = CarConstants.ISS_UNKNOWN;
+            cancelStartupTimers();
             issGuard.setEnabled(settings.isIssGuardEnabled());
             repository.addListener(repositoryListener);
             fuelScheduler = Executors.newSingleThreadScheduledExecutor(new ThreadFactory() {
@@ -137,8 +143,8 @@ public final class CarSession {
             });
             fuelScheduler.scheduleWithFixedDelay(fuelTask, 0L, FUEL_POLL_MS, TimeUnit.MILLISECONDS);
             repository.start();
-            AppLog.i(AppLog.TAG_CORE, "CarSession start memory=" + settings.isDriveMemoryEnabled()
-                    + " target=" + settings.getDriveTargetMode()
+            AppLog.i(AppLog.TAG_CORE, "CarSession start restore=" + settings.isRestoreLastDriveMode()
+                    + " last=" + settings.getLastDriveMode()
                     + " issGuard=" + settings.isIssGuardEnabled());
         }
     }
@@ -156,6 +162,7 @@ public final class CarSession {
         }
         repository.removeListener(repositoryListener);
         repository.stop();
+        cancelStartupTimers();
         if (toStop != null) {
             toStop.shutdownNow();
         }
@@ -180,15 +187,13 @@ public final class CarSession {
         });
     }
 
-    /** 开关驾驶模式记忆；开启时把当前模式作为记忆目标（对应 SDD 5.1.3）。 */
-    public void setDriveMemoryEnabled(final boolean enabled, final int currentMode) {
+    /** 开关「恢复上次驾驶模式」；不立即写车控，仅影响下次上电/启动保护窗口。 */
+    public void setRestoreLastDriveMode(final boolean enabled) {
         guardExecutor.execute(new Runnable() {
             @Override
             public void run() {
-                if (enabled && DriveModeGuard.isValidMode(currentMode)) {
-                    driveGuard.setTargetMode(currentMode);
-                }
-                driveGuard.setMemoryEnabled(enabled);
+                settings.setRestoreLastDriveMode(enabled);
+                driveGuard.setRestoreEnabled(enabled);
             }
         });
     }
@@ -201,6 +206,39 @@ public final class CarSession {
                 issGuard.setEnabled(enabled);
             }
         });
+    }
+
+    /** 修改油箱标定值（40~80L，非法值忽略）；立即重算容量与百分比。 */
+    public void setTankCapacityL(final int liters) {
+        guardExecutor.execute(new Runnable() {
+            @Override
+            public void run() {
+                if (!settings.setTankCapacityL(liters)) {
+                    return;
+                }
+                applyTankConfig();
+            }
+        });
+    }
+
+    /** 切换「标定值优先于 ICarInfo」覆盖开关；立即重算容量与百分比。 */
+    public void setTankCapacityOverride(final boolean override) {
+        guardExecutor.execute(new Runnable() {
+            @Override
+            public void run() {
+                settings.setTankCapacityOverride(override);
+                applyTankConfig();
+            }
+        });
+    }
+
+    private void applyTankConfig() {
+        fuelReader.setTankConfig(settings.getTankCapacityL(), settings.isTankCapacityOverride());
+        try {
+            fuelReader.refresh();
+        } catch (RuntimeException e) {
+            AppLog.w(AppLog.TAG_CAR, "油箱配置变更后刷新失败: " + e.getClass().getSimpleName());
+        }
     }
 
     /** 车况变化分发：连接/重连触发记忆评估，合法模式变化开 ISS 守护窗口，ISS 变化交给守护。 */
@@ -223,26 +261,78 @@ public final class CarSession {
         lastIss = iss;
 
         if (firstConnect) {
-            guardExecutor.execute(new Runnable() {
-                @Override
-                public void run() {
-                    driveGuard.onReconnect();
-                    driveGuard.evaluate("connect");
-                }
-            });
+            beginStartupSequence(mode);
             return;
         }
-        if (modeChanged) {
+        if (modeValid && (!prevModeValid || modeChanged)) {
             guardExecutor.execute(new Runnable() {
                 @Override
                 public void run() {
                     issGuard.onDriveModeChanged(mode);
-                    driveGuard.noteExternalModeChange(mode);
+                    driveGuard.onModeObserved(mode);
                 }
             });
         }
         if (issChanged) {
             scheduleIssCheck(iss);
+        }
+    }
+
+    /** 上电/首次连接序列：开启启动保护窗口并在窗口内每 1 秒重试恢复；经济/舒适上电关闭 ISS。 */
+    private void beginStartupSequence(final int startupMode) {
+        guardExecutor.execute(new Runnable() {
+            @Override
+            public void run() {
+                cancelStartupTimers();
+                driveGuard.onStartup();
+                int effectiveMode = driveGuard.readMode();
+                if (!DriveModeGuard.isValidMode(effectiveMode)) {
+                    effectiveMode = startupMode;
+                }
+                if (DriveModeGuard.isValidMode(effectiveMode)) {
+                    issGuard.onDriveModeChanged(effectiveMode);
+                }
+                startupRetryFuture = guardExecutor.scheduleWithFixedDelay(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            if (!isRunning() || !repository.getSnapshot().carConnected) {
+                                return;
+                            }
+                            if (driveGuard.isStartupPending()) {
+                                driveGuard.evaluate("startup_retry");
+                            }
+                        } catch (RuntimeException e) {
+                            AppLog.e(AppLog.TAG_CAR, "启动恢复重试异常", e);
+                        }
+                    }
+                }, STARTUP_RETRY_MS, STARTUP_RETRY_MS, TimeUnit.MILLISECONDS);
+                startupEndFuture = guardExecutor.schedule(new Runnable() {
+                    @Override
+                    public void run() {
+                        try {
+                            driveGuard.onStartupWindowEnd();
+                            if (startupRetryFuture != null) {
+                                startupRetryFuture.cancel(false);
+                                startupRetryFuture = null;
+                            }
+                        } catch (RuntimeException e) {
+                            AppLog.e(AppLog.TAG_CAR, "启动保护窗口结束处理异常", e);
+                        }
+                    }
+                }, driveGuard.getStartupWindowMs(), TimeUnit.MILLISECONDS);
+            }
+        });
+    }
+
+    private void cancelStartupTimers() {
+        if (startupRetryFuture != null) {
+            startupRetryFuture.cancel(false);
+            startupRetryFuture = null;
+        }
+        if (startupEndFuture != null) {
+            startupEndFuture.cancel(false);
+            startupEndFuture = null;
         }
     }
 

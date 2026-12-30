@@ -20,6 +20,7 @@
 | I-011 | 缺陷（P0，已修复） | S1-1 车控连接线程 `e03-car` 未准备 Looper，真机首次连接抛 `RuntimeException: Can't create handler inside thread ... that has not called Looper.prepare()`，连接 100% 失败 | S1-01~S1-09、S2 全部车控读取/写入不可用 | AI | RESOLVED（`AdaptApiClient.attemptConnect()` 开头 `Looper.myLooper()==null` 时 `Looper.prepare()`，与探针 v9 实测一致；真机复测 `车控连接成功 fn=CarFunctionImpl sensor=SensorImpl carInfo=CarInfo`） |
 | I-012 | 缺陷（P1，已修复） | S1-4 主界面未展示 ISS 状态（SDD 5.1.2 要求“启停 开/关/未知”、SRS FR-05 要求“展示开/关/未知”），TC-S1-04 无法在 UI 验收 | FR-05、TC-S1-04 | AI | RESOLVED（`card_drive_mode.xml` 增加“启停”行 + `iss_current_value`，`MainViewBinder` 按 `snapshot.iss` 绑定 开/关/未知，未知/非实时灰色；真机复验通过） |
 | I-013 | 缺陷（P1，已修复） | ISS 守护写回 0 偶发回读仍为 1（车机模式切换后二次置 1 或写后生效延迟），事件驱动下失败后无重试，ISS 停留在开 | TC-S2-04 可靠性 | AI | RESOLVED（`CarSession.scheduleIssCheck` 对 ISS=1 追加 2.2s 延迟复核，仍为 1 时再次调用 `IssGuard.onIssChanged`；提交 `617cde6`；真机复测 2/2 写回成功，延迟复核分支未在真机触发） |
+| I-014 | 环境/平台限制 | 车机每次重启后 ADB 调试自动关闭，希望 ADB 常驻 | 真机调试不便 | 人/AI | OPEN（普通 APK 无法保证：`dmesg.txt:858` 显示 init 启动把 `persist.sys.usb.config` 从 adb 覆盖为 host，且不 root/不改系统分区；每次重启需人工重新打开 ADB。下次设备在线时可尝试 `adb shell settings put global adb_enabled 1` 后 `adb reboot` 验证是否保留，结论记录到 ENV/RUNBOOK；不得通过 root 或修改系统属性实现） |
 
 ## 模板
 

@@ -5,7 +5,8 @@ import com.lynkco.e03app.util.AppLog;
 import com.lynkco.e03app.util.Clock;
 
 /**
- * 油量/续航/总里程读取：容量优先 ICarInfo，失败保留上次有效值与各自时间戳，不填 0 冒充有效。
+ * 油量/续航/总里程读取：容量支持用户标定优先（默认 50L 覆盖 ICarInfo；关闭覆盖后回退 ICarInfo 优先），
+ * 失败保留上次有效值与各自时间戳，不填 0 冒充有效。
  */
 public class FuelReader {
     public static final class Reading {
@@ -41,7 +42,8 @@ public class FuelReader {
     private final CarGateway gateway;
     private final Clock clock;
     private final CarInfoReader infoReader;
-    private final float configuredTankL;
+    private float configuredTankL;
+    private boolean tankOverrideEnabled;
 
     private float lastFuelL = Float.NaN;
     private float lastTankL = Float.NaN;
@@ -56,10 +58,15 @@ public class FuelReader {
     private String lastError;
 
     public FuelReader(CarGateway gateway, Clock clock) {
-        this(gateway, clock, UnitConverter.DEFAULT_TANK_CAPACITY_L);
+        this(gateway, clock, UnitConverter.DEFAULT_TANK_CAPACITY_L, true);
     }
 
     public FuelReader(CarGateway gateway, Clock clock, float configuredTankL) {
+        this(gateway, clock, configuredTankL, true);
+    }
+
+    public FuelReader(CarGateway gateway, Clock clock, float configuredTankL,
+                      boolean tankOverrideEnabled) {
         if (gateway == null) {
             throw new IllegalArgumentException("gateway == null");
         }
@@ -69,7 +76,22 @@ public class FuelReader {
         this.gateway = gateway;
         this.clock = clock;
         this.configuredTankL = configuredTankL;
+        this.tankOverrideEnabled = tankOverrideEnabled;
         this.infoReader = new CarInfoReader(gateway);
+    }
+
+    /** 更新油箱标定值与覆盖开关；配置变化时重置容量缓存以便下次刷新重算百分比。 */
+    public synchronized void setTankConfig(float configuredTankL, boolean overrideEnabled) {
+        if (Float.compare(this.configuredTankL, configuredTankL) == 0
+                && this.tankOverrideEnabled == overrideEnabled) {
+            return;
+        }
+        this.configuredTankL = configuredTankL;
+        this.tankOverrideEnabled = overrideEnabled;
+        this.lastTankL = Float.NaN;
+        this.lastPercent = Float.NaN;
+        AppLog.i(AppLog.TAG_CAR, "油箱容量配置变更: " + configuredTankL
+                + "L override=" + overrideEnabled);
     }
 
     /** 刷新一次；保留失败项的上次有效值与时间。 */
@@ -83,10 +105,11 @@ public class FuelReader {
         }
 
         if (Float.isNaN(lastTankL)) {
-            float capacity = infoReader.readTankCapacityL(configuredTankL);
+            float capacity = infoReader.readTankCapacityL(configuredTankL, tankOverrideEnabled);
             if (!Float.isNaN(capacity) && capacity > 0f) {
                 lastTankL = capacity;
-                AppLog.i(AppLog.TAG_CAR, "油箱容量=" + capacity + "L");
+                AppLog.i(AppLog.TAG_CAR, "油箱容量=" + capacity + "L override="
+                        + tankOverrideEnabled);
             }
         }
 

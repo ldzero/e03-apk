@@ -2,7 +2,9 @@ package com.lynkco.e03app.data;
 
 /** 油量/续航换算与非法值过滤；纯 JVM 可测。 */
 public final class UnitConverter {
-    public static final float DEFAULT_TANK_CAPACITY_L = 55.0f;
+    public static final float DEFAULT_TANK_CAPACITY_L = 50.0f;
+    public static final float TANK_CAPACITY_MIN_L = 40.0f;
+    public static final float TANK_CAPACITY_MAX_L = 80.0f;
     public static final float LOW_FUEL_RANGE_GUARD_L = 5.0f;
 
     private UnitConverter() {
@@ -16,8 +18,15 @@ public final class UnitConverter {
         return rawMl / 1000.0f;
     }
 
-    /** 优先使用 ICarInfo 容量（mL），不可用时使用配置值，再兜底 55L。 */
-    public static float resolveTankCapacityL(Float carInfoMl, float configuredL) {
+    /**
+     * 油箱容量优先级：userOverride=true 时用户标定值优先（忽略 ICarInfo，默认 50L）；
+     * 否则优先 ICarInfo 容量（mL），不可用再回退标定值，最后兜底 50L。
+     */
+    public static float resolveTankCapacityL(Float carInfoMl, float configuredL,
+                                             boolean userOverride) {
+        if (userOverride) {
+            return isValidTankConfig(configuredL) ? configuredL : DEFAULT_TANK_CAPACITY_L;
+        }
         if (carInfoMl != null && !Float.isNaN(carInfoMl) && !Float.isInfinite(carInfoMl)
                 && carInfoMl.floatValue() > 0f) {
             float liters = mLToL(carInfoMl.floatValue());
@@ -25,11 +34,15 @@ public final class UnitConverter {
                 return liters;
             }
         }
-        if (!Float.isNaN(configuredL) && !Float.isInfinite(configuredL)
-                && configuredL >= 20.0f && configuredL <= 120.0f) {
+        if (isValidTankConfig(configuredL)) {
             return configuredL;
         }
         return DEFAULT_TANK_CAPACITY_L;
+    }
+
+    private static boolean isValidTankConfig(float configuredL) {
+        return !Float.isNaN(configuredL) && !Float.isInfinite(configuredL)
+                && configuredL >= TANK_CAPACITY_MIN_L && configuredL <= TANK_CAPACITY_MAX_L;
     }
 
     public static float computeFuelPercent(float fuelL, float tankL) {

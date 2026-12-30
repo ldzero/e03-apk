@@ -3,7 +3,7 @@ package com.lynkco.e03app.car;
 import com.lynkco.e03app.data.UnitConverter;
 import com.lynkco.e03app.util.AppLog;
 
-/** 读取 ICarInfo 油箱容量（单位 mL，实测 55000 -> 55L），失败时按配置/55L 兜底。 */
+/** 读取 ICarInfo 油箱容量（单位 mL，实测 55000 -> 55L），支持用户标定优先与 50L 兜底。 */
 public class CarInfoReader {
     private final CarGateway gateway;
 
@@ -34,9 +34,15 @@ public class CarInfoReader {
         }
     }
 
-    public float readTankCapacityL(float configuredL) {
+    public float readTankCapacityL(float configuredL, boolean userOverride) {
+        if (userOverride) {
+            float capacityL = UnitConverter.resolveTankCapacityL(null, configuredL, true);
+            AppLog.i(AppLog.TAG_CAR, "油箱容量使用用户标定 " + capacityL
+                    + "L（覆盖开关开，忽略 ICarInfo）");
+            return capacityL;
+        }
         Float rawMl = readTankCapacityMl();
-        float capacityL = UnitConverter.resolveTankCapacityL(rawMl, configuredL);
+        float capacityL = UnitConverter.resolveTankCapacityL(rawMl, configuredL, false);
         if (rawMl == null) {
             AppLog.w(AppLog.TAG_CAR, "油箱容量使用兜底值 " + capacityL + "L");
         }

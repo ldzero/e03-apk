@@ -55,8 +55,8 @@
     <string name="iss_on">开</string>
     <string name="iss_off">关</string>
     <string name="iss_unknown">未知</string>
-    <string name="label_mode_memory">驾驶模式记忆</string>
-    <string name="hint_mode_memory">仅在停车时写入</string>
+    <string name="label_mode_memory">恢复上次驾驶模式</string>
+    <string name="hint_mode_memory">上电后恢复，仅停车时写入</string>
     <string name="label_iss_guard">启停守护</string>
     <string name="hint_iss_guard">仅写 0，不开启</string>
     <string name="label_speed">车速</string>
@@ -76,6 +76,14 @@
     <string name="unit_kpa">kPa</string>
     <string name="label_threshold">低压报警阈值</string>
     <string name="threshold_placeholder">-- bar</string>
+    <string name="section_tank_calibration">油箱标定</string>
+    <string name="label_tank_override">用户标定优先</string>
+    <string name="hint_tank_override">覆盖车机容量（实测 55L，实车 50L）</string>
+    <string name="label_tank_capacity">油箱容量（40~80 L）</string>
+    <string name="tank_capacity_placeholder">-- L</string>
+    <string name="tank_capacity_value_format">%1$d L</string>
+    <string name="action_minus">−</string>
+    <string name="action_plus">+</string>
     <string name="section_tpms_pairing">蓝牙传感器配对</string>
     <string name="pairing_source">来源：未配对</string>
     <string name="action_quick_pairing">快速设置（导入配置）</string>

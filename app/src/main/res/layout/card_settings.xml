@@ -107,6 +107,104 @@
                 style="@style/TextAppearance.E03.Section"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:text="@string/section_tank_calibration" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/setting_row_height"
+                android:orientation="horizontal">
+
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:orientation="vertical">
+
+                    <TextView
+                        style="@style/TextAppearance.E03.Body"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:text="@string/label_tank_override" />
+
+                    <TextView
+                        style="@style/TextAppearance.E03.Caption"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="@dimen/space_2"
+                        android:text="@string/hint_tank_override" />
+                </LinearLayout>
+
+                <Switch
+                    android:id="@+id/tank_override_switch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:checked="true"
+                    android:minHeight="@dimen/touch_target"
+                    android:minWidth="@dimen/touch_target"
+                    android:showText="false" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:gravity="center_vertical"
+                android:minHeight="@dimen/setting_row_height"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/TextAppearance.E03.Body"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="@string/label_tank_capacity" />
+
+                <TextView
+                    android:id="@+id/tank_minus_button"
+                    style="@style/TextAppearance.E03.Accent"
+                    android:layout_width="@dimen/touch_target"
+                    android:layout_height="@dimen/touch_target"
+                    android:background="@drawable/bg_surface_box"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/action_minus" />
+
+                <TextView
+                    android:id="@+id/tank_capacity_value"
+                    style="@style/TextAppearance.E03.ValueSmall"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minWidth="56dp"
+                    android:gravity="center"
+                    android:text="@string/tank_capacity_placeholder" />
+
+                <TextView
+                    android:id="@+id/tank_plus_button"
+                    style="@style/TextAppearance.E03.Accent"
+                    android:layout_width="@dimen/touch_target"
+                    android:layout_height="@dimen/touch_target"
+                    android:background="@drawable/bg_surface_box"
+                    android:clickable="true"
+                    android:focusable="true"
+                    android:gravity="center"
+                    android:text="@string/action_plus" />
+            </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginBottom="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_4"
+                android:background="@color/card_border" />
+
+            <TextView
+                style="@style/TextAppearance.E03.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
                 android:text="@string/section_tpms_pairing" />
 
             <TextView

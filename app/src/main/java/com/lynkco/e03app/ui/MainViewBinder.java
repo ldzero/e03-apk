@@ -22,6 +22,7 @@ import com.lynkco.e03app.core.CarSession;
 import com.lynkco.e03app.core.CoreService;
 import com.lynkco.e03app.core.ServiceController;
 import com.lynkco.e03app.data.Freshness;
+import com.lynkco.e03app.data.Settings;
 import com.lynkco.e03app.data.VehicleSnapshot;
 import com.lynkco.e03app.util.AppLog;
 import com.lynkco.e03app.util.Clock;
@@ -82,6 +83,10 @@ public class MainViewBinder {
     private final TextView carConnectionHint;
     private final TextView serviceStatusText;
     private final TextView serviceToggleButton;
+    private final TextView tankCapacityValue;
+    private final TextView tankMinusButton;
+    private final TextView tankPlusButton;
+    private final Switch tankOverrideSwitch;
 
     private final int colorInk;
     private final int colorDim;
@@ -156,6 +161,10 @@ public class MainViewBinder {
         carConnectionHint = activity.findViewById(R.id.car_connection_hint);
         serviceStatusText = activity.findViewById(R.id.service_status_text);
         serviceToggleButton = activity.findViewById(R.id.service_toggle_button);
+        tankCapacityValue = activity.findViewById(R.id.tank_capacity_value);
+        tankMinusButton = activity.findViewById(R.id.tank_minus_button);
+        tankPlusButton = activity.findViewById(R.id.tank_plus_button);
+        tankOverrideSwitch = activity.findViewById(R.id.tank_override_switch);
 
         colorInk = context.getColor(R.color.ink);
         colorDim = context.getColor(R.color.dim);
@@ -210,6 +219,27 @@ public class MainViewBinder {
                 onIssGuardSwitchChanged(isChecked);
             }
         });
+        tankMinusButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                onTankStep(-1);
+            }
+        });
+        tankPlusButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                onTankStep(1);
+            }
+        });
+        tankOverrideSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (bindingSwitches) {
+                    return;
+                }
+                onTankOverrideChanged(isChecked);
+            }
+        });
     }
 
     public void start() {
@@ -217,7 +247,7 @@ public class MainViewBinder {
             return;
         }
         uiStarted = true;
-        memorySwitchState = session.getSettings().isDriveMemoryEnabled();
+        memorySwitchState = session.getSettings().isRestoreLastDriveMode();
         issGuardSwitchState = session.getSettings().isIssGuardEnabled();
         repository.addListener(vehicleListener);
         if (!autoStartRequested) {
@@ -280,6 +310,7 @@ public class MainViewBinder {
         updateVehicleCard(connected, state, snapshot, fuel);
         updateDriveModeCard(state, snapshot);
         updateServiceCard(serviceRunning);
+        updateTankSettings();
     }
 
     private int computeState(boolean serviceRunning, boolean connected,
@@ -595,9 +626,8 @@ public class MainViewBinder {
 
     private void onMemorySwitchChanged(boolean enabled) {
         memorySwitchState = enabled;
-        int currentMode = repository.getSnapshot().driveMode;
-        AppLog.i(AppLog.TAG_UI, "驾驶模式记忆开关: " + enabled + " currentMode=" + currentMode);
-        session.setDriveMemoryEnabled(enabled, currentMode);
+        AppLog.i(AppLog.TAG_UI, "恢复上次驾驶模式开关: " + enabled);
+        session.setRestoreLastDriveMode(enabled);
         writeResultMessage = null;
     }
 
@@ -605,6 +635,43 @@ public class MainViewBinder {
         issGuardSwitchState = enabled;
         AppLog.i(AppLog.TAG_UI, "启停守护开关: " + enabled);
         session.setIssGuardEnabled(enabled);
+        writeResultMessage = null;
+    }
+
+    private void updateTankSettings() {
+        Settings settings = session.getSettings();
+        int capacity = settings.getTankCapacityL();
+        setText(tankCapacityValue, activity.getString(
+                R.string.tank_capacity_value_format, capacity));
+        boolean canMinus = capacity > Settings.TANK_CAPACITY_MIN_L;
+        boolean canPlus = capacity < Settings.TANK_CAPACITY_MAX_L;
+        if (tankMinusButton != null) {
+            tankMinusButton.setEnabled(canMinus);
+            tankMinusButton.setAlpha(canMinus ? 1.0f : 0.4f);
+        }
+        if (tankPlusButton != null) {
+            tankPlusButton.setEnabled(canPlus);
+            tankPlusButton.setAlpha(canPlus ? 1.0f : 0.4f);
+        }
+        updateSwitch(tankOverrideSwitch, settings.isTankCapacityOverride(), true);
+    }
+
+    private void onTankStep(int delta) {
+        int current = session.getSettings().getTankCapacityL();
+        int next = current + delta;
+        if (next < Settings.TANK_CAPACITY_MIN_L || next > Settings.TANK_CAPACITY_MAX_L) {
+            return;
+        }
+        AppLog.i(AppLog.TAG_UI, "油箱标定调整: " + current + " -> " + next);
+        session.setTankCapacityL(next);
+        setText(tankCapacityValue, activity.getString(
+                R.string.tank_capacity_value_format, next));
+        writeResultMessage = null;
+    }
+
+    private void onTankOverrideChanged(boolean enabled) {
+        AppLog.i(AppLog.TAG_UI, "油箱标定覆盖开关: " + enabled);
+        session.setTankCapacityOverride(enabled);
         writeResultMessage = null;
     }
 

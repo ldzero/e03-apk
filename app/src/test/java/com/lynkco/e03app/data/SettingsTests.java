@@ -27,10 +27,11 @@ public final class SettingsTests {
 
     private static void testDefaults() {
         Settings settings = new Settings(new FakeKeyValueStore());
-        check(!settings.isDriveMemoryEnabled(), "记忆默认关闭");
-        check(settings.getDriveTargetMode() == AppPrefs.DEFAULT_DRIVE_TARGET_MODE, "目标默认舒适");
+        check(settings.isRestoreLastDriveMode(), "恢复上次模式默认开启");
+        check(settings.getLastDriveMode() == AppPrefs.DEFAULT_LAST_DRIVE_MODE, "上次模式默认舒适");
         check(!settings.isIssGuardEnabled(), "ISS 守护默认关闭");
-        check(settings.getTankCapacityL() == 55, "油箱容量默认 55");
+        check(settings.getTankCapacityL() == 50, "油箱容量默认 50");
+        check(settings.isTankCapacityOverride(), "油箱标定覆盖默认开启");
         check("bar".equals(settings.getTpmsUnit()), "单位默认 bar");
         check(Math.abs(settings.getTpmsLowThresholdBar() - 2.0f) < 0.001f, "低压阈值默认 2.0");
         check(Math.abs(settings.getTpmsHighThresholdBar() - 3.2f) < 0.001f, "高压阈值默认 3.2");
@@ -46,10 +47,11 @@ public final class SettingsTests {
     private static void testRoundTrip() {
         FakeKeyValueStore store = new FakeKeyValueStore();
         Settings settings = new Settings(store);
-        check(settings.setDriveMemoryEnabled(true), "写记忆开关");
-        check(settings.setDriveTargetMode(CarConstants.MODE_SPORT), "写目标模式");
+        check(settings.setRestoreLastDriveMode(false), "写恢复开关");
+        check(settings.setLastDriveMode(CarConstants.MODE_SPORT), "写上次模式");
         check(settings.setIssGuardEnabled(true), "写 ISS 守护");
         check(settings.setTankCapacityL(60), "写油箱容量");
+        check(settings.setTankCapacityOverride(false), "写油箱覆盖开关");
         check(settings.setTpmsUnit("psi"), "写单位");
         check(settings.setTpmsLowThresholdBar(1.8f), "写低压阈值");
         check(settings.setTpmsHighThresholdBar(3.5f), "写高压阈值");
@@ -60,10 +62,11 @@ public final class SettingsTests {
         check(settings.setWidgetStateJson("{\"v\":1}"), "写小工具 JSON");
         check(settings.setPrefsVersion(2), "写 prefs 版本");
 
-        check(settings.isDriveMemoryEnabled(), "读记忆开关");
-        check(settings.getDriveTargetMode() == CarConstants.MODE_SPORT, "读目标模式");
+        check(!settings.isRestoreLastDriveMode(), "读恢复开关");
+        check(settings.getLastDriveMode() == CarConstants.MODE_SPORT, "读上次模式");
         check(settings.isIssGuardEnabled(), "读 ISS 守护");
         check(settings.getTankCapacityL() == 60, "读油箱容量");
+        check(!settings.isTankCapacityOverride(), "读油箱覆盖开关");
         check("psi".equals(settings.getTpmsUnit()), "读单位");
         check(Math.abs(settings.getTpmsLowThresholdBar() - 1.8f) < 0.001f, "读低压阈值");
         check(Math.abs(settings.getTpmsHighThresholdBar() - 3.5f) < 0.001f, "读高压阈值");
@@ -80,7 +83,7 @@ public final class SettingsTests {
     private static void testInvalidSettersRejected() {
         FakeKeyValueStore store = new FakeKeyValueStore();
         Settings settings = new Settings(store);
-        settings.setDriveTargetMode(CarConstants.MODE_ECO);
+        settings.setLastDriveMode(CarConstants.MODE_ECO);
         settings.setTankCapacityL(60);
         settings.setTpmsUnit("psi");
         settings.setTpmsLowThresholdBar(1.8f);
@@ -89,8 +92,10 @@ public final class SettingsTests {
         settings.setTpmsPairingSource("quick");
         settings.setTpmsConfigVersion(1);
 
-        check(!settings.setDriveTargetMode(999), "非法目标模式应拒绝");
-        check(!settings.setDriveTargetMode(CarConstants.MODE_UNKNOWN), "未知模式应拒绝");
+        check(!settings.setLastDriveMode(999), "非法上次模式应拒绝");
+        check(!settings.setLastDriveMode(CarConstants.MODE_UNKNOWN), "未知模式应拒绝");
+        check(!settings.setTankCapacityL(39), "油箱容量低于 40L 应拒绝");
+        check(!settings.setTankCapacityL(81), "油箱容量高于 80L 应拒绝");
         check(!settings.setTankCapacityL(5), "油箱容量过小应拒绝");
         check(!settings.setTankCapacityL(200), "油箱容量过大应拒绝");
         check(!settings.setTpmsUnit("PSI"), "非法单位应拒绝");
@@ -102,7 +107,7 @@ public final class SettingsTests {
         check(!settings.setTpmsConfigVersion(-1), "负版本应拒绝");
         check(!settings.setPrefsVersion(-1), "负 prefs 版本应拒绝");
 
-        check(settings.getDriveTargetMode() == CarConstants.MODE_ECO, "旧目标模式应保留");
+        check(settings.getLastDriveMode() == CarConstants.MODE_ECO, "旧上次模式应保留");
         check(settings.getTankCapacityL() == 60, "旧容量应保留");
         check("psi".equals(settings.getTpmsUnit()), "旧单位应保留");
         check("AA:BB:CC:DD:EE:01".equals(settings.getTpmsMac(TpmsPosition.FL)),
@@ -117,7 +122,7 @@ public final class SettingsTests {
 
     private static void testInvalidStoredValuesFallBack() {
         FakeKeyValueStore store = new FakeKeyValueStore();
-        store.putRaw(AppPrefs.KEY_DRIVE_TARGET_MODE, Integer.valueOf(999));
+        store.putRaw(AppPrefs.KEY_LAST_DRIVE_MODE, Integer.valueOf(999));
         store.putRaw(AppPrefs.KEY_TANK_CAPACITY_L, Integer.valueOf(5));
         store.putRaw(AppPrefs.KEY_TPMS_UNIT, "kg");
         store.putRaw(AppPrefs.KEY_TPMS_LOW_THRESHOLD_BAR, Float.valueOf(-1f));
@@ -127,9 +132,9 @@ public final class SettingsTests {
         store.putRaw(AppPrefs.KEY_TPMS_CONFIG_VERSION, Integer.valueOf(-5));
         Settings settings = new Settings(store);
 
-        check(settings.getDriveTargetMode() == AppPrefs.DEFAULT_DRIVE_TARGET_MODE,
-                "非法目标应回退默认");
-        check(settings.getTankCapacityL() == 55, "非法容量应回退默认");
+        check(settings.getLastDriveMode() == AppPrefs.DEFAULT_LAST_DRIVE_MODE,
+                "非法上次模式应回退默认");
+        check(settings.getTankCapacityL() == 50, "非法容量应回退默认 50");
         check("bar".equals(settings.getTpmsUnit()), "非法单位应回退默认");
         check(Math.abs(settings.getTpmsLowThresholdBar() - 2.0f) < 0.001f,
                 "非法低压阈值应回退默认");
@@ -140,27 +145,33 @@ public final class SettingsTests {
         check(settings.getTpmsConfigVersion() == 0, "负配置版本应回退 0");
 
         FakeKeyValueStore wrongTypes = new FakeKeyValueStore();
-        wrongTypes.putRaw(AppPrefs.KEY_DRIVE_MEMORY_ENABLED, "true");
+        wrongTypes.putRaw(AppPrefs.KEY_RESTORE_LAST_DRIVE_MODE, "true");
         wrongTypes.putRaw(AppPrefs.KEY_TANK_CAPACITY_L, "60");
         wrongTypes.putRaw(AppPrefs.KEY_TPMS_UNIT, Integer.valueOf(1));
         Settings typed = new Settings(wrongTypes);
-        check(!typed.isDriveMemoryEnabled(), "类型不符应回退默认 false");
-        check(typed.getTankCapacityL() == 55, "类型不符应回退默认容量");
+        check(typed.isRestoreLastDriveMode(), "类型不符应回退默认 true");
+        check(typed.getTankCapacityL() == 50, "类型不符应回退默认容量 50");
         check("bar".equals(typed.getTpmsUnit()), "类型不符应回退默认单位");
+
+        FakeKeyValueStore legacy = new FakeKeyValueStore();
+        legacy.putRaw(AppPrefs.KEY_DRIVE_TARGET_MODE, Integer.valueOf(CarConstants.MODE_ECO));
+        Settings migrated = new Settings(legacy);
+        check(migrated.getLastDriveMode() == CarConstants.MODE_ECO,
+                "last_drive_mode 缺失时应回退旧 drive_target_mode");
     }
 
     private static void testDriveModeSettingsAdapter() {
         FakeKeyValueStore store = new FakeKeyValueStore();
         DriveModeSettings settings = new Settings(store);
-        settings.setMemoryEnabled(true);
-        settings.setTargetMode(CarConstants.MODE_ECO);
-        check(settings.isMemoryEnabled(), "DriveModeSettings 记忆开关应持久化");
-        check(settings.getTargetMode() == CarConstants.MODE_ECO, "DriveModeSettings 目标应持久化");
-        check(Boolean.TRUE.equals(store.values.get(AppPrefs.KEY_DRIVE_MEMORY_ENABLED)),
-                "应写入契约键 drive_memory_enabled");
+        settings.setRestoreEnabled(false);
+        settings.setLastMode(CarConstants.MODE_ECO);
+        check(!settings.isRestoreEnabled(), "DriveModeSettings 恢复开关应持久化");
+        check(settings.getLastMode() == CarConstants.MODE_ECO, "DriveModeSettings 上次模式应持久化");
+        check(Boolean.FALSE.equals(store.values.get(AppPrefs.KEY_RESTORE_LAST_DRIVE_MODE)),
+                "应写入契约键 restore_last_drive_mode");
         check(Integer.valueOf(CarConstants.MODE_ECO)
-                .equals(store.values.get(AppPrefs.KEY_DRIVE_TARGET_MODE)),
-                "应写入契约键 drive_target_mode");
+                .equals(store.values.get(AppPrefs.KEY_LAST_DRIVE_MODE)),
+                "应写入契约键 last_drive_mode");
     }
 
     private static void testApplyBindingsPartialOverwrite() {
@@ -227,15 +238,16 @@ public final class SettingsTests {
         FakeKeyValueStore store = new FakeKeyValueStore();
         store.throwOnGet = true;
         Settings settings = new Settings(store);
-        check(!settings.isDriveMemoryEnabled(), "读取异常应回退默认");
-        check(settings.getTankCapacityL() == 55, "读取异常应回退容量");
+        check(settings.isRestoreLastDriveMode(), "读取异常应回退默认 true");
+        check(settings.getTankCapacityL() == 50, "读取异常应回退容量 50");
+        check(settings.isTankCapacityOverride(), "读取异常应回退覆盖默认 true");
         check("bar".equals(settings.getTpmsUnit()), "读取异常应回退单位");
         check("".equals(settings.getTpmsMac(TpmsPosition.FL)), "读取异常应回退空 MAC");
 
         FakeKeyValueStore writeFail = new FakeKeyValueStore();
         writeFail.throwOnCommit = true;
         Settings failing = new Settings(writeFail);
-        check(!failing.setDriveMemoryEnabled(true), "提交异常应返回 false");
+        check(!failing.setRestoreLastDriveMode(true), "提交异常应返回 false");
         check(!failing.setTpmsMac(TpmsPosition.FL, "AA:BB:CC:DD:EE:01"), "提交异常应返回 false");
     }
 

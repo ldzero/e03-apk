@@ -59,6 +59,7 @@ python --version
 | 本机 tools 不在仓库内 | 实际位于 `D:\E03-APK-DevKit\tools`；仓库内用目录 junction `E03-APK-DevKit/tools` 指向它（已 gitignore），`env.sh` 相对路径即可生效 |
 | Git Bash 不在 PATH | 直接调用 `D:\Program Files\Git\bin\bash.exe -lc '...'` |
 | `adb devices` 为空 | 检查 USB 调试、车机授权、驱动 |
+| 车机重启后 ADB 调试自动关闭（ADB 无法常驻） | 日志 `dmesg.txt:858` 显示 init 启动把 `persist.sys.usb.config` 从 `adb` 覆盖为 `host`，普通 APK 无法保证常驻，且红线不允许 root/改系统分区（I-014）。每次重启后需人工重新打开 ADB 调试；下次在线可尝试 `adb shell settings put global adb_enabled 1` 后 `adb reboot` 验证，若仍被覆盖则记录为平台限制 |
 
 ## 5. 构建与签名
 

@@ -15,9 +15,26 @@ public final class CarRepositoryTests {
 
     public static void run() throws Exception {
         testPollAndValidation();
+        testSpeedKmhNoConversion();
         testModeCallbackDelayedVerify();
         testDisconnectKeepsLastValues();
-        System.out.println("CarRepositoryTests: 3 cases passed");
+        System.out.println("CarRepositoryTests: 4 cases passed");
+    }
+
+    /** 车速口径回归（ADR-0009）：1048832 原始值即 km/h，直接使用，禁止乘 3.6。 */
+    private static void testSpeedKmhNoConversion() throws Exception {
+        MutableClock clock = new MutableClock(1000L);
+        FakeGateway gateway = new FakeGateway();
+        gateway.functions.put(CarConstants.FUNC_DRIVE_MODE, CarConstants.MODE_ECO);
+        gateway.sensors.put(CarConstants.SENSOR_CAR_SPEED, 40f);
+        CarRepository repo = new CarRepository(gateway, clock, 3600000L, 40L);
+        repo.start();
+        Thread.sleep(80L);
+        repo.refreshOnce();
+        VehicleSnapshot s = repo.getSnapshot();
+        check(Math.abs(s.speedKph - 40f) < 0.001f, "raw 40 km/h 应原样保留，不得乘 3.6");
+        check(s.speedKph < 125f, "raw 40 不得被误判为无效");
+        repo.stop();
     }
 
     private static void testPollAndValidation() throws Exception {

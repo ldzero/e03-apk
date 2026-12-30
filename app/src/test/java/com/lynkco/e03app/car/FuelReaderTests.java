@@ -8,37 +8,42 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-/** S1-3 油量/容量/续航 L2 测试（纯 JVM）。 */
+/** S1-3/S2-9 油量/容量/续航 L2 测试（纯 JVM）。 */
 public final class FuelReaderTests {
     private FuelReaderTests() {
     }
 
     public static void run() throws Exception {
         testUnitConverter();
-        testFuelAndCapacity();
+        testFuelAndCapacityDefaultOverride();
+        testCalibrationOverrideToggle();
         testRangeZeroAndFallbackCapacity();
         testFailureKeepsLastValid();
-        System.out.println("FuelReaderTests: 4 cases passed");
+        System.out.println("FuelReaderTests: 5 cases passed");
     }
 
     private static void testUnitConverter() {
         check(Math.abs(UnitConverter.mLToL(22000f) - 22f) < 0.001f, "22000mL 应为 22L");
         check(Float.isNaN(UnitConverter.mLToL(-1f)), "负油量应为 NaN");
-        check(Math.abs(UnitConverter.resolveTankCapacityL(55000f, 60f) - 55f) < 0.001f,
-                "ICarInfo 55000mL 应优先为 55L");
-        check(Math.abs(UnitConverter.resolveTankCapacityL(null, 60f) - 60f) < 0.001f,
-                "容量不可用应使用配置值");
-        check(Math.abs(UnitConverter.resolveTankCapacityL(null, 0f) - 55f) < 0.001f,
-                "配置非法应兜底 55L");
-        check(Math.abs(UnitConverter.computeFuelPercent(22f, 55f) - 40f) < 0.001f,
-                "22/55 应为 40%");
+        check(Math.abs(UnitConverter.resolveTankCapacityL(55000f, 50f, true) - 50f) < 0.001f,
+                "覆盖开时标定值 50L 应优先于 ICarInfo 55L");
+        check(Math.abs(UnitConverter.resolveTankCapacityL(55000f, 60f, true) - 60f) < 0.001f,
+                "覆盖开时标定值 60L 应优先");
+        check(Math.abs(UnitConverter.resolveTankCapacityL(55000f, 50f, false) - 55f) < 0.001f,
+                "覆盖关时 ICarInfo 55000mL 应为 55L");
+        check(Math.abs(UnitConverter.resolveTankCapacityL(null, 50f, false) - 50f) < 0.001f,
+                "ICarInfo 不可用应回退标定值");
+        check(Math.abs(UnitConverter.resolveTankCapacityL(null, 0f, true) - 50f) < 0.001f,
+                "标定非法应兜底 50L");
+        check(Math.abs(UnitConverter.computeFuelPercent(22f, 50f) - 44f) < 0.001f,
+                "22/50 应为 44%");
         check(UnitConverter.normalizeRangeKm(431f, 22f) == 431, "431km 应保留");
         check(UnitConverter.normalizeRangeKm(0f, 22f) == -1, "油量>5L 且续航0应为不可用");
         check(UnitConverter.normalizeRangeKm(0f, 2f) == 0, "低油量续航0可显示0");
         check(UnitConverter.normalizeRangeKm(-5f, 22f) == -1, "负续航应为不可用");
     }
 
-    private static void testFuelAndCapacity() {
+    private static void testFuelAndCapacityDefaultOverride() {
         MutableClock clock = new MutableClock(1000L);
         FakeGateway gateway = new FakeGateway();
         gateway.sensors.put(CarConstants.SENSOR_FUEL_LEVEL, 22000f);
@@ -48,12 +53,37 @@ public final class FuelReaderTests {
         FuelReader reader = new FuelReader(gateway, clock);
         FuelReader.Reading r = reader.refresh();
         check(Math.abs(r.fuelL - 22f) < 0.001f, "油量应为 22.0L");
-        check(Math.abs(r.tankCapacityL - 55f) < 0.001f, "容量应为 55L");
-        check(Math.abs(r.fuelPercent - 40f) < 0.001f, "油量百分比应为 40%");
+        check(Math.abs(r.tankCapacityL - 50f) < 0.001f, "默认标定 50L 应覆盖 ICarInfo 55L");
+        check(Math.abs(r.fuelPercent - 44f) < 0.001f, "油量百分比应为 44%");
         check(r.rangeKm == 431, "续航应为 431km");
         check(Math.abs(r.odometerKm - 25976f) < 0.001f, "总里程应为 25976");
         check(r.updatedAtMs == 1000L && r.fuelUpdatedAtMs == 1000L, "时间戳应使用注入时钟");
         check(r.error == null, "正常读取不应有错误");
+    }
+
+    private static void testCalibrationOverrideToggle() {
+        MutableClock clock = new MutableClock(1500L);
+        FakeGateway gateway = new FakeGateway();
+        gateway.sensors.put(CarConstants.SENSOR_FUEL_LEVEL, 22000f);
+        gateway.carInfo.put(CarConstants.INFO_FUEL_CAPACITY, 55000f);
+        FuelReader reader = new FuelReader(gateway, clock, 50f, true);
+        FuelReader.Reading r = reader.refresh();
+        check(Math.abs(r.tankCapacityL - 50f) < 0.001f, "覆盖开：应为 50L");
+
+        reader.setTankConfig(50f, false);
+        r = reader.refresh();
+        check(Math.abs(r.tankCapacityL - 55f) < 0.001f, "关闭覆盖：应回退 ICarInfo 55L");
+        check(Math.abs(r.fuelPercent - 40f) < 0.001f, "关闭覆盖：22/55 应为 40%");
+
+        reader.setTankConfig(45f, true);
+        r = reader.refresh();
+        check(Math.abs(r.tankCapacityL - 45f) < 0.001f, "修改标定为 45L 应生效");
+        check(Math.abs(r.fuelPercent - 48.89f) < 0.05f, "22/45 应约 48.9%");
+
+        gateway.carInfo.remove(CarConstants.INFO_FUEL_CAPACITY);
+        reader.setTankConfig(45f, false);
+        r = reader.refresh();
+        check(Math.abs(r.tankCapacityL - 45f) < 0.001f, "关闭覆盖且 ICarInfo 缺失应回退标定值");
     }
 
     private static void testRangeZeroAndFallbackCapacity() {
@@ -61,10 +91,10 @@ public final class FuelReaderTests {
         FakeGateway gateway = new FakeGateway();
         gateway.sensors.put(CarConstants.SENSOR_FUEL_LEVEL, 22000f);
         gateway.sensors.put(CarConstants.SENSOR_ENDURANCE, 0f);
-        FuelReader reader = new FuelReader(gateway, clock, 60f);
+        FuelReader reader = new FuelReader(gateway, clock, 60f, false);
         FuelReader.Reading r = reader.refresh();
         check(r.rangeKm == -1, "油量>5L 时续航 0 应为不可用 -1");
-        check(Math.abs(r.tankCapacityL - 60f) < 0.001f, "容量缺失应使用配置 60L");
+        check(Math.abs(r.tankCapacityL - 60f) < 0.001f, "关闭覆盖且容量缺失应使用标定 60L");
         check(Math.abs(r.fuelPercent - 36.666f) < 0.1f, "22/60 应约 36.7%");
 
         gateway.sensors.put(CarConstants.SENSOR_FUEL_LEVEL, 2000f);

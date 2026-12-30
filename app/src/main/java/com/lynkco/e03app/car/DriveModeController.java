@@ -6,9 +6,15 @@ public interface DriveModeController {
 
     boolean requestApply(int mode);
 
+    void onStartup();
+
     void evaluate(String trigger);
 
-    void setMemoryEnabled(boolean enabled);
+    void onStartupWindowEnd();
 
-    void setTargetMode(int mode);
+    void onModeObserved(int mode);
+
+    void setRestoreEnabled(boolean enabled);
+
+    boolean isStartupPending();
 }
