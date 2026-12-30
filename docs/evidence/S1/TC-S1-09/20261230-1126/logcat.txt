@@ -1,0 +1,26 @@
+12-30 11:34:56.892 I/E03/UI  ( 7994): 手动启动核心服务
+12-30 11:34:57.196 I/E03/CAR ( 7994): CarRepository start poll=500ms
+12-30 11:34:57.196 I/E03/UI  ( 7994): 核心服务运行，启动车控只读数据源
+12-30 11:34:57.196 I/E03/CAR ( 7994): 尝试连接 AdaptAPI
+12-30 11:34:57.197 I/E03/CAR ( 7994): Car.create() = com.ecarx.xui.adaptapi.Car.CarImpl
+12-30 11:34:57.197 I/E03/CAR ( 7994): 连接回调 onConnected
+12-30 11:34:57.198 I/E03/CAR ( 7994): registerConnectWatcher 成功
+12-30 11:34:57.198 W/E03/CAR ( 7994): 车控未连接，标记数据不可用
+12-30 11:34:57.199 I/E03/CAR ( 7994): registerFunctionValueWatcher 成功
+12-30 11:34:57.199 I/E03/CAR ( 7994): 车控连接成功 fn=CarFunctionImpl sensor=SensorImpl carInfo=CarInfo
+12-30 11:34:57.701 I/E03/CAR ( 7994): 车控已连接
+12-30 11:35:25.230 I/E03/UI  ( 7994): 手动停止核心服务
+12-30 11:35:25.378 I/E03/CAR ( 7994): AdaptApiClient disconnect
+12-30 11:35:25.378 I/E03/CAR ( 7994): CarRepository stop
+12-30 11:35:25.379 I/E03/UI  ( 7994): 核心服务停止，停止车控数据源
+12-30 11:35:30.133 I/E03/UI  ( 7994): 手动启动核心服务
+12-30 11:35:30.422 I/E03/CAR ( 7994): 尝试连接 AdaptAPI
+12-30 11:35:30.422 I/E03/CAR ( 7994): CarRepository start poll=500ms
+12-30 11:35:30.423 I/E03/UI  ( 7994): 核心服务运行，启动车控只读数据源
+12-30 11:35:30.423 W/E03/CAR ( 7994): 车控未连接，标记数据不可用
+12-30 11:35:30.423 I/E03/CAR ( 7994): Car.create() = com.ecarx.xui.adaptapi.Car.CarImpl
+12-30 11:35:30.423 I/E03/CAR ( 7994): 连接回调 onConnected
+12-30 11:35:30.423 I/E03/CAR ( 7994): registerConnectWatcher 成功
+12-30 11:35:30.425 I/E03/CAR ( 7994): registerFunctionValueWatcher 成功
+12-30 11:35:30.425 I/E03/CAR ( 7994): 车控连接成功 fn=CarFunctionImpl sensor=SensorImpl carInfo=CarInfo
+12-30 11:35:30.925 I/E03/CAR ( 7994): 车控已连接

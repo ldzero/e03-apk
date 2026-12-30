@@ -2,15 +2,15 @@
 
 > 一次只做一个任务。任务卡在 `docs/tasks/Sx.md`，验收用例在 `docs/testcases/Sx.md`。
 > 状态：`TODO` / `DOING` / `BLOCKED` / `DONE`
-> 最后更新：2026-12-30
+> 最后更新：2026-12-30（S0/S1 实机验收完成并打 Tag；S2 逻辑侧完成，待 UI/服务接入）
 
 ## 1. 阶段总览
 
 | 阶段 | 内容 | 卡片 | 测试 | 状态 |
 |---|---|---|---|---|
-| S0 | 工程骨架、构建、日志、服务空壳、静态主界面 | [tasks/S0.md](tasks/S0.md) | [testcases/S0.md](testcases/S0.md) | TODO |
-| S1 | 主界面只读：车控、模式/ISS、油量/续航、权限引导 | [tasks/S1.md](tasks/S1.md) | [testcases/S1.md](testcases/S1.md) | TODO |
-| S2 | 主界面控制：模式记忆、ISS 守护、快速/手动配对 | [tasks/S2.md](tasks/S2.md) | [testcases/S2.md](testcases/S2.md) | DOING |
+| S0 | 工程骨架、构建、日志、服务空壳、静态主界面 | [tasks/S0.md](tasks/S0.md) | [testcases/S0.md](testcases/S0.md) | DONE（Tag `v0.1.0`；TC-S0-04 L3 导出待 UI 入口） |
+| S1 | 主界面只读：车控、模式/ISS、油量/续航、权限引导 | [tasks/S1.md](tasks/S1.md) | [testcases/S1.md](testcases/S1.md) | DONE（Tag `v0.2.0`；TC-S1-02 真断线豁免待人工） |
+| S2 | 主界面控制：模式记忆、ISS 守护、快速/手动配对 | [tasks/S2.md](tasks/S2.md) | [testcases/S2.md](testcases/S2.md) | DOING（逻辑 L2 完成；UI/服务接入与 L3/L4 待做） |
 | S3 | 1×2 桌面小工具 | [tasks/S3.md](tasks/S3.md) | [testcases/S3.md](testcases/S3.md) | DOING |
 | S4 | TPMS 真实协议闭环（低功耗策略待测试后补充） | 阶段启动时按模板细化 | [testcases/S4.md](testcases/S4.md) | TODO |
 | S5 | 自启动、保活、全量验收、发布 | 阶段启动时按模板细化 | [testcases/S5.md](testcases/S5.md) | TODO |
@@ -24,8 +24,8 @@
 | S0-3 | `AppLog` / `FileLog` 日志 | S0-1 | DONE | [S0.md#s0-3](tasks/S0.md#s0-3) |
 | S0-4 | `NotificationHelper` + `CoreService` 空壳 | S0-2/S0-3 | DONE | [S0.md#s0-4](tasks/S0.md#s0-4) |
 | S0-5 | 主界面静态骨架（1280×720） | S0-1 | DONE | [S0.md#s0-5](tasks/S0.md#s0-5) |
-| S0-6 | 真机安装、启动、卸载验证 | S0-2~S0-5 | TODO | [S0.md#s0-6](tasks/S0.md#s0-6) |
-| S0-7 | Git 基线 Tag `v0.1.0` | S0-6 | TODO | [S0.md#s0-7](tasks/S0.md#s0-7) |
+| S0-6 | 真机安装、启动、卸载验证 | S0-2~S0-5 | DONE（2026-12-30 真机；TC-S0-04 导出 BLOCKED） | [S0.md#s0-6](tasks/S0.md#s0-6) |
+| S0-7 | Git 基线 Tag `v0.1.0` | S0-6 | DONE（Tag `v0.1.0`） | [S0.md#s0-7](tasks/S0.md#s0-7) |
 
 ## 3. S1 任务清单
 
@@ -37,7 +37,7 @@
 | S1-4 | 主界面状态绑定 | S1-2/S1-3 | DONE | [S1.md#s1-4](tasks/S1.md#s1-4) |
 | S1-5 | `PermissionGuide` 权限引导 | S0-5 | DONE | [S1.md#s1-5](tasks/S1.md#s1-5) |
 | S1-6 | 过期/空态/未连接降级 | S1-4 | DONE | [S1.md#s1-6](tasks/S1.md#s1-6) |
-| S1-7 | 真机只读验收 + Tag `v0.2.0` | S1-1~S1-6 | TODO | [S1.md#s1-7](tasks/S1.md#s1-7) |
+| S1-7 | 真机只读验收 + Tag `v0.2.0` | S1-1~S1-6 | DONE（2026-12-30 真机；Tag `v0.2.0`；TC-S1-02 真断线豁免待人工） | [S1.md#s1-7](tasks/S1.md#s1-7) |
 
 ## 4. S2–S5 任务清单
 
@@ -47,8 +47,8 @@
 
 | ID | 任务 | 依赖 | 状态 |
 |---|---|---|---|
-| S2-1 | `DriveModeGuard` 校验/写入/回读/限次 | S1-7 | DONE（L2 通过，L3/L4 待设备） |
-| S2-2 | `IssGuard` 窗口/冷却/限次 | S1-7 | DONE（L2 通过，L3/L4 待设备） |
+| S2-1 | `DriveModeGuard` 校验/写入/回读/限次 | S1-7 | DONE（逻辑 L2 通过；UI/服务接入与 L3/L4 待 S2-3/设备） |
+| S2-2 | `IssGuard` 窗口/冷却/限次 | S1-7 | DONE（逻辑 L2 通过；UI/服务接入与 L3/L4 待 S2-3/设备） |
 | S2-3 | 写入审计与 UI 结果提示 | S2-1/S2-2 | TODO |
 | S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | DOING（`TpmsConfigImporter` + L2 完成；Controller/UI/L3/L4 待设备） |
 | S2-5 | 手动逐轮扫描配对向导 | S2-4 | TODO |

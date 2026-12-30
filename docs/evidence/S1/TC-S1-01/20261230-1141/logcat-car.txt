@@ -1,0 +1,194 @@
+12-30 11:41:14.131 I/E03/UI  (13085): 主界面启动核心服务
+12-30 11:41:14.139 I/E03/CAR (13085): 尝试连接 AdaptAPI
+12-30 11:41:14.139 I/E03/CAR (13085): CarRepository start poll=500ms
+12-30 11:41:14.139 I/E03/UI  (13085): 核心服务运行，启动车控只读数据源
+12-30 11:41:14.140 W/E03/CAR (13085): 车控未连接，标记数据不可用
+12-30 11:41:14.154 I/E03/CORE(13085): CoreService onCreate
+12-30 11:41:14.171 I/E03/CORE(13085): CoreService started in foreground
+12-30 11:41:14.200 I/E03/CAR (13085): Car.create() = com.ecarx.xui.adaptapi.Car.CarImpl
+12-30 11:41:14.202 I/E03/CAR (13085): 连接回调 onConnected
+12-30 11:41:14.202 I/E03/CAR (13085): registerConnectWatcher 成功
+12-30 11:41:14.204 I/E03/CAR (13085): registerFunctionValueWatcher 成功
+12-30 11:41:14.205 I/E03/CAR (13085): 车控连接成功 fn=CarFunctionImpl sensor=SensorImpl carInfo=CarInfo
+12-30 11:41:14.440 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537526528 zone=1 value=537526529
+12-30 11:41:14.441 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537068032 zone=1 value=0
+12-30 11:41:14.444 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537657856 zone=1 value=1
+12-30 11:41:14.445 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537920512 zone=1 value=537920513
+12-30 11:41:14.445 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537920768 zone=1 value=537920769
+12-30 11:41:14.446 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537921024 zone=1 value=1
+12-30 11:41:14.446 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537461248 zone=1 value=1
+12-30 11:41:14.447 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537461504 zone=1 value=0
+12-30 11:41:14.448 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537460992 zone=1 value=537460994
+12-30 11:41:14.448 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537921280 zone=1 value=1
+12-30 11:41:14.449 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537921536 zone=1 value=0
+12-30 11:41:14.449 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537002240 zone=1 value=0
+12-30 11:41:14.449 I/E03/CAR (13085): ISS 回调 zone=1 value=0
+12-30 11:41:14.457 I/E03/CAR (13085): 车控已连接
+12-30 11:41:14.457 I/E03/CAR (13085): 模式 变更: -1 -> 570491138
+12-30 11:41:14.457 I/E03/CAR (13085): ISS 变更: -1 -> 0
+12-30 11:41:14.458 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537657600 zone=1 value=0
+12-30 11:41:14.458 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537527808 zone=1 value=0
+12-30 11:41:14.459 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537528064 zone=1 value=537528065
+12-30 11:41:14.460 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537133568 zone=1 value=537133570
+12-30 11:41:14.460 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537134080 zone=1 value=0
+12-30 11:41:14.460 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537134336 zone=1 value=1
+12-30 11:41:14.461 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537133824 zone=1 value=537133825
+12-30 11:41:14.461 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537135104 zone=1 value=1
+12-30 11:41:14.463 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537133312 zone=1 value=1
+12-30 11:41:14.463 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537135616 zone=1 value=0
+12-30 11:41:14.464 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537135360 zone=1 value=1
+12-30 11:41:14.464 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537134848 zone=1 value=537134849
+12-30 11:41:14.465 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537920256 zone=1 value=0
+12-30 11:41:14.465 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537919744 zone=1 value=1
+12-30 11:41:14.466 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537920000 zone=1 value=1
+12-30 11:41:14.466 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537264384 zone=1 value=1
+12-30 11:41:14.467 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537002752 zone=1 value=0
+12-30 11:41:14.468 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537395456 zone=1 value=1
+12-30 11:41:14.471 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570556672 zone=1 value=0
+12-30 11:41:14.472 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537526784 zone=1 value=537526793
+12-30 11:41:14.472 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537528576 zone=1 value=-5066062
+12-30 11:41:14.473 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=0
+12-30 11:41:14.473 I/E03/CAR (13085): 模式回调 zone=1 value=0
+12-30 11:41:14.473 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=1
+12-30 11:41:14.474 I/E03/CAR (13085): 模式回调 zone=1 value=1
+12-30 11:41:14.474 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=0
+12-30 11:41:14.474 I/E03/CAR (13085): 模式回调 zone=1 value=0
+12-30 11:41:14.475 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=0
+12-30 11:41:14.475 I/E03/CAR (13085): 模式回调 zone=1 value=0
+12-30 11:41:14.475 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=0
+12-30 11:41:14.476 I/E03/CAR (13085): 模式回调 zone=1 value=0
+12-30 11:41:14.476 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=0
+12-30 11:41:14.477 I/E03/CAR (13085): 模式回调 zone=1 value=0
+12-30 11:41:14.477 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=0
+12-30 11:41:14.477 I/E03/CAR (13085): 模式回调 zone=1 value=0
+12-30 11:41:14.478 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=0
+12-30 11:41:14.478 I/E03/CAR (13085): 模式回调 zone=1 value=0
+12-30 11:41:14.479 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=0
+12-30 11:41:14.479 I/E03/CAR (13085): 模式回调 zone=1 value=0
+12-30 11:41:14.480 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=570491137
+12-30 11:41:14.480 I/E03/CAR (13085): 模式回调 zone=1 value=570491137
+12-30 11:41:14.480 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570491136 zone=1 value=0
+12-30 11:41:14.480 I/E03/CAR (13085): 模式回调 zone=1 value=0
+12-30 11:41:14.481 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570622208 zone=1 value=570622210
+12-30 11:41:14.483 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537331712 zone=1 value=537331714
+12-30 11:41:14.483 D/E03/CAR (13085): 回调 onFunctionValueChanged func=570624512 zone=1 value=0
+12-30 11:41:14.488 D/E03/CAR (13085): 回调 onFunctionValueChanged func=553844992 zone=1 value=1
+12-30 11:41:14.489 D/E03/CAR (13085): 回调 onFunctionValueChanged func=553845504 zone=4 value=553844993
+12-30 11:41:14.489 D/E03/CAR (13085): 回调 onFunctionValueChanged func=553845504 zone=8 value=553844993
+12-30 11:41:14.490 D/E03/CAR (13085): 回调 onFunctionValueChanged func=553845760 zone=4 value=553844993
+12-30 11:41:14.490 D/E03/CAR (13085): 回调 onFunctionValueChanged func=553779456 zone=536870912 value=553844993
+12-30 11:41:14.492 D/E03/CAR (13085): 回调 onFunctionValueChanged func=553845504 zone=16 value=0
+12-30 11:41:14.492 D/E03/CAR (13085): 回调 onFunctionValueChanged func=553845504 zone=32 value=0
+12-30 11:41:14.493 D/E03/CAR (13085): 回调 onFunctionValueChanged func=553845504 zone=256 value=0
+12-30 11:41:14.493 D/E03/CAR (13085): 回调 onFunctionValueChanged func=553845504 zone=512 value=0
+12-30 11:41:14.494 D/E03/CAR (13085): 回调 onFunctionValueChanged func=620823552 zone=1 value=620823553
+12-30 11:41:14.495 D/E03/CAR (13085): 回调 onFunctionValueChanged func=538904576 zone=1 value=0
+12-30 11:41:14.495 D/E03/CAR (13085): 回调 onFunctionValueChanged func=538051072 zone=1 value=538051074
+12-30 11:41:14.496 D/E03/CAR (13085): 回调 onFunctionValueChanged func=538050816 zone=1 value=1
+12-30 11:41:14.496 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537330432 zone=1 value=0
+12-30 11:41:14.497 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537330688 zone=1 value=0
+12-30 11:41:14.497 D/E03/CAR (13085): 回调 onFunctionValueChanged func=538771712 zone=1 value=1
+12-30 11:41:14.498 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537329920 zone=1 value=0
+12-30 11:41:14.498 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537330176 zone=1 value=537330177
+12-30 11:41:14.498 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587530496 zone=1 value=0
+12-30 11:41:14.499 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587530752 zone=1 value=0
+12-30 11:41:14.499 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587531008 zone=1 value=0
+12-30 11:41:14.500 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587531264 zone=1 value=0
+12-30 11:41:14.500 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537592064 zone=1 value=1
+12-30 11:41:14.501 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537592320 zone=1 value=1
+12-30 11:41:14.501 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537788672 zone=1 value=1
+12-30 11:41:14.502 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537002496 zone=1 value=1
+12-30 11:41:14.504 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268632576 zone=1 value=0
+12-30 11:41:14.505 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268567040 zone=1 value=268567042
+12-30 11:41:14.505 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268501760 zone=1 value=0
+12-30 11:41:14.506 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268501504 zone=1 value=0
+12-30 11:41:14.506 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268632320 zone=1 value=268632322
+12-30 11:41:14.507 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268894464 zone=1 value=268894472
+12-30 11:41:14.507 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268502016 zone=1 value=0
+12-30 11:41:14.508 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268566784 zone=1 value=0
+12-30 11:41:14.508 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268828928 zone=1 value=50
+12-30 11:41:14.508 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268828928 zone=4 value=50
+12-30 11:41:14.509 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268698112 zone=1 value=0
+12-30 11:41:14.509 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268697856 zone=1 value=0
+12-30 11:41:14.510 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268698368 zone=1 value=0
+12-30 11:41:14.511 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268829952 zone=1 value=1
+12-30 11:41:14.511 D/E03/CAR (13085): 回调 onFunctionValueChanged func=269484800 zone=1 value=269484801
+12-30 11:41:14.511 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268502272 zone=1 value=268502274
+12-30 11:41:14.512 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268960000 zone=1 value=0
+12-30 11:41:14.513 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268764416 zone=1 value=0
+12-30 11:41:14.514 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268764416 zone=4 value=0
+12-30 11:41:14.515 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268764672 zone=1 value=268764675
+12-30 11:41:14.516 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268764672 zone=4 value=268764675
+12-30 11:41:14.516 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268763648 zone=1 value=0
+12-30 11:41:14.519 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268763648 zone=4 value=0
+12-30 11:41:14.520 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268763904 zone=1 value=0
+12-30 11:41:14.521 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268764160 zone=1 value=268764161
+12-30 11:41:14.521 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268763392 zone=1 value=0
+12-30 11:41:14.522 D/E03/CAR (13085): 回调 onFunctionValueChanged func=269091072 zone=1 value=0
+12-30 11:41:14.523 D/E03/CAR (13085): 回调 onFunctionValueChanged func=269091328 zone=1 value=0
+12-30 11:41:14.523 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268960256 zone=1 value=1
+12-30 11:41:14.524 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268894464 zone=1 value=268894466
+12-30 11:41:14.525 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268698880 zone=1 value=0
+12-30 11:41:14.525 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268698624 zone=1 value=0
+12-30 11:41:14.526 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268501248 zone=1 value=0
+12-30 11:41:14.526 D/E03/CAR (13085): 回调 onFunctionValueChanged func=268566784 zone=1 value=0
+12-30 11:41:14.528 D/E03/CAR (13085): 回调 onFunctionValueChanged func=604111104 zone=1 value=0
+12-30 11:41:14.528 D/E03/CAR (13085): 回调 onFunctionValueChanged func=604111360 zone=1 value=0
+12-30 11:41:14.529 D/E03/CAR (13085): 回调 onFunctionValueChanged func=604045568 zone=1 value=0
+12-30 11:41:14.529 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537003008 zone=1 value=0
+12-30 11:41:14.530 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587464960 zone=1 value=0
+12-30 11:41:14.530 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537723392 zone=1 value=537723394
+12-30 11:41:14.530 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587268608 zone=1 value=0
+12-30 11:41:14.532 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587401216 zone=1 value=1
+12-30 11:41:14.533 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587401472 zone=1 value=0
+12-30 11:41:14.533 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587401728 zone=1 value=1
+12-30 11:41:14.536 D/E03/CAR (13085): 回调 onFunctionValueChanged func=537723136 zone=1 value=1
+12-30 11:41:14.537 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587269120 zone=1 value=1
+12-30 11:41:14.538 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587404032 zone=1 value=587404033
+12-30 11:41:14.539 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587404032 zone=1 value=587404033
+12-30 11:41:14.540 D/E03/CAR (13085): 回调 onFunctionValueChanged func=587400448 zone=1 value=587400450
+12-30 11:41:14.540 D/E03/CAR (13085): 回调 onFunctionValueChanged func=538181888 zone=1 value=0
+12-30 11:41:14.556 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:14.557 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:14.558 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:14.560 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:14.561 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:14.562 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:14.563 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:14.564 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:14.564 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:14.565 I/E03/CAR (13085): 模式复核 callback=570491137 verified=570491138 final=570491138
+12-30 11:41:14.566 I/E03/CAR (13085): 模式复核 callback=-1 verified=570491138 final=570491138
+12-30 11:41:15.138 I/E03/CAR (13085): 油箱容量=55.0L
+12-30 11:41:15.140 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:16.142 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:17.144 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:18.147 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:19.149 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:20.152 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:21.155 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:22.157 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:23.160 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:24.162 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:25.164 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:26.167 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:27.170 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:28.172 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:29.174 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:30.176 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:31.178 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:32.184 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:33.186 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:34.188 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:35.190 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:36.195 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:37.197 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:38.199 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:39.206 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:40.208 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:41.210 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:42.212 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:43.214 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:43.418 I/AndroidRuntime(13147): VM exiting with result code 0, cleanup skipped.
+12-30 11:41:44.216 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理
+12-30 11:41:45.219 W/E03/CAR (13085): 续航原始值为 0 且油量=22.0L，按不可用处理

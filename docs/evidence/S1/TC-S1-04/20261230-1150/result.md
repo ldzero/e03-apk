@@ -1,0 +1,22 @@
+# TC-S1-04 ISS 读取
+
+- 结果：PASS（真机开关切换与 UI 更新通过；非法值显示“未知”由 `CarRepository.normalizeIss` + 绑定逻辑覆盖，真机无法注入非法值）
+- 执行者：人（车机端开关 ISS）+ AI（L3 抓日志/截图）
+- 时间：2026-12-30 11:50（车机时间）
+- 构建：versionName 0.1.0；`4b529b4` + 工作区 ISS 展示修复（I-012，新增“启停 开/关/未知”行）
+- 设备：领克 E03（Android 10 / API 29），驻车、通电，车速 0 km/h
+- 前置：车控已连接；切换前界面显示 `启停 开`（模式切换联动开启，见 `shots/iss-on-after-mode-switch.png`）
+- 步骤：车机上依次切换自动启停 关 → 开 → 关（每步间隔约 7 秒），本应用保持前台，抓取日志与界面
+- 期望：2.5s 内 UI 更新；非法值显示未知
+- 实际（日志见 `logcat-iss.txt`）：
+  - 11:50:17.606 `ISS 回调 zone=1 value=0` → 11:50:17.611 `ISS 变更: 1 -> 0`（+5ms）
+  - 11:50:30.546 `ISS 回调 zone=1 value=1` → 11:50:30.554 `ISS 变更: 0 -> 1`（+8ms）
+  - 11:50:37.986 `ISS 回调 zone=1 value=0` → 11:50:37.998 `ISS 变更: 1 -> 0`（+12ms）
+  - 回调 → 快照更新 <15ms，UI 500ms tick 内刷新，满足 2.5s 阈值
+  - 结束时界面显示 `启停 关`（`shots/iss-off-after-toggle.png`），与日志一致
+  - 全程无崩溃、无 ANR
+- 证据文件：`logcat-iss.txt`、`shots/iss-on-after-mode-switch.png`、`shots/iss-off-before.png`、`shots/iss-off-after-toggle.png`、`ui-before.txt`
+- 备注：
+  - 测试包为 `4b529b4` + 工作区 ISS 展示修复；修复提交 `2dcf586` 后重建 `dist/e03-app-0.1.0-2dcf586.apk`（md5 `da1d8ec92e7cf856e04c10f97512688e`）verify PASS，内容等价
+  - 本轮发现并修复缺陷 I-012：S1-4 原先未绑定 ISS 展示（`card_drive_mode.xml` 缺“启停”行）；修复后新增 `iss_current_value` 行，`MainViewBinder` 绑定 `snapshot.iss` 显示 开/关/未知，未知/非实时灰色
+  - 关闭时显示“关”，开启时显示“开”（绿色），与 SDD 5.1.2 / SRS FR-05 一致

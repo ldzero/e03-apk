@@ -1,0 +1,7 @@
+Starting: Intent { cmp=com.lynkco.e03app/.MainActivity }
+Status: ok
+LaunchState: COLD
+Activity: com.lynkco.e03app/.MainActivity
+TotalTime: 477
+WaitTime: 478
+Complete

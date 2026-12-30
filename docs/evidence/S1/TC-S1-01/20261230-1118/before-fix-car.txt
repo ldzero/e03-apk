@@ -1,0 +1,25 @@
+12-30 11:19:14.218 I/E03/UI  ( 6913): 主界面启动核心服务
+12-30 11:19:14.225 I/E03/CAR ( 6913): 尝试连接 AdaptAPI
+12-30 11:19:14.225 I/E03/CAR ( 6913): CarRepository start poll=500ms
+12-30 11:19:14.226 I/E03/UI  ( 6913): 核心服务运行，启动车控只读数据源
+12-30 11:19:14.226 W/E03/CAR ( 6913): 车控未连接，标记数据不可用
+12-30 11:19:14.227 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare() | RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()
+12-30 11:19:14.227 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()，1000ms 后重试
+12-30 11:19:14.240 I/E03/CORE( 6913): CoreService onCreate
+12-30 11:19:14.257 I/E03/CORE( 6913): CoreService started in foreground
+12-30 11:19:15.227 I/E03/CAR ( 6913): 尝试连接 AdaptAPI
+12-30 11:19:15.228 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare() | RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()
+12-30 11:19:15.228 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()，2000ms 后重试
+12-30 11:19:17.228 I/E03/CAR ( 6913): 尝试连接 AdaptAPI
+12-30 11:19:17.229 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare() | RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()
+12-30 11:19:17.229 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()，4000ms 后重试
+12-30 11:19:21.229 I/E03/CAR ( 6913): 尝试连接 AdaptAPI
+12-30 11:19:21.230 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare() | RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()
+12-30 11:19:21.230 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()，8000ms 后重试
+12-30 11:19:29.231 I/E03/CAR ( 6913): 尝试连接 AdaptAPI
+12-30 11:19:29.231 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare() | RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()
+12-30 11:19:29.231 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()，16000ms 后重试
+12-30 11:19:43.320 I/AndroidRuntime( 6973): VM exiting with result code 0, cleanup skipped.
+12-30 11:19:45.232 I/E03/CAR ( 6913): 尝试连接 AdaptAPI
+12-30 11:19:45.232 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare() | RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()
+12-30 11:19:45.232 W/E03/CAR ( 6913): 车控连接失败: RuntimeException: Can't create handler inside thread Thread[e03-car,5,main] that has not called Looper.prepare()，30000ms 后重试
