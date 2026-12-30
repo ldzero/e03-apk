@@ -61,6 +61,25 @@ adb pull /sdcard/Android/data/com.lynkco.e03app/files ./captures
 
 证据目录与命名见 `docs/evidence/README.md`。
 
+## 4.1 一次性真机验收采集（批量 L3）
+
+设备只在特定时机可用时，用一条命令跑完 S0/S1 的全部待补采集，避免多轮往返：
+
+```bash
+bash scripts/build.sh                                   # 先出 APK
+bash scripts/device-accept.sh                           # 默认取 dist/ 最新 APK
+bash scripts/device-accept.sh dist/e03-app-0.1.0.apk build/device-accept/run1 --keep
+E03_STALE_SECONDS=140 bash scripts/device-accept.sh     # 额外采集 120s 过期降级态
+```
+
+- 采集内容：环境基线、安装、启动、崩溃检查、前台服务与通知、车控只读日志、权限状态、日志导出、卸载与残留；
+- `--keep`：跳过卸载与残留检查，便于接着做人工 L4；
+- `E03_SETTLE_SECONDS`（默认 8）：启动/服务后的静置秒数；
+- `E03_STALE_SECONDS`（默认 0）：大于 0 时额外静置并截降级图，需人先在设备上停服务或断开车控；
+- 输出：`build/device-accept/<时间>/`，含 `summary.md`（步骤结果 + 用例映射）；
+- 脚本只采集，不判定 PASS/FAIL；审阅后按 `docs/evidence/README.md` 把文件归档到 `docs/evidence/Sx/TC-Sx-yy/<时间>/` 并写 `result.md`，未执行的用例标 `BLOCKED`。
+
+
 ## 5. 真机测试（L4，人工）
 
 前置：
