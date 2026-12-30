@@ -5,6 +5,7 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 
 import com.lynkco.e03app.core.CoreService;
@@ -41,6 +42,13 @@ public class TpmsWidgetProvider extends AppWidgetProvider {
         }
     }
 
+    /** 用户纵向调整高度（1×2 ↔ 1×1）后按新尺寸重渲染（只读缓存）。 */
+    @Override
+    public void onAppWidgetOptionsChanged(Context context, AppWidgetManager appWidgetManager,
+                                          int appWidgetId, Bundle newOptions) {
+        renderAll(context, appWidgetManager, new int[]{appWidgetId});
+    }
+
     @Override
     public void onEnabled(Context context) {
         try {
@@ -68,7 +76,8 @@ public class TpmsWidgetProvider extends AppWidgetProvider {
             Settings settings = new Settings(new SharedPrefsStore(context));
             String unit = settings.getTpmsUnit();
             for (int appWidgetId : appWidgetIds) {
-                RemoteViews views = WidgetRenderer.build(context, snapshot, now, unit);
+                boolean compact = WidgetRenderer.isCompact(context, appWidgetId);
+                RemoteViews views = WidgetRenderer.build(context, snapshot, now, unit, compact);
                 manager.updateAppWidget(appWidgetId, views);
             }
         } catch (RuntimeException e) {

@@ -1,8 +1,10 @@
 package com.lynkco.e03app.widget;
 
 import android.app.PendingIntent;
+import android.appwidget.AppWidgetManager;
 import android.content.Context;
 import android.content.Intent;
+import android.os.Bundle;
 import android.widget.RemoteViews;
 
 import com.lynkco.e03app.MainActivity;
@@ -11,6 +13,7 @@ import com.lynkco.e03app.data.TyreState;
 import com.lynkco.e03app.data.UnitConverter;
 import com.lynkco.e03app.data.WidgetSnapshot;
 import com.lynkco.e03app.data.WidgetStatusResolver;
+import com.lynkco.e03app.util.AppLog;
 
 import java.text.SimpleDateFormat;
 import java.util.Date;
@@ -38,6 +41,16 @@ public final class WidgetRenderer {
      */
     public static RemoteViews build(Context context, WidgetSnapshot snapshot, long nowMs,
                                     String unit) {
+        return build(context, snapshot, nowMs, unit, false);
+    }
+
+    /**
+     * 按槽位尺寸选择布局：
+     * compact=false → 1×2 满高（3:4，3 个竖向槽位）；
+     * compact=true → 1×1 半高（3:2，6 个半高槽位）。
+     */
+    public static RemoteViews build(Context context, WidgetSnapshot snapshot, long nowMs,
+                                    String unit, boolean compact) {
         WidgetSnapshot safe = snapshot == null ? WidgetSnapshot.empty() : snapshot;
         WidgetStatusResolver.State state = WidgetStatusResolver.resolve(safe, nowMs);
         boolean grey = WidgetStatusResolver.isGrey(state);
@@ -45,7 +58,8 @@ public final class WidgetRenderer {
         int statusColor = context.getColor(
                 state == WidgetStatusResolver.State.REALTIME ? R.color.accent : R.color.dim);
 
-        RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_tpms_fuel);
+        int layoutId = compact ? R.layout.widget_tpms_fuel_compact : R.layout.widget_tpms_fuel;
+        RemoteViews views = new RemoteViews(context.getPackageName(), layoutId);
         String time = new SimpleDateFormat("HH:mm", Locale.CHINA).format(new Date(nowMs));
         String pressureUnit = unit == null || unit.length() == 0 ? "bar" : unit;
         views.setTextViewText(R.id.widget_time,
@@ -83,6 +97,33 @@ public final class WidgetRenderer {
         views.setTextColor(R.id.widget_status, statusColor);
         views.setOnClickPendingIntent(R.id.widget_root, mainActivityIntent(context));
         return views;
+    }
+
+    /**
+     * 根据 launcher 下发的 appWidgetOptions 判定当前槽位是否为 1×1 半高（3:2）：
+     * 取 min 宽高（无则 max），高度小于宽度时判为半高；无 options 时默认按满高 1×2 渲染。
+     */
+    public static boolean isCompact(Context context, int appWidgetId) {
+        try {
+            Bundle options = AppWidgetManager.getInstance(context)
+                    .getAppWidgetOptions(appWidgetId);
+            if (options == null) {
+                return false;
+            }
+            int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+            if (width <= 0 || height <= 0) {
+                width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0);
+                height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+            }
+            if (width <= 0 || height <= 0) {
+                return false;
+            }
+            return height < width;
+        } catch (RuntimeException e) {
+            AppLog.w(AppLog.TAG_WIDGET, "读取小工具尺寸失败: " + e.getClass().getSimpleName());
+            return false;
+        }
     }
 
     private static String unitLabel(Context context, String unit) {

@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- S3-2 1x2 小工具布局：仅 RemoteViews 支持的 LinearLayout/TextView/ProgressBar -->
+<!-- 1x2 满高小工具布局（3:4；E03 桌面 3 列 x 2 行，tall 槽位占满 2 行）；仅 RemoteViews 支持控件 -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/widget_root"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:background="@drawable/bg_card"
     android:orientation="vertical"
-    android:padding="@dimen/space_8">
+    android:padding="20dp">
 
     <LinearLayout
         android:layout_width="match_parent"
@@ -19,130 +19,151 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:includeFontPadding="false"
             android:text="@string/widget_title"
             android:textColor="@color/ink"
-            android:textSize="11sp"
+            android:textSize="20sp"
             android:textStyle="bold" />
 
         <TextView
             android:id="@+id/widget_time"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:includeFontPadding="false"
             android:text="@string/widget_time_placeholder"
             android:textColor="@color/dim"
-            android:textSize="10sp" />
+            android:textSize="15sp" />
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_4"
+        android:layout_height="0dp"
+        android:layout_marginTop="8dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:gravity="center_vertical"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="@string/tyre_fl"
                 android:textColor="@color/dim"
-                android:textSize="10sp" />
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/widget_fl_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:fontFamily="sans-serif-condensed"
+                android:includeFontPadding="false"
                 android:text="@string/value_placeholder"
                 android:textColor="@color/ink"
-                android:textSize="18sp" />
+                android:textSize="38sp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:gravity="center_vertical"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="@string/tyre_fr"
                 android:textColor="@color/dim"
-                android:textSize="10sp" />
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/widget_fr_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:fontFamily="sans-serif-condensed"
+                android:includeFontPadding="false"
                 android:text="@string/value_placeholder"
                 android:textColor="@color/ink"
-                android:textSize="18sp" />
+                android:textSize="38sp" />
         </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_2"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:gravity="center_vertical"
         android:orientation="horizontal">
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:gravity="center_vertical"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="@string/tyre_rl"
                 android:textColor="@color/dim"
-                android:textSize="10sp" />
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/widget_rl_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:fontFamily="sans-serif-condensed"
+                android:includeFontPadding="false"
                 android:text="@string/value_placeholder"
                 android:textColor="@color/ink"
-                android:textSize="18sp" />
+                android:textSize="38sp" />
         </LinearLayout>
 
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:gravity="center_vertical"
             android:orientation="vertical">
 
             <TextView
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:includeFontPadding="false"
                 android:text="@string/tyre_rr"
                 android:textColor="@color/dim"
-                android:textSize="10sp" />
+                android:textSize="15sp" />
 
             <TextView
                 android:id="@+id/widget_rr_value"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
                 android:fontFamily="sans-serif-condensed"
+                android:includeFontPadding="false"
                 android:text="@string/value_placeholder"
                 android:textColor="@color/ink"
-                android:textSize="18sp" />
+                android:textSize="38sp" />
         </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_4"
+        android:layout_marginTop="8dp"
         android:gravity="center_vertical"
         android:orientation="horizontal">
 
@@ -151,25 +172,27 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
+            android:includeFontPadding="false"
             android:text="@string/widget_fuel_percent_placeholder"
             android:textColor="@color/ink"
-            android:textSize="11sp" />
+            android:textSize="19sp" />
 
         <TextView
             android:id="@+id/widget_fuel_range"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
+            android:includeFontPadding="false"
             android:text="@string/widget_fuel_range_placeholder"
             android:textColor="@color/dim"
-            android:textSize="10sp" />
+            android:textSize="15sp" />
     </LinearLayout>
 
     <ProgressBar
         android:id="@+id/widget_fuel_progress"
         style="?android:attr/progressBarStyleHorizontal"
         android:layout_width="match_parent"
-        android:layout_height="6dp"
-        android:layout_marginTop="@dimen/space_2"
+        android:layout_height="10dp"
+        android:layout_marginTop="6dp"
         android:indeterminate="false"
         android:max="100"
         android:progress="0"
@@ -180,9 +203,10 @@
         android:id="@+id/widget_status"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginTop="@dimen/space_4"
+        android:layout_marginTop="10dp"
+        android:includeFontPadding="false"
         android:singleLine="true"
         android:text="@string/widget_status_placeholder"
         android:textColor="@color/dim"
-        android:textSize="10sp" />
+        android:textSize="15sp" />
 </LinearLayout>

@@ -131,7 +131,8 @@ public class WidgetPublisher {
             WidgetSnapshot snapshot = store.load();
             String unit = settings.getTpmsUnit();
             for (int id : ids) {
-                RemoteViews views = WidgetRenderer.build(context, snapshot, nowMs, unit);
+                boolean compact = WidgetRenderer.isCompact(context, id);
+                RemoteViews views = WidgetRenderer.build(context, snapshot, nowMs, unit, compact);
                 manager.updateAppWidget(id, views);
             }
         } catch (RuntimeException e) {

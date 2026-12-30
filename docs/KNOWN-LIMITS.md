@@ -39,8 +39,9 @@
 
 | 限制 | 说明 |
 |---|---|
-| 只能用户手动添加 | 不能写入系统默认布局 |
-| OEM 1×2 category=97 | 第三方使用标准 `home_screen`，不要照抄 OEM 私有标记 |
+| 只能用户手动添加 | 不能写入系统默认布局；`XCLauncher3` 未实现 `requestPinAppWidget`（仅 `requestPinShortcut`），S3-6 按钮需回退手动引导 |
+| OEM 1×2 category=97 | 第三方使用标准 `home_screen`(=1)，不要照抄 OEM 私有标记 97；launcher 的 `ScalesLauncherAppWidgetHostView`/`updateInitLayout` 仅作用于 OEM 自定义小工具 |
+| 桌面网格与比例 | E03 为 3 列 × 2 行小工具页（4 列为其它变体）；下部 91px 为 SystemUI 任务栏，上部可用约 586px（状态栏 43px）；跨度按 launcher 下取整：`minWidthPx/120`、`minHeightPx/80`（基准 cell 120×80dp=3:2）；1×2 满高=3:4（3 个），1×1 半高=3:2（6 个，`resizeMode=vertical` 可调） |
 | Provider 不保证常驻 | 刷新由前台服务推送，不依赖广播拉起 |
 | RemoteViews 限制 | 不支持自定义 View/Canvas；只用 TextView/ImageView/ProgressBar/LinearLayout |
 

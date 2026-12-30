@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 |---|---|
 | 项目名称 | 领克 E03 车机助手（`com.lynkco.e03app`） |
-| 文档版本 | v1.9（设计基线，修订版） |
+| 文档版本 | v1.10（设计基线，修订版） |
 | 编写日期 | 2026-12-29 |
-| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.9 |
+| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.10 |
 | 平台 | Android 10（API 29），1280×720 横屏，普通签名 APK |
 | 参考工程 | `E03-APK-DevKit/reference/probe-v9`（已真机验证的探针） |
 
@@ -23,6 +23,7 @@
 | v1.7 | 2026-12-30 | 校正冷启动实测口径（`boot_completed` 17.5s、Launcher 20s、bootanim 退出 25.3s、桌面卡片 23~30s）；明确普通 APK 最早约 19~25s 由系统绑定通道拉起、无法缩短整体开机时间；S5 自启须通过 Intent 标记开机触发（见 KNOWN-LIMITS 第 7 节） |
 | v1.8 | 2026-12-30 | 阶段依赖调整：S2-5 真机绑定验收与 S4 后置至传感器到位后；S2-7 与 S5-1~S5-5 提前；补充 `UnitConverter.formatPressure` 非法值口径、小工具纯逻辑 `WidgetStatusResolver`/`WidgetPublishPolicy` 职责（S3-4/S3-5 逻辑侧先行）、S2-4 预览/审计纯逻辑 `TpmsImportPreview`/`TpmsPairingAudit` |
 | v1.9 | 2026-12-30 | 按 I-015 决议（方案 A）统一行车锁定口径：新增纯逻辑 `DriveLockPolicy`（锁定 = `!DriveModeGuard.isParked`，车速 ≥1 km/h 或不可读）；`LockMaskView`、写入预检查、配对入口共用该判定；不可读时文案“无法确认驻车状态 / 停车后即可操作”；补充 S2-4 `TpmsPairingController` 读取/确认/副本/审计实现说明与日志导出入口；补充 S3-4 `WidgetPublisher` 服务推送接线与 `WidgetPublishPolicy.markPublished` |
+| v1.10 | 2026-12-30 | 按 I-016 适配车机桌面（`XCLauncher3` 3 列×2 行小工具页、下部 91px SystemUI 任务栏、下取整跨度）：小工具支持 `1×2` 满高（3:4）与 `1×1` 半高（3:2，`resizeMode="vertical"`，`minResizeWidth/Height=120/80dp`）；新增紧凑布局 `widget_tpms_fuel_compact.xml`，Provider 按 `appWidgetOptions` 选择布局并在 `onAppWidgetOptionsChanged` 重绘；S3-6 引导改按 launcher 实际入口 |
 
 > 本文档定义架构、模块、接口、状态机、数据结构、构建与协作方式，是分步开发的施工图。需求口径以 SRS 为准；本文档中的类名、接口、键名在开发中保持稳定，变更需同步更新本文档。
 
@@ -718,12 +719,21 @@ static String formatPressure(int kpa, String unit); // bar/psi 1 位小数，kpa
 <appwidget-provider
     android:minWidth="120dp"
     android:minHeight="160dp"
+    android:minResizeWidth="120dp"
+    android:minResizeHeight="80dp"
     android:initialLayout="@layout/widget_tpms_fuel"
     android:previewImage="@drawable/widget_preview"
-    android:resizeMode="none"
+    android:resizeMode="vertical"
     android:widgetCategory="home_screen"
     android:updatePeriodMillis="0" />
 ```
+
+车机桌面（`XCLauncher3`）适配约束（I-016）：
+
+- 桌面为 **3 列 × 2 行**小工具页（本机 pcode 走 `launcher3_ecarx_workspace_3x2`；`launcher.db` container=-100 screen=0 仅 x=0..2；`widgetpage_default.xml` 的 4 列为其它变体）；下部 91px 为 `com.android.systemui/CarNavigationBar` 任务栏，顶部可用区域约 586px（另有顶部状态栏 43px），小工具不得占用底部任务栏；
+- launcher 的 `LauncherAppWidgetProviderInfo` 使用**整数下取整**计算跨度：`spanX=max(0,minWidthPx/workspaceCellWidthPx)`、`spanY=max(0,minHeightPx/workspaceCellHeightPx)`（资源基准 `workspace_cell=120×80dp`，无 AOSP 的 gap/ceil）；本声明 → `spanX=1,spanY=2`（3 个 1×2 满高，约 3:4）；`minResizeHeight=80dp` → `minSpanY=1`，允许纵向缩小到 1×1 半高（6 个，约 3:2）；
+- launcher 仅展示 `widgetCategory=1`（`home_screen`）或 `97`（OEM 私有）；本应用必须使用 1，避免进入 OEM 特化宿主（`ScalesLauncherAppWidgetHostView`/`updateInitLayout` 仅用于 97）；
+- 本 launcher 未实现 `requestPinAppWidget`（仅 `requestPinShortcut`），添加引导以 launcher 实际入口为准。
 
 #### 5.9.2 RemoteViews 布局
 
@@ -740,7 +750,9 @@ static String formatPressure(int kpa, String unit); // bar/psi 1 位小数，kpa
 
 - 仅使用 `TextView`、`LinearLayout`、`ProgressBar`、`ImageView`（本地 PNG）；
 - 背景用 `shape` drawable；圆角 16dp；
-- 文本 12~18sp，压力数字 20sp；
+- 双布局共用同一组 view id，由 `WidgetRenderer.build(..., compact)` 按槽位选择：
+  - `widget_tpms_fuel.xml`（1×2 满高，3:4）：竖排、行用 `layout_weight` 撑满槽位；标题 20sp、轮位 15sp、压力 38sp、燃油 19sp、状态 15sp、内边距 20dp（适配 launcher 实际约 400×520px 槽位）；
+  - `widget_tpms_fuel_compact.xml`（1×1 半高，3:2）：横向紧凑，左侧四轮 2×2、右侧油量/进度/续航/状态；标题 13sp、轮位 11sp、压力 23sp、燃油 14sp、状态 11sp、内边距 12dp（适配约 400×250px 槽位）；
 - 四轮 2×2 用两个横向 `LinearLayout`；
 - 状态行显示“实时 / 已过期 HH:mm / 停车休眠 / 未连接”；
 - 点击整体 `PendingIntent` → `MainActivity`（`FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`）。
@@ -756,7 +768,8 @@ CoreService 数据变化
   → 逐个 updateAppWidget(id, WidgetRenderer.build(ctx, snapshot))
 ```
 
-- `onUpdate`：只读缓存渲染，不启动服务、不做 BLE；
+- `onUpdate`：只读缓存渲染，不启动服务、不做 BLE；每个实例按 `WidgetRenderer.isCompact(context, appWidgetId)`（读取 `AppWidgetManager.getAppWidgetOptions` 的 min/max 宽高，高度小于宽度判为半高 1×1）选择布局；
+- `onAppWidgetOptionsChanged`：用户纵向调整高度（1×2 ↔ 1×1）后按新 options 重渲染该实例（只读缓存）；
 - `onEnabled`：尝试 `startForegroundService(CoreService)`（try/catch），失败仅记录；
 - 自定义 Action `com.lynkco.e03app.action.REFRESH_WIDGET`：重渲染缓存；
 - 数据过期：行驶中 `speedKph>1 && now-updatedAt>60000` → 灰色 + “已过期 HH:mm”；驻车 `now-updatedAt>300000` → “停车休眠”；
@@ -1091,11 +1104,10 @@ BLE notification
 
 ### 10.5 小工具视觉
 
-- 背景 `#0C0E13`，圆角 16dp，内边距 10dp；
-- 顶部品牌 11sp + 时间 11sp；
-- 压力值 20sp（`sans-serif-condensed`），轮位 10sp；
-- 油量条高 6dp，青色，轨道 `rgba(255,255,255,.08)`；
-- 过期整卡透明度 60%，状态行橙色/灰色。
+- 背景 `#0C0E13`，圆角 16dp；满高内边距 20dp、半高内边距 12dp；
+- 满高（1×2，3:4）：顶部品牌 20sp + `单位 · HH:mm` 15sp；压力值 38sp（`sans-serif-condensed`）、轮位 15sp；燃油 19sp、状态 15sp；油量条高 10dp；行高用权重分配以填满约 400×520px 槽位；
+- 半高（1×1，3:2）：横向布局，左四轮 2×2、右油量/状态；品牌 13sp + 时间 11sp；压力值 23sp、轮位 11sp；燃油 14sp、状态 11sp；油量条高 6dp（适配约 400×250px 槽位）；
+- 油量条青色，轨道 `rgba(255,255,255,.08)`；过期整卡透明/弱化，状态行青色/灰色。
 
 ---
 

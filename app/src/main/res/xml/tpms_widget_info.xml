@@ -1,10 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- S3-2 1x2 小工具声明：标准 home_screen 分类，尺寸 120x160dp，不允许缩放，刷新由前台服务推送 -->
+<!--
+  S3-2 / I-016 小工具声明：E03 桌面（XCLauncher3）为 3 列 x 2 行小工具页（下部 91px 为 SystemUI 任务栏），
+  跨度按 launcher 规则下取整：spanX=minWidthPx/120dp、spanY=minHeightPx/80dp。
+  minWidth=120dp,minHeight=160dp 初始为 1x2 满高（3 个竖向 3:4）；允许纵向缩小到 1x1 半高（6 个 3:2），
+  minResizeWidth/Height=120dp/80dp 对应 minSpanX/minSpanY=1/1。刷新由前台服务推送（updatePeriodMillis=0）。
+-->
 <appwidget-provider xmlns:android="http://schemas.android.com/apk/res/android"
     android:initialLayout="@layout/widget_tpms_fuel"
     android:minHeight="160dp"
+    android:minResizeHeight="80dp"
+    android:minResizeWidth="120dp"
     android:minWidth="120dp"
     android:previewImage="@drawable/widget_preview"
-    android:resizeMode="none"
+    android:resizeMode="vertical"
     android:updatePeriodMillis="0"
     android:widgetCategory="home_screen" />

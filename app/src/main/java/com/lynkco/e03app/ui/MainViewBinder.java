@@ -914,8 +914,13 @@ public class MainViewBinder {
             Toast.makeText(activity, R.string.toast_widget_pin_requested,
                     Toast.LENGTH_LONG).show();
         } else {
-            Toast.makeText(activity, R.string.toast_widget_add_manual,
-                    Toast.LENGTH_LONG).show();
+            // 车机 XCLauncher3 未实现 requestPinAppWidget：弹出车机实际添加入口说明
+            AppLog.i(AppLog.TAG_WIDGET, "小工具固定不受支持，展示手动添加引导");
+            new AlertDialog.Builder(activity)
+                    .setTitle(R.string.title_widget_guide)
+                    .setMessage(R.string.message_widget_guide)
+                    .setPositiveButton(R.string.action_widget_guide_ok, null)
+                    .show();
         }
         AppLog.i(AppLog.TAG_WIDGET, "添加桌面小组件请求 pinSupported=" + pinSupported
                 + " requested=" + requested);

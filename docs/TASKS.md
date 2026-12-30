@@ -63,8 +63,8 @@
 | ID | 任务 | 依赖 | 状态 |
 |---|---|---|---|
 | S3-1 | `WidgetSnapshot` + `WidgetStateStore` JSON | S2-8 | DONE（L2 通过，L3/L4 待设备） |
-| S3-2 | `widget_tpms_fuel.xml` + `tpms_widget_info.xml` 1×2 布局 | S3-1 | DONE（L1 布局/Provider 配置完成；L4 目检待设备） |
-| S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | S3-1/S3-2 | DONE（L1 渲染/Provider/Manifest 完成；L3/L4 待设备） |
+| S3-2 | `widget_tpms_fuel.xml` + `tpms_widget_info.xml` 1×2/1×1 双形态布局 | S3-1 | DONE（L1 双布局/Provider 配置完成；L4 目检与调高刷新待设备） |
+| S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | S3-1/S3-2 | DONE（L1 渲染/Provider/Manifest/双布局选择完成；L3/L4 待设备） |
 | S3-4 | `WidgetPublisher` 节流推送 | S3-3 | DOING（`WidgetPublishPolicy` L2 30 断言 + `WidgetPublisher`/`CarSession` 接线 L1 完成；L3/L4 `TC-S3-02` 待设备；胎压源待 S4/S2-7） |
 | S3-5 | 过期/空态/服务停止样式 | S3-3 | DOING（`WidgetStatusResolver` + `WidgetRenderer` 灰显/状态行已接；L3/L4 `TC-S3-04/05` 待设备） |
 | S3-6 | 重启保留/重装引导/点击打开 | S3-3 | DOING（L1：重启 serviceAlive 修正、重装/添加引导入口、点击打开；L4 `TC-S3-01/03/06` 待设备） |
@@ -125,4 +125,5 @@
 - 2026-12-30：负责人已确认放宽 `S1-7`（S2-4/S2-6）与 `S2-8`（S3-1）依赖；上述已完成项均为纯逻辑 + L2，L3/L4 仍待设备。
 - 2026-12-30（v1.8，负责人批准）：**依赖真实传感器的 S2-5 真机绑定验收（`TC-S2-08`）与 S4 全部后置到传感器到位后的收尾阶段**，传感器到位前先按 [TPMS-GUIDE.md](TPMS-GUIDE.md) 做好采集/交接准备；**S2-7 模拟协议联调（debug 专用）与 S5-1~S5-5 自启保活不依赖真实传感器，提前执行**（S5-6 发布仍在 S4 闭环后）；**S3-4/S3-5 逻辑侧按纯逻辑先行放宽 S3-3 依赖**（同 S3-1 先例），L3/L4 仍待设备。
 - 2026-12-30（I-015 方案 A，负责人批准）：**行车锁定统一为“非驻车 = 车速 ≥1 km/h 或不可读”**，与写入/配对门禁同源；SRS/SDD v1.9 已同步，S2-6 锁态纯逻辑 `DriveLockPolicy` 与 L2 完成；小工具展示过期阈值仍按行驶 `>1 km/h` 60s / 驻车 300s，不在锁定口径内。
+- 2026-12-30（I-016，负责人批准）：**小工具同时支持 1×2 满高（3 个，3:4）与 1×1 半高（6 个，3:2，纵向可调高度）**；车机 `XCLauncher3` 为 3 列 × 2 行小工具页、下部 91px 为由 SystemUI 任务栏、跨度下取整；SRS/SDD v1.10 已同步，`resizeMode=vertical`、`minResizeWidth/Height=120/80dp`，双布局按 `appWidgetOptions` 选择，S3-6 引导按 launcher 实际入口。
 
