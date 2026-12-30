@@ -11,6 +11,7 @@ import com.lynkco.e03app.data.WidgetPublishPolicyTests;
 import com.lynkco.e03app.data.WidgetStateStoreTests;
 import com.lynkco.e03app.data.WidgetStatusResolverTests;
 import com.lynkco.e03app.tpms.TpmsConfigImporterTests;
+import com.lynkco.e03app.tpms.TpmsImportPreviewTests;
 import com.lynkco.e03app.util.JsonTests;
 import com.lynkco.e03app.util.LogTests;
 
@@ -29,6 +30,7 @@ public final class TestMain {
         JsonTests.run();
         SettingsTests.run();
         TpmsConfigImporterTests.run();
+        TpmsImportPreviewTests.run();
         UnitConverterTests.run();
         WidgetStateStoreTests.run();
         WidgetStatusResolverTests.run();

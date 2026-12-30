@@ -50,7 +50,7 @@
 | S2-1 | `DriveModeGuard` 校验/写入/回读/限次 | S1-7 | DONE（逻辑 L2 + 真机 TC-S2-01/02；TC-S2-03 行驶项待人工） |
 | S2-2 | `IssGuard` 窗口/冷却/限次 | S1-7 | DONE（逻辑 L2 + 真机 TC-S2-04/05；I-013 修复） |
 | S2-3 | 写入审计与 UI 结果提示 | S2-1/S2-2 | DONE（真机：模式按钮/开关/结果提示/审计；TC-S2-10 部分） |
-| S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | DOING（`TpmsConfigImporter` + L2 完成；Controller/URI/预览 UI 待实现） |
+| S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | DOING（`TpmsConfigImporter` + 预览/审计纯逻辑 + L2 完成；Controller/URI/预览 UI 待实现） |
 | S2-5 | 手动逐轮扫描配对向导 | S2-4 | BLOCKED（真机绑定验收 `TC-S2-08` 后置到 S4 收尾阶段，依赖真实传感器 I-001；不阻塞 S2-8 其余项） |
 | S2-6 | 车速驻车锁定（写入/设置/配对） | S2-1~S2-5（已放宽：逻辑侧先做） | DOING（写入侧/导入门禁 L2+真机间接通过；`LockMaskView` 遮罩待实现） |
 | S2-7 | 模拟协议联调（debug 专用，UI 标注） | TpmsProtocol 抽象（原 S2-5 依赖放宽，不依赖真实传感器；见 v1.8 门禁） | TODO（提前：设备在线即可执行） |
@@ -116,7 +116,7 @@
 | S3-4 逻辑侧：`WidgetPublishPolicy` | 推送节流决策：胎压 1000ms、油量变化 >0.5L 立即、否则 30s 节流（SDD 5.9.3/5.6） | L2：新增节流决策用例 | 已放宽 S3-3（v1.8 门禁）；Handler/AppWidget 待设备 | DONE（`WidgetPublishPolicyTests` 27 断言） |
 | `UnitConverter` 压力换算 | SDD 5.8.3 `kpaToBar/kpaToPsi/barToKpa/formatPressure`（含非法值/无数据 `--`、单位回退） | L2：换算精度、非法值 | 无 | DONE（`UnitConverterTests` 22 断言） |
 | S2-6 锁态模型 | 统一模式/设置/配对入口的锁定判定与遮罩文案状态 | L2：车速 null/NaN/负值/0.9/1/12 | 复用 `DriveModeGuard.isParked`；**阈值边界待 I-015 确认**；UI 待设备 | BLOCKED（I-015） |
-| S2-4 导入预览/确认/审计模型 | `TpmsConfigImporter.Result` → 预览条目（轮位/MAC/协议回退/中文警告）+ 确认应用 + 审计字段 | L2：预览与审计用例 | 归入 S2-4；I-010 未决（按契约回退+警告） | 候选 |
+| S2-4 导入预览/确认/审计模型 | `TpmsImportPreview`（`Result` → 预览行/中文警告 + `confirm` 驻车门禁与应用）+ `TpmsPairingAudit`（`AUDIT_PAIR source/before/target/accepted/after/elapsedMs/reason`） | L2：`TpmsImportPreviewTests` 97 断言 | 已并入 S2-4；I-010 未决（按契约回退+警告） | DONE（20261230-1643） |
 | S2-3 结果模型 | 写入结果枚举与文案映射（审计日志已由 S2-1/S2-2 内联产出） | L2：状态→文案 | UI 呈现仍待设备 | 候选 |
 
 **当前不可离线**：S2-5 真机绑定验收（`TC-S2-08`，I-001）、S4-1~S4-7（真实 TPMS 协议，I-001）；S3-2/S3-3 布局与 AppWidget 目检/刷新需设备（代码可离线编写，需另确认）；S5-1~S5-5 需车机重启/保活实测；S0-6/S0-7/S1-7/S2-8/S3-7/S4-7 验收与打 Tag。
