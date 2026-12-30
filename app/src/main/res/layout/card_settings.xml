@@ -376,6 +376,38 @@
                     android:layout_height="wrap_content"
                     android:text="@string/action_view" />
             </LinearLayout>
+
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginBottom="@dimen/space_4"
+                android:layout_marginTop="@dimen/space_8"
+                android:background="@color/card_border" />
+
+            <TextView
+                style="@style/TextAppearance.E03.Section"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/section_widget_guide" />
+
+            <TextView
+                style="@style/TextAppearance.E03.Caption"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="@dimen/space_4"
+                android:text="@string/hint_widget_guide" />
+
+            <TextView
+                android:id="@+id/add_widget_button"
+                style="@style/TextAppearance.E03.Accent"
+                android:layout_width="match_parent"
+                android:layout_height="@dimen/touch_target"
+                android:layout_marginTop="@dimen/space_4"
+                android:background="@drawable/bg_surface_box"
+                android:clickable="true"
+                android:focusable="true"
+                android:gravity="center"
+                android:text="@string/action_add_widget" />
         </LinearLayout>
 
         <TextView

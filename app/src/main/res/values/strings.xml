@@ -110,9 +110,15 @@
     <string name="action_view">查看</string>
     <string name="toast_log_exported">日志已导出：%1$s</string>
     <string name="toast_log_export_failed">日志导出失败：%1$s</string>
+    <string name="section_widget_guide">桌面小工具</string>
+    <string name="hint_widget_guide">重装或清除数据后需重新添加；也可长按桌面 → 小工具 → 选择「E03 车机助手」</string>
+    <string name="action_add_widget">添加桌面小工具</string>
+    <string name="toast_widget_pin_requested">请在桌面确认添加小工具</string>
+    <string name="toast_widget_add_manual">请长按桌面 → 小工具 → 选择「E03 车机助手」添加</string>
 
     <string name="widget_title">领克 03</string>
     <string name="widget_time_placeholder">--:--</string>
+    <string name="widget_time_with_unit_format">%1$s · %2$s</string>
     <string name="widget_fuel_percent_format">燃油 %1$d%%</string>
     <string name="widget_fuel_percent_placeholder">燃油 --</string>
     <string name="widget_fuel_liters_format">油量 %1$.1f L</string>

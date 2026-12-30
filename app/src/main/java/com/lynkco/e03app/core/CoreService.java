@@ -11,11 +11,18 @@ public class CoreService extends Service {
     public static final String ACTION_START = "com.lynkco.e03app.action.START";
     public static final String ACTION_STOP = "com.lynkco.e03app.action.STOP";
 
+    private static volatile boolean running;
     private boolean foregroundStarted;
+
+    /** 当前进程内 CoreService 是否存活（供小工具 Provider 判断缓存 serviceAlive 是否可信）。 */
+    public static boolean isRunning() {
+        return running;
+    }
 
     @Override
     public void onCreate() {
         super.onCreate();
+        running = true;
         AppLog.init(getFilesDir(), getExternalFilesDir(null));
         NotificationHelper.ensureChannel(this);
         AppLog.i(AppLog.TAG_CORE, "CoreService onCreate");
@@ -45,6 +52,7 @@ public class CoreService extends Service {
     @Override
     public void onDestroy() {
         AppLog.i(AppLog.TAG_CORE, "CoreService onDestroy");
+        running = false;
         CarSession.get(this).stop();
         AppLog.flush();
         stopForeground(true);

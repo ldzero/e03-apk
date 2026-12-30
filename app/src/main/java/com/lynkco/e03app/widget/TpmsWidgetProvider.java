@@ -7,6 +7,7 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
 
+import com.lynkco.e03app.core.CoreService;
 import com.lynkco.e03app.core.ServiceController;
 import com.lynkco.e03app.data.Settings;
 import com.lynkco.e03app.data.SharedPrefsStore;
@@ -57,10 +58,15 @@ public class TpmsWidgetProvider extends AppWidgetProvider {
         try {
             WidgetStateStore store = new WidgetStateStoreImpl(
                     new SharedPrefsStore(context), Clock.SYSTEM);
+            long now = Clock.SYSTEM.now();
             WidgetSnapshot snapshot = store.load();
+            if (snapshot.serviceAlive && !CoreService.isRunning()) {
+                // 重启/进程重建后缓存里的 serviceAlive 已过时：按真实状态展示“服务未运行”
+                store.markServiceAlive(false, now);
+                snapshot = store.load();
+            }
             Settings settings = new Settings(new SharedPrefsStore(context));
             String unit = settings.getTpmsUnit();
-            long now = Clock.SYSTEM.now();
             for (int appWidgetId : appWidgetIds) {
                 RemoteViews views = WidgetRenderer.build(context, snapshot, now, unit);
                 manager.updateAppWidget(appWidgetId, views);

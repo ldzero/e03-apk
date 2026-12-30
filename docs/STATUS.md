@@ -8,10 +8,10 @@
 | 项 | 值 |
 |---|---|
 | 当前阶段 | S0/S1 实机验收完成并打 Tag `v0.1.0`、`v0.2.0`；S2-1/S2-2 接入 + S2-3 真机通过；S2-9 需求修订 v1.5/v1.6 代码与 L1/L2 完成（设备离线，L3/L4 待复测）；**v1.8 阶段门禁调整：S2-5 真机绑定验收与 S4 后置到传感器到位后收尾，S2-7 与 S5-1~S5-5 提前** |
-| 当前任务 | 离线纯逻辑完成（UnitConverter / S3-5 / S3-4 / S2-4 预览审计 / S2-6 `DriveLockPolicy`）+ Android 侧离线编码：S0-4 日志导出入口、S2-4 配对 UI、S3-2 小工具布局、S3-3 小工具渲染/Provider、S2-6 `LockMaskView` 遮罩、S3-4 `WidgetPublisher` 服务推送接线完成；L1/L2 通过 |
-| 下一任务 | 计划内离线编码项已全部完成；可选剩余：S3-6 重装引导；设备在线后复测 `TC-S2-01/02/04/04b/05/11/12`、补 L3（`TC-S0-04` 导出、`TC-S2-06/07/09/10`、`TC-S3-01~06`、`TC-S2-03` 遮罩）并推进 S2-8/S3/S2-7/S5-1~S5-5；传感器到位后 S4 + S2-5 真机绑定 → S5-6 发布 |
-| 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI；新增纯逻辑 `UnitConverter` 压力换算、`WidgetStatusResolver`（小工具展示态）、`WidgetPublishPolicy`（小工具推送节流）、`TpmsImportPreview`/`TpmsPairingAudit`（S2-4 预览与配对审计）、`DriveLockPolicy`（S2-6 行车锁定：非驻车即锁，行驶/不可读文案）；设置卡“日志诊断”行可点击后台导出日志并 Toast 路径/失败；新增 `TpmsPairingController`（`ACTION_OPEN_DOCUMENT` 读取 ≤64KB → 解析 → 预览对话框 → 确认原子应用 → `AUDIT_PAIR` 审计 + `getFilesDir()/tpms/imported-config.json` 副本）与设置卡配对来源摘要/快速配对入口（`DriveLockPolicy` 锁定门禁）；新增小工具 1×2 布局 `widget_tpms_fuel.xml` + `tpms_widget_info.xml` + 占位预览图（S3-2）；新增 `WidgetRenderer`/`TpmsWidgetProvider` 并注册唯一允许的 receiver（S3-3，`verify.sh` 组件基线同步细化）；新增自绘 `LockMaskView` 并叠加驾驶模式卡与设置卡（S2-6，车辆状态只读卡不遮挡），模式/设置/配对入口统一用 `DriveLockPolicy` 锁定；新增 `WidgetPublisher` 并在 `CarSession` 接线（S3-4：车况/油量/服务存活 → 缓存 → 节流 → 主线程渲染推送；胎压入口待 S4/S2-7） |
-| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / DriveLockPolicy 65 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 / TpmsConfigImporter 16 / TpmsImportPreview 97 / UnitConverter 22 / WidgetStatusResolver 28 / WidgetPublishPolicy 30 等）；`dist/e03-app-0.1.0-630b9f8.apk`（116461 字节，构建时 HEAD 为 `630b9f8`，工作区含 S3-4 接线改动）；`verify.sh` PASS |
+| 当前任务 | 离线纯逻辑完成（UnitConverter / S3-5 / S3-4 / S2-4 预览审计 / S2-6 `DriveLockPolicy`）+ Android 侧离线编码：S0-4 日志导出入口、S2-4 配对 UI、S3-2 小工具布局、S3-3 渲染/Provider、S2-6 `LockMaskView`、S3-4 `WidgetPublisher`、S3-6 重启保留/重装引导完成；L1/L2 通过 |
+| 下一任务 | S3 离线项（S3-1~S3-6）已完成，S3-7 真机验收 + Tag `v0.4.0` 待设备；设备在线后复测 `TC-S2-01/02/04/04b/05/11/12`、补 L3（`TC-S0-04` 导出、`TC-S2-06/07/09/10`、`TC-S3-01~06`、`TC-S2-03` 遮罩）并推进 S2-8/S3/S2-7/S5-1~S5-5；传感器到位后 S4 + S2-5 真机绑定 → S5-6 发布 |
+| 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI；新增纯逻辑 `UnitConverter` 压力换算、`WidgetStatusResolver`（小工具展示态）、`WidgetPublishPolicy`（小工具推送节流）、`TpmsImportPreview`/`TpmsPairingAudit`（S2-4 预览与配对审计）、`DriveLockPolicy`（S2-6 行车锁定：非驻车即锁，行驶/不可读文案）；设置卡“日志诊断”行可点击后台导出日志并 Toast 路径/失败；新增 `TpmsPairingController`（`ACTION_OPEN_DOCUMENT` 读取 ≤64KB → 解析 → 预览对话框 → 确认原子应用 → `AUDIT_PAIR` 审计 + `getFilesDir()/tpms/imported-config.json` 副本）与设置卡配对来源摘要/快速配对入口（`DriveLockPolicy` 锁定门禁）；新增小工具 1×2 布局 `widget_tpms_fuel.xml` + `tpms_widget_info.xml` + 占位预览图（S3-2）；新增 `WidgetRenderer`/`TpmsWidgetProvider` 并注册唯一允许的 receiver（S3-3，`verify.sh` 组件基线同步细化）；新增自绘 `LockMaskView` 并叠加驾驶模式卡与设置卡（S2-6，车辆状态只读卡不遮挡），模式/设置/配对入口统一用 `DriveLockPolicy` 锁定；新增 `WidgetPublisher` 并在 `CarSession` 接线（S3-4：车况/油量/服务存活 → 缓存 → 节流 → 主线程渲染推送；胎压入口待 S4/S2-7）；`CoreService.isRunning()` + Provider 重启后 `serviceAlive` 修正、设置卡“桌面小工具”引导与 `requestPinAppWidget` 按钮、小工具顶栏 `单位 · HH:mm`（S3-6） |
+| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / DriveLockPolicy 65 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 / TpmsConfigImporter 16 / TpmsImportPreview 97 / UnitConverter 22 / WidgetStatusResolver 28 / WidgetPublishPolicy 30 等）；`dist/e03-app-0.1.0-a5457a9.apk`（120557 字节，构建时 HEAD 为 `a5457a9`，工作区含 S3-6 改动）；`verify.sh` PASS |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，已推送 `main`（`a706cd2..e3bf1e3`，I-003 关闭） |
 | 最近提交 | `64bb83f`（feat(s3) S3-4 逻辑侧）+ `e6a683b`（feat(s3) S3-5 逻辑侧）+ `99244de`（feat(s3) UnitConverter 压力换算）+ `2008d82`（docs(plan) v1.8 门禁与 TPMS 指南）；此前 `d617917`（docs 推送记录）、`e3bf1e3`（docs v1.7）、`9b20d79`（feat(s2) v1.6）；Tag `v0.1.0`、`v0.2.0` |
 
@@ -100,6 +100,13 @@
   - `CarSession`：`start/stop` 上报服务存活；`handleSnapshot` 与 1s 油量刷新后上报车辆状态
   - L1/L2：`WidgetPublishPolicyTests` 30 断言、`build.sh`/`verify.sh` PASS；L3/L4 `TC-S3-02/04/05` 待设备
   - 证据：`docs/evidence/S3/TC-S3-02/20261230-1709/result.md`
+- **S3-6 重启保留/重装引导（2026-12-30）**：
+  - 重启保留：`CoreService.isRunning()` 进程内标志；`TpmsWidgetProvider` 渲染前若缓存 `serviceAlive=true` 而服务未运行则修正为 `false`（显示“服务未运行”等灰显态），不注册 `BOOT_COMPLETED`；实例由系统 Launcher 保留
+  - 重装引导：设置卡新增“桌面小工具”说明与 `add_widget_button`，点击优先 `requestPinAppWidget`（API 26+，先检查 `isRequestPinAppWidgetSupported()`），不支持/失败回退手动添加路径 Toast；受 `LockMaskView` 锁定保护
+  - 点击打开复核：`WidgetRenderer` PendingIntent 指向 `MainActivity`（`FLAG_UPDATE_CURRENT | FLAG_IMMUTABLE`、`NEW_TASK | CLEAR_TOP`）
+  - FR-11 规则 4 补齐：小工具顶栏显示 `单位 · HH:mm`
+  - L1/L2：`build.sh`/`verify.sh` PASS、L2 全通过；L4 `TC-S3-01/03/06` 待设备
+  - 证据：`docs/evidence/S3/TC-S3-03/20261230-1711/result.md`
 - 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`、`docs/evidence/S2/L2/20261230-1550/`、`docs/evidence/S3/L2/20261230-1630/`
 
 ## 3. 待人工确认 / 阻塞
@@ -149,10 +156,11 @@
 | 2026-12-30 | S3-3 小工具渲染/Provider L1（L3/L4 待设备） | `docs/evidence/S3/TC-S3-02/20261230-1703/result.md` |
 | 2026-12-30 | S2-6 LockMaskView 行驶遮罩 L1（L4 待设备） | `docs/evidence/S2/TC-S2-03/20261230-1705/result.md` |
 | 2026-12-30 | S3-4 WidgetPublisher 服务推送 L1/L2（L3/L4 待设备） | `docs/evidence/S3/TC-S3-02/20261230-1709/result.md` |
+| 2026-12-30 | S3-6 重启保留/重装引导 L1（L4 待设备） | `docs/evidence/S3/TC-S3-03/20261230-1711/result.md` |
 
 ## 5. 下一步
 
-0. **计划内离线编码项已全部完成**（S0-4 导出入口、S2-4 配对 UI、S3-2 布局、S3-3 渲染/Provider、S2-6 `LockMaskView`、S3-4 `WidgetPublisher` 服务推送）；可选剩余：S3-6 重装引导；设备在线后优先复测 S2-9 并补各 L3 证据。
+0. **S3 离线项（S3-1~S3-6）已全部完成**（含 S3-6 重启保留/重装引导）；S3-7 真机验收与 Tag `v0.4.0` 待设备；设备在线后优先复测 S2-9 并补各 L3 证据（含 `TC-S3-01~07`）。
 1. **设备在线后先复测 S2-9 真机项**：`TC-S2-01/02/11`（上电恢复/窗口重试/跟随）、`TC-S2-04/04b/05`（经济↔舒适/上电默认 ISS=1/运动不写/窗口外手动 ISS）、`TC-S2-12`（油箱标定 UI 与 44%/40%）；并尝试 `adb shell settings put global adb_enabled 1` + `adb reboot` 验证 ADB 是否能保留（I-014）。
 2. **S2-4 配对 UI（优先）**：实现 `TpmsPairingController` + `ACTION_OPEN_DOCUMENT`（`application/json`）读取 ≤64KB → `TpmsConfigImporter` 解析校验 → 预览对话框（轮位/MAC/协议/警告）→ 确认原子应用；补 `TC-S2-06/07/09` 真机与 `TC-S2-10` 配对审计。
 3. **S2-6 行驶遮罩**：实现 `LockMaskView`（车速 ≥1 覆盖驾驶模式/设置/传感器区并拦截触摸，文案“行驶中不可操作 / 停车后即可操作”）；当前仅点击时预检查 + Toast。

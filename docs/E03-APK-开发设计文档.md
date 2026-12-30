@@ -767,6 +767,7 @@ CoreService 数据变化
 - `WidgetStatusResolver`（S3-5 逻辑侧）：输入 `WidgetSnapshot` 与 `now`，输出展示态与状态行文案；优先级 `NO_DATA`（无有效更新，文案“暂无数据”）→ `SERVICE_STOPPED`（`serviceAlive=false`，“服务未运行”）→ `DISCONNECTED`（`carConnected=false`，“未连接”）→ 行驶过期 `STALE`（`speedKph>1 && age>60000`，文案“已过期 HH:mm”）→ 驻车休眠 `PARKED_SLEEP`（`age>300000`，文案“停车休眠”）→ `REALTIME`（“实时”）；`STALE`/`PARKED_SLEEP`/`SERVICE_STOPPED`/`DISCONNECTED`/`NO_DATA` 均需灰显（`isGrey=true`），仅 `REALTIME` 非灰显；NaN 车速按驻车阈值处理；时钟回拨视为新鲜；
 - `WidgetPublishPolicy`（S3-4 逻辑侧）：胎压与车况各自维护上次推送时间（首次立即推送）；胎压变化距上次胎压推送 `<1000ms` 抑制、`>=1000ms` 放行；车况/油量变化时，油量与上次推送基准差 `>0.5L` 立即推送，否则距上次车况推送 `>=30s` 才推送；油量不可用（NaN/Infinite）按时间节流；决策为推送时更新对应来源的上次推送时间，车况推送同时更新油量基准；时钟回拨按到期处理；外部强制推送（连接变化/油量由未知变已知/服务启停）后可调用 `markPublished(nowMs, fuelL)` 同步基准。
 - `WidgetPublisher`（S3-4 Android 侧，SDD 5.9.3）：由 `CarSession` 持有；`onVehicleState` 合并 `VehicleSnapshot.withFuel(fuelReading)`，经 `WidgetPublishPolicy` 节流（连接变化、油量由未知变已知时强制立即推送），写 `WidgetStateStore.updateVehicle` 后主线程渲染推送；`onTyresChanged` 1000ms 节流写 `updateTyres`（待 S4/S2-7 胎压源接入）；`onServiceAlive` 写 `markServiceAlive` 并立即推送；无 AppWidget 实例时只写缓存不构建 RemoteViews。
+- 重启/重装体验（S3-6）：`TpmsWidgetProvider` 读取缓存时若 `serviceAlive=true` 但 `CoreService.isRunning()==false`（重启/进程重建），先修正 `markServiceAlive(false)` 再渲染，避免旧会话误显示实时；设置卡“桌面小工具”区块给出重装/清数据后重新添加说明与“添加桌面小工具”按钮（`requestPinAppWidget` 优先，不支持/失败回退手动路径 Toast）；小工具实例由系统 Launcher 保留，不注册 `BOOT_COMPLETED`；小工具顶栏显示当前压力单位（`单位 · HH:mm`，满足 FR-11 含单位）。
 
 ### 5.10 自启动通道（M-12）
 

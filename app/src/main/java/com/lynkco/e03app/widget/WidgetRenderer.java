@@ -47,9 +47,10 @@ public final class WidgetRenderer {
 
         RemoteViews views = new RemoteViews(context.getPackageName(), R.layout.widget_tpms_fuel);
         String time = new SimpleDateFormat("HH:mm", Locale.CHINA).format(new Date(nowMs));
-        views.setTextViewText(R.id.widget_time, time);
-
         String pressureUnit = unit == null || unit.length() == 0 ? "bar" : unit;
+        views.setTextViewText(R.id.widget_time,
+                context.getString(R.string.widget_time_with_unit_format,
+                        unitLabel(context, pressureUnit), time));
         for (int i = 0; i < WidgetSnapshot.TYRE_COUNT; i++) {
             TyreState tyre = safe.getTyre(i);
             views.setTextViewText(TYRE_VIEW_IDS[i],
@@ -82,6 +83,16 @@ public final class WidgetRenderer {
         views.setTextColor(R.id.widget_status, statusColor);
         views.setOnClickPendingIntent(R.id.widget_root, mainActivityIntent(context));
         return views;
+    }
+
+    private static String unitLabel(Context context, String unit) {
+        if ("psi".equalsIgnoreCase(unit)) {
+            return context.getString(R.string.unit_psi);
+        }
+        if ("kpa".equalsIgnoreCase(unit)) {
+            return context.getString(R.string.unit_kpa);
+        }
+        return context.getString(R.string.unit_bar);
     }
 
     private static PendingIntent mainActivityIntent(Context context) {

@@ -3,6 +3,8 @@ package com.lynkco.e03app.ui;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.AlertDialog;
+import android.appwidget.AppWidgetManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -35,6 +37,7 @@ import com.lynkco.e03app.tpms.TpmsPairingAudit;
 import com.lynkco.e03app.tpms.TpmsPairingController;
 import com.lynkco.e03app.util.AppLog;
 import com.lynkco.e03app.util.Clock;
+import com.lynkco.e03app.widget.TpmsWidgetProvider;
 
 import java.io.File;
 import java.text.SimpleDateFormat;
@@ -105,6 +108,7 @@ public class MainViewBinder {
     private final TpmsPairingController pairingController;
     private final LockMaskView lockMaskDriveMode;
     private final LockMaskView lockMaskSettings;
+    private final View addWidgetButton;
 
     private final int colorInk;
     private final int colorDim;
@@ -189,6 +193,7 @@ public class MainViewBinder {
         pairingController = new TpmsPairingController(activity, session.getSettings());
         lockMaskDriveMode = activity.findViewById(R.id.lock_mask_drive_mode);
         lockMaskSettings = activity.findViewById(R.id.lock_mask_settings);
+        addWidgetButton = activity.findViewById(R.id.add_widget_button);
 
         colorInk = context.getColor(R.color.ink);
         colorDim = context.getColor(R.color.dim);
@@ -277,6 +282,14 @@ public class MainViewBinder {
                 @Override
                 public void onClick(View view) {
                     openTpmsImportPicker();
+                }
+            });
+        }
+        if (addWidgetButton != null) {
+            addWidgetButton.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    requestAddHomeWidget();
                 }
             });
         }
@@ -881,6 +894,31 @@ public class MainViewBinder {
                         updatePairingSummary();
                     }
                 });
+    }
+
+    /** S3-6 重装/清数据后的小工具引导：优先请求桌面固定（API 26+），不支持则提示手动添加路径。 */
+    private void requestAddHomeWidget() {
+        AppWidgetManager manager = AppWidgetManager.getInstance(activity);
+        ComponentName provider = new ComponentName(activity, TpmsWidgetProvider.class);
+        boolean pinSupported = false;
+        boolean requested = false;
+        try {
+            pinSupported = manager.isRequestPinAppWidgetSupported();
+            if (pinSupported) {
+                requested = manager.requestPinAppWidget(provider, null, null);
+            }
+        } catch (RuntimeException e) {
+            AppLog.w(AppLog.TAG_WIDGET, "请求固定小工具失败: " + e.getClass().getSimpleName());
+        }
+        if (requested) {
+            Toast.makeText(activity, R.string.toast_widget_pin_requested,
+                    Toast.LENGTH_LONG).show();
+        } else {
+            Toast.makeText(activity, R.string.toast_widget_add_manual,
+                    Toast.LENGTH_LONG).show();
+        }
+        AppLog.i(AppLog.TAG_WIDGET, "添加桌面小组件请求 pinSupported=" + pinSupported
+                + " requested=" + requested);
     }
 
     private String modeName(int mode) {

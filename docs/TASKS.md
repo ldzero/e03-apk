@@ -67,7 +67,7 @@
 | S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | S3-1/S3-2 | DONE（L1 渲染/Provider/Manifest 完成；L3/L4 待设备） |
 | S3-4 | `WidgetPublisher` 节流推送 | S3-3 | DOING（`WidgetPublishPolicy` L2 30 断言 + `WidgetPublisher`/`CarSession` 接线 L1 完成；L3/L4 `TC-S3-02` 待设备；胎压源待 S4/S2-7） |
 | S3-5 | 过期/空态/服务停止样式 | S3-3 | DOING（`WidgetStatusResolver` + `WidgetRenderer` 灰显/状态行已接；L3/L4 `TC-S3-04/05` 待设备） |
-| S3-6 | 重启保留/重装引导/点击打开 | S3-3 | TODO |
+| S3-6 | 重启保留/重装引导/点击打开 | S3-3 | DOING（L1：重启 serviceAlive 修正、重装/添加引导入口、点击打开；L4 `TC-S3-01/03/06` 待设备） |
 | S3-7 | 真机小工具验收 + Tag `v0.4.0` | S3-1~S3-6 | TODO |
 
 ### 4.3 S4 TPMS 真机闭环（Tag `v0.5.0`）
