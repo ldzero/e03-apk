@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 小工具选择器占位预览图（本地资源，无网络图片；正式视觉待 L4 目检后替换） -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android"
+    android:shape="rectangle">
+    <solid android:color="@color/card" />
+    <corners android:radius="@dimen/card_radius" />
+    <stroke
+        android:width="2dp"
+        android:color="@color/accent" />
+</shape>

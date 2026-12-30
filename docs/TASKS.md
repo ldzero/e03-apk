@@ -63,7 +63,7 @@
 | ID | 任务 | 依赖 | 状态 |
 |---|---|---|---|
 | S3-1 | `WidgetSnapshot` + `WidgetStateStore` JSON | S2-8 | DONE（L2 通过，L3/L4 待设备） |
-| S3-2 | `widget_tpms_fuel.xml` + `tpms_widget_info.xml` 1×2 布局 | S3-1 | TODO |
+| S3-2 | `widget_tpms_fuel.xml` + `tpms_widget_info.xml` 1×2 布局 | S3-1 | DONE（L1 布局/Provider 配置完成；L4 目检待设备） |
 | S3-3 | `WidgetRenderer` + `TpmsWidgetProvider` | S3-1/S3-2 | TODO |
 | S3-4 | `WidgetPublisher` 节流推送 | S3-3（已放宽：`WidgetPublishPolicy` 逻辑侧先行，见 v1.8 门禁） | TODO（逻辑侧先行） |
 | S3-5 | 过期/空态/服务停止样式 | S3-3（已放宽：`WidgetStatusResolver` 逻辑侧先行，见 v1.8 门禁） | TODO（逻辑侧先行） |
