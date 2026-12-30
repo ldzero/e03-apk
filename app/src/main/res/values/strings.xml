@@ -17,10 +17,6 @@
     <string name="speed_format">车速 %1$d km/h</string>
     <string name="car_speed_format">%1$d km/h</string>
 
-    <string name="nav_vehicle">车辆</string>
-    <string name="nav_mode">模式</string>
-    <string name="nav_settings">设置</string>
-
     <string name="title_vehicle_status">车辆状态</string>
     <string name="car_placeholder_subtitle">未连接车辆 · 离线显示</string>
     <string name="car_placeholder_connected">已连接车控 · 本地数据</string>

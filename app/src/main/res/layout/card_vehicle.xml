@@ -42,7 +42,7 @@
         <com.lynkco.e03app.ui.CarSilhouetteView
             android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:paddingBottom="30dp"
+            android:paddingBottom="36dp"
             android:paddingLeft="12dp"
             android:paddingRight="12dp"
             android:paddingTop="8dp" />
@@ -308,7 +308,7 @@
 
         <TextView
             android:id="@+id/fuel_value"
-            style="@style/TextAppearance.E03.Caption"
+            style="@style/TextAppearance.E03.ValueSmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/fuel_placeholder" />
@@ -320,7 +320,7 @@
 
         <TextView
             android:id="@+id/range_value"
-            style="@style/TextAppearance.E03.Caption"
+            style="@style/TextAppearance.E03.ValueSmall"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/range_placeholder" />

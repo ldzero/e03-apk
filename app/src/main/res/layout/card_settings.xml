@@ -178,7 +178,7 @@
                     style="@style/TextAppearance.E03.ValueSmall"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:minWidth="56dp"
+                    android:minWidth="64dp"
                     android:gravity="center"
                     android:text="@string/tank_capacity_placeholder" />
 

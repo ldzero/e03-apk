@@ -54,20 +54,14 @@
         <item name="android:textStyle">bold</item>
     </style>
 
-    <style name="TextAppearance.E03.Nav" parent="@android:style/TextAppearance.Material">
+    <style name="TextAppearance.E03.Status" parent="@android:style/TextAppearance.Material">
         <item name="android:textColor">@color/dim</item>
-        <item name="android:textSize">@dimen/text_nav</item>
-    </style>
-
-    <style name="TextAppearance.E03.NavActive" parent="@android:style/TextAppearance.Material">
-        <item name="android:textColor">@color/accent</item>
-        <item name="android:textSize">@dimen/text_nav</item>
-        <item name="android:textStyle">bold</item>
+        <item name="android:textSize">@dimen/text_status</item>
     </style>
 
     <style name="TextAppearance.E03.Button" parent="@android:style/TextAppearance.Material">
         <item name="android:textColor">@color/ink</item>
-        <item name="android:textSize">@dimen/text_body</item>
+        <item name="android:textSize">@dimen/text_button</item>
     </style>
 
     <style name="TextAppearance.E03.Accent" parent="@android:style/TextAppearance.Material">

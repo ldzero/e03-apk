@@ -42,15 +42,15 @@
 
             <TextView
                 android:id="@+id/top_connection_status"
-                style="@style/TextAppearance.E03.Caption"
+                style="@style/TextAppearance.E03.Status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/space_4"
+                android:layout_marginLeft="@dimen/space_8"
                 android:text="@string/status_disconnected" />
 
             <TextView
                 android:id="@+id/top_speed"
-                style="@style/TextAppearance.E03.Caption"
+                style="@style/TextAppearance.E03.Status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_marginLeft="@dimen/space_12"
@@ -74,10 +74,10 @@
 
             <TextView
                 android:id="@+id/top_service_status"
-                style="@style/TextAppearance.E03.Caption"
+                style="@style/TextAppearance.E03.Status"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
-                android:layout_marginLeft="@dimen/space_4"
+                android:layout_marginLeft="@dimen/space_8"
                 android:text="@string/status_service_stopped" />
         </LinearLayout>
     </LinearLayout>
@@ -86,98 +86,58 @@
         android:layout_width="match_parent"
         android:layout_height="0dp"
         android:layout_weight="1"
-        android:orientation="horizontal">
+        android:orientation="vertical"
+        android:paddingBottom="@dimen/content_margin_bottom"
+        android:paddingLeft="@dimen/content_margin_h"
+        android:paddingRight="@dimen/content_margin_h"
+        android:paddingTop="@dimen/content_margin_top">
 
         <LinearLayout
-            android:layout_width="@dimen/nav_width"
+            android:layout_width="match_parent"
             android:layout_height="match_parent"
-            android:gravity="center_horizontal"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/space_8"
-            android:paddingTop="@dimen/space_8">
+            android:orientation="horizontal">
 
-            <TextView
-                style="@style/TextAppearance.E03.NavActive"
-                android:layout_width="@dimen/nav_item_width"
-                android:layout_height="@dimen/nav_item_height"
-                android:background="@drawable/bg_nav_item_active"
-                android:gravity="center"
-                android:text="@string/nav_vehicle" />
-
-            <TextView
-                style="@style/TextAppearance.E03.Nav"
-                android:layout_width="@dimen/nav_item_width"
-                android:layout_height="@dimen/nav_item_height"
-                android:layout_marginTop="@dimen/space_8"
-                android:gravity="center"
-                android:text="@string/nav_mode" />
-
-            <TextView
-                style="@style/TextAppearance.E03.Nav"
-                android:layout_width="@dimen/nav_item_width"
-                android:layout_height="@dimen/nav_item_height"
-                android:layout_marginTop="@dimen/space_8"
-                android:gravity="center"
-                android:text="@string/nav_settings" />
-        </LinearLayout>
-
-        <LinearLayout
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:orientation="vertical"
-            android:paddingBottom="@dimen/content_margin_bottom"
-            android:paddingLeft="@dimen/content_margin_h"
-            android:paddingRight="@dimen/content_margin_h"
-            android:paddingTop="@dimen/content_margin_top">
-
-            <LinearLayout
-                android:layout_width="match_parent"
+            <include
+                layout="@layout/card_vehicle"
+                android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:orientation="horizontal">
+                android:layout_marginRight="@dimen/column_gap_half"
+                android:layout_weight="1.05" />
+
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/column_gap_half"
+                android:layout_marginRight="@dimen/column_gap_half"
+                android:layout_weight="1">
 
                 <include
-                    layout="@layout/card_vehicle"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginRight="@dimen/column_gap_half"
-                    android:layout_weight="0.95" />
+                    layout="@layout/card_drive_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginLeft="@dimen/column_gap_half"
-                    android:layout_marginRight="@dimen/column_gap_half"
-                    android:layout_weight="1">
+                <com.lynkco.e03app.ui.LockMaskView
+                    android:id="@+id/lock_mask_drive_mode"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
 
-                    <include
-                        layout="@layout/card_drive_mode"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
+            <FrameLayout
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_marginLeft="@dimen/column_gap_half"
+                android:layout_weight="1.05">
 
-                    <com.lynkco.e03app.ui.LockMaskView
-                        android:id="@+id/lock_mask_drive_mode"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
-                </FrameLayout>
+                <include
+                    layout="@layout/card_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
 
-                <FrameLayout
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_marginLeft="@dimen/column_gap_half"
-                    android:layout_weight="1.15">
-
-                    <include
-                        layout="@layout/card_settings"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
-
-                    <com.lynkco.e03app.ui.LockMaskView
-                        android:id="@+id/lock_mask_settings"
-                        android:layout_width="match_parent"
-                        android:layout_height="match_parent" />
-                </FrameLayout>
-            </LinearLayout>
+                <com.lynkco.e03app.ui.LockMaskView
+                    android:id="@+id/lock_mask_settings"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent" />
+            </FrameLayout>
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

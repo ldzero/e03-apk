@@ -57,14 +57,14 @@ public class PermissionCardView extends LinearLayout {
 
         titleView = new TextView(context);
         titleView.setTextColor(context.getColor(R.color.accent));
-        titleView.setTextSize(15f);
+        titleView.setTextSize(16f);
         titleView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
         titleView.setLayoutParams(new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         header.addView(titleView);
 
         toggleView = new TextView(context);
         toggleView.setTextColor(context.getColor(R.color.dim));
-        toggleView.setTextSize(12f);
+        toggleView.setTextSize(13f);
         toggleView.setPadding(dp(context, 8), 0, 0, 0);
         header.addView(toggleView);
         addView(header);
@@ -101,20 +101,20 @@ public class PermissionCardView extends LinearLayout {
         TextView name = new TextView(context);
         name.setText(itemTitle(item));
         name.setTextColor(context.getColor(R.color.ink));
-        name.setTextSize(14f);
+        name.setTextSize(15f);
         name.setLayoutParams(new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         header.addView(name);
 
         holder.status = new TextView(context);
-        holder.status.setTextSize(12f);
+        holder.status.setTextSize(13f);
         holder.status.setPadding(dp(context, 4), 0, dp(context, 8), 0);
         header.addView(holder.status);
 
         holder.action = new TextView(context);
-        holder.action.setTextSize(12f);
+        holder.action.setTextSize(13f);
         holder.action.setGravity(Gravity.CENTER);
         holder.action.setMinHeight(dp(context, 48));
-        holder.action.setMinWidth(dp(context, 84));
+        holder.action.setMinWidth(dp(context, 88));
         holder.action.setPadding(dp(context, 10), 0, dp(context, 10), 0);
         holder.action.setBackgroundResource(R.drawable.bg_capsule);
         holder.action.setClickable(true);
@@ -131,11 +131,11 @@ public class PermissionCardView extends LinearLayout {
         TextView purpose = new TextView(context);
         purpose.setText(itemPurpose(item));
         purpose.setTextColor(context.getColor(R.color.dim));
-        purpose.setTextSize(12f);
+        purpose.setTextSize(13f);
         rowBox.addView(purpose);
 
         holder.manualHint = new TextView(context);
-        holder.manualHint.setTextSize(12f);
+        holder.manualHint.setTextSize(13f);
         holder.manualHint.setTextColor(context.getColor(R.color.warn));
         holder.manualHint.setVisibility(GONE);
         rowBox.addView(holder.manualHint);
@@ -271,3 +271,4 @@ public class PermissionCardView extends LinearLayout {
         return Math.round(value * context.getResources().getDisplayMetrics().density);
     }
 }
+

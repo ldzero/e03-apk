@@ -22,7 +22,7 @@
             android:includeFontPadding="false"
             android:text="@string/widget_title"
             android:textColor="@color/ink"
-            android:textSize="13sp"
+            android:textSize="15sp"
             android:textStyle="bold" />
 
         <TextView
@@ -32,7 +32,7 @@
             android:includeFontPadding="false"
             android:text="@string/widget_time_placeholder"
             android:textColor="@color/dim"
-            android:textSize="11sp" />
+            android:textSize="12sp" />
     </LinearLayout>
 
     <LinearLayout
@@ -45,7 +45,7 @@
         <LinearLayout
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1.15"
+            android:layout_weight="1.0"
             android:orientation="vertical">
 
             <LinearLayout
@@ -67,7 +67,7 @@
                         android:includeFontPadding="false"
                         android:text="@string/tyre_fl"
                         android:textColor="@color/dim"
-                        android:textSize="11sp" />
+                        android:textSize="13sp" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -83,7 +83,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/value_placeholder"
                             android:textColor="@color/ink"
-                            android:textSize="24sp" />
+                            android:textSize="29sp" />
 
                         <TextView
                             android:id="@+id/widget_fl_unit"
@@ -93,7 +93,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/unit_bar"
                             android:textColor="@color/dim"
-                            android:textSize="10sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -109,7 +109,7 @@
                         android:includeFontPadding="false"
                         android:text="@string/tyre_fr"
                         android:textColor="@color/dim"
-                        android:textSize="11sp" />
+                        android:textSize="13sp" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -125,7 +125,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/value_placeholder"
                             android:textColor="@color/ink"
-                            android:textSize="24sp" />
+                            android:textSize="29sp" />
 
                         <TextView
                             android:id="@+id/widget_fr_unit"
@@ -135,7 +135,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/unit_bar"
                             android:textColor="@color/dim"
-                            android:textSize="10sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -159,7 +159,7 @@
                         android:includeFontPadding="false"
                         android:text="@string/tyre_rl"
                         android:textColor="@color/dim"
-                        android:textSize="11sp" />
+                        android:textSize="13sp" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -175,7 +175,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/value_placeholder"
                             android:textColor="@color/ink"
-                            android:textSize="24sp" />
+                            android:textSize="29sp" />
 
                         <TextView
                             android:id="@+id/widget_rl_unit"
@@ -185,7 +185,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/unit_bar"
                             android:textColor="@color/dim"
-                            android:textSize="10sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
 
@@ -201,7 +201,7 @@
                         android:includeFontPadding="false"
                         android:text="@string/tyre_rr"
                         android:textColor="@color/dim"
-                        android:textSize="11sp" />
+                        android:textSize="13sp" />
 
                     <LinearLayout
                         android:layout_width="wrap_content"
@@ -217,7 +217,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/value_placeholder"
                             android:textColor="@color/ink"
-                            android:textSize="24sp" />
+                            android:textSize="29sp" />
 
                         <TextView
                             android:id="@+id/widget_rr_unit"
@@ -227,7 +227,7 @@
                             android:includeFontPadding="false"
                             android:text="@string/unit_bar"
                             android:textColor="@color/dim"
-                            android:textSize="10sp" />
+                            android:textSize="12sp" />
                     </LinearLayout>
                 </LinearLayout>
             </LinearLayout>
@@ -237,7 +237,7 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_marginLeft="8dp"
-            android:layout_weight="0.85"
+            android:layout_weight="1.0"
             android:gravity="center_vertical"
             android:orientation="vertical">
 
@@ -248,13 +248,13 @@
                 android:includeFontPadding="false"
                 android:text="@string/widget_fuel_percent_placeholder"
                 android:textColor="@color/ink"
-                android:textSize="15sp" />
+                android:textSize="18sp" />
 
             <ProgressBar
                 android:id="@+id/widget_fuel_progress"
                 style="?android:attr/progressBarStyleHorizontal"
                 android:layout_width="match_parent"
-                android:layout_height="6dp"
+                android:layout_height="8dp"
                 android:layout_marginTop="5dp"
                 android:indeterminate="false"
                 android:max="100"
@@ -270,7 +270,7 @@
                 android:includeFontPadding="false"
                 android:text="@string/widget_fuel_range_placeholder"
                 android:textColor="@color/dim"
-                android:textSize="11sp" />
+                android:textSize="13sp" />
 
             <TextView
                 android:id="@+id/widget_status"
@@ -281,7 +281,7 @@
                 android:singleLine="true"
                 android:text="@string/widget_status_placeholder"
                 android:textColor="@color/dim"
-                android:textSize="11sp" />
+                android:textSize="13sp" />
         </LinearLayout>
     </LinearLayout>
 </LinearLayout>

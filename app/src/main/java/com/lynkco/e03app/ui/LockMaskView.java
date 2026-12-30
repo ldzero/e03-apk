@@ -43,11 +43,11 @@ public class LockMaskView extends FrameLayout {
         content.setLayoutParams(contentParams);
 
         LockIconView icon = new LockIconView(context);
-        content.addView(icon, new LinearLayout.LayoutParams(dp(36), dp(36)));
+        content.addView(icon, new LinearLayout.LayoutParams(dp(44), dp(44)));
 
         titleView = new TextView(context);
         titleView.setTextColor(context.getColor(R.color.ink));
-        titleView.setTextSize(17f);
+        titleView.setTextSize(20f);
         titleView.setTypeface(null, Typeface.BOLD);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -56,7 +56,7 @@ public class LockMaskView extends FrameLayout {
 
         subtitleView = new TextView(context);
         subtitleView.setTextColor(context.getColor(R.color.dim));
-        subtitleView.setTextSize(13f);
+        subtitleView.setTextSize(15f);
         LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         subtitleParams.topMargin = dp(4);
@@ -127,3 +127,4 @@ public class LockMaskView extends FrameLayout {
         }
     }
 }
+
