@@ -141,7 +141,7 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginRight="@dimen/column_gap_half"
-                    android:layout_weight="1.15" />
+                    android:layout_weight="0.95" />
 
                 <FrameLayout
                     android:layout_width="0dp"
@@ -165,7 +165,7 @@
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginLeft="@dimen/column_gap_half"
-                    android:layout_weight="0.95">
+                    android:layout_weight="1.15">
 
                     <include
                         layout="@layout/card_settings"

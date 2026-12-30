@@ -25,6 +25,7 @@ public final class WidgetLayoutConsistencyTests {
     private static final Set<String> REQUIRED_IDS = new LinkedHashSet<String>(Arrays.asList(
             "widget_root", "widget_title", "widget_time",
             "widget_fl_value", "widget_fr_value", "widget_rl_value", "widget_rr_value",
+            "widget_fl_unit", "widget_fr_unit", "widget_rl_unit", "widget_rr_unit",
             "widget_fuel_percent", "widget_fuel_progress", "widget_fuel_range",
             "widget_status"
     ));

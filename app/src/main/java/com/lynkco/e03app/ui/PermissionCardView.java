@@ -14,10 +14,13 @@ import com.lynkco.e03app.R;
 import java.util.ArrayList;
 import java.util.List;
 
-/** 设置卡片内嵌的权限引导视图：名称、状态、用途、跳转；失败显示手动路径。 */
+/** 设置卡片内嵌的权限引导视图：名称、状态、用途、跳转；失败显示手动路径。默认折叠，点标题展开。 */
 public class PermissionCardView extends LinearLayout {
     private final List<RowHolder> rows = new ArrayList<RowHolder>();
     private TextView titleView;
+    private TextView toggleView;
+    private LinearLayout rowsContainer;
+    private boolean expanded;
 
     private final class RowHolder {
         PermissionGuide.Item item;
@@ -39,16 +42,48 @@ public class PermissionCardView extends LinearLayout {
     private void init(Context context) {
         setOrientation(VERTICAL);
 
+        LinearLayout header = new LinearLayout(context);
+        header.setOrientation(HORIZONTAL);
+        header.setGravity(Gravity.CENTER_VERTICAL);
+        header.setMinimumHeight(dp(context, 48));
+        header.setClickable(true);
+        header.setFocusable(true);
+        header.setOnClickListener(new OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                setExpanded(!expanded);
+            }
+        });
+
         titleView = new TextView(context);
         titleView.setTextColor(context.getColor(R.color.accent));
-        titleView.setTextSize(14f);
+        titleView.setTextSize(15f);
         titleView.setTypeface(android.graphics.Typeface.DEFAULT_BOLD);
-        addView(titleView);
+        titleView.setLayoutParams(new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
+        header.addView(titleView);
+
+        toggleView = new TextView(context);
+        toggleView.setTextColor(context.getColor(R.color.dim));
+        toggleView.setTextSize(12f);
+        toggleView.setPadding(dp(context, 8), 0, 0, 0);
+        header.addView(toggleView);
+        addView(header);
+
+        rowsContainer = new LinearLayout(context);
+        rowsContainer.setOrientation(VERTICAL);
+        addView(rowsContainer);
 
         for (PermissionGuide.Item item : PermissionGuide.Item.values()) {
             addRow(context, item);
         }
+        setExpanded(false);
         refresh();
+    }
+
+    private void setExpanded(boolean value) {
+        expanded = value;
+        rowsContainer.setVisibility(value ? VISIBLE : GONE);
+        toggleView.setText(value ? "收起" : "展开");
     }
 
     private void addRow(Context context, final PermissionGuide.Item item) {
@@ -57,7 +92,7 @@ public class PermissionCardView extends LinearLayout {
 
         LinearLayout rowBox = new LinearLayout(context);
         rowBox.setOrientation(VERTICAL);
-        rowBox.setPadding(0, dp(context, 8), 0, dp(context, 8));
+        rowBox.setPadding(0, dp(context, 6), 0, dp(context, 6));
 
         LinearLayout header = new LinearLayout(context);
         header.setOrientation(HORIZONTAL);
@@ -66,20 +101,20 @@ public class PermissionCardView extends LinearLayout {
         TextView name = new TextView(context);
         name.setText(itemTitle(item));
         name.setTextColor(context.getColor(R.color.ink));
-        name.setTextSize(13f);
+        name.setTextSize(14f);
         name.setLayoutParams(new LayoutParams(0, LayoutParams.WRAP_CONTENT, 1f));
         header.addView(name);
 
         holder.status = new TextView(context);
-        holder.status.setTextSize(11f);
+        holder.status.setTextSize(12f);
         holder.status.setPadding(dp(context, 4), 0, dp(context, 8), 0);
         header.addView(holder.status);
 
         holder.action = new TextView(context);
-        holder.action.setTextSize(11f);
+        holder.action.setTextSize(12f);
         holder.action.setGravity(Gravity.CENTER);
         holder.action.setMinHeight(dp(context, 48));
-        holder.action.setMinWidth(dp(context, 80));
+        holder.action.setMinWidth(dp(context, 84));
         holder.action.setPadding(dp(context, 10), 0, dp(context, 10), 0);
         holder.action.setBackgroundResource(R.drawable.bg_capsule);
         holder.action.setClickable(true);
@@ -96,17 +131,17 @@ public class PermissionCardView extends LinearLayout {
         TextView purpose = new TextView(context);
         purpose.setText(itemPurpose(item));
         purpose.setTextColor(context.getColor(R.color.dim));
-        purpose.setTextSize(11f);
+        purpose.setTextSize(12f);
         rowBox.addView(purpose);
 
         holder.manualHint = new TextView(context);
-        holder.manualHint.setTextSize(11f);
+        holder.manualHint.setTextSize(12f);
         holder.manualHint.setTextColor(context.getColor(R.color.warn));
         holder.manualHint.setVisibility(GONE);
         rowBox.addView(holder.manualHint);
 
         rows.add(holder);
-        addView(rowBox);
+        rowsContainer.addView(rowBox);
     }
 
     private void openItem(PermissionGuide.Item item, RowHolder holder) {

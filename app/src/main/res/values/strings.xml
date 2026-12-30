@@ -22,8 +22,7 @@
     <string name="nav_settings">设置</string>
 
     <string name="title_vehicle_status">车辆状态</string>
-    <string name="car_placeholder_title">车模占位</string>
-    <string name="car_placeholder_subtitle">未连接车辆 · 不加载网络模型</string>
+    <string name="car_placeholder_subtitle">未连接车辆 · 离线显示</string>
     <string name="car_placeholder_connected">已连接车控 · 本地数据</string>
     <string name="tyre_fl">左前</string>
     <string name="tyre_fr">右前</string>
@@ -130,5 +129,4 @@
     <string name="widget_fuel_detail_format">%1$s · %2$s</string>
     <string name="widget_fuel_range_placeholder">油量 -- · 续航 --</string>
     <string name="widget_status_placeholder">暂无数据</string>
-    <string name="hint_static_preview">静态骨架 · 未接入车控 / BLE</string>
 </resources>

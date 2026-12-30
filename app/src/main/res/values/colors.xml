@@ -4,8 +4,8 @@
     <color name="card">#FF0C0E13</color>
     <color name="surface">#FF11141B</color>
     <color name="ink">#FFF0F2F4</color>
-    <color name="dim">#73F0F2F4</color>
-    <color name="dimmer">#47F0F2F4</color>
+    <color name="dim">#94F0F2F4</color>
+    <color name="dimmer">#5CF0F2F4</color>
     <color name="accent">#FF2FE3C8</color>
     <color name="warn">#FFFF7A45</color>
     <color name="card_border">#16FFFFFF</color>

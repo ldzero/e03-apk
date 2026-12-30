@@ -32,6 +32,13 @@ public final class WidgetRenderer {
             R.id.widget_rr_value
     };
 
+    private static final int[] TYRE_UNIT_VIEW_IDS = {
+            R.id.widget_fl_unit,
+            R.id.widget_fr_unit,
+            R.id.widget_rl_unit,
+            R.id.widget_rr_unit
+    };
+
     private WidgetRenderer() {
     }
 
@@ -63,14 +70,15 @@ public final class WidgetRenderer {
         RemoteViews views = new RemoteViews(context.getPackageName(), layoutId);
         String time = new SimpleDateFormat("HH:mm", Locale.CHINA).format(new Date(nowMs));
         String pressureUnit = unit == null || unit.length() == 0 ? "bar" : unit;
+        String unitText = unitLabel(context, pressureUnit);
         views.setTextViewText(R.id.widget_time,
-                context.getString(R.string.widget_time_with_unit_format,
-                        unitLabel(context, pressureUnit), time));
+                context.getString(R.string.widget_time_with_unit_format, unitText, time));
         for (int i = 0; i < WidgetSnapshot.TYRE_COUNT; i++) {
             TyreState tyre = safe.getTyre(i);
             views.setTextViewText(TYRE_VIEW_IDS[i],
                     UnitConverter.formatPressure(tyre.pressureKpa, pressureUnit));
             views.setTextColor(TYRE_VIEW_IDS[i], valueColor);
+            views.setTextViewText(TYRE_UNIT_VIEW_IDS[i], unitText);
         }
 
         float fuelL = UnitConverter.mLToL(safe.fuelMl);

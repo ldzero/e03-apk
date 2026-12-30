@@ -47,7 +47,7 @@ public class LockMaskView extends FrameLayout {
 
         titleView = new TextView(context);
         titleView.setTextColor(context.getColor(R.color.ink));
-        titleView.setTextSize(16f);
+        titleView.setTextSize(17f);
         titleView.setTypeface(null, Typeface.BOLD);
         LinearLayout.LayoutParams titleParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -56,7 +56,7 @@ public class LockMaskView extends FrameLayout {
 
         subtitleView = new TextView(context);
         subtitleView.setTextColor(context.getColor(R.color.dim));
-        subtitleView.setTextSize(12f);
+        subtitleView.setTextSize(13f);
         LinearLayout.LayoutParams subtitleParams = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         subtitleParams.topMargin = dp(4);

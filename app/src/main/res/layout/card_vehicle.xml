@@ -39,27 +39,22 @@
         android:background="@drawable/bg_surface_box"
         android:minHeight="@dimen/car_placeholder_min_height">
 
-        <LinearLayout
+        <com.lynkco.e03app.ui.CarSilhouetteView
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:paddingBottom="30dp"
+            android:paddingLeft="12dp"
+            android:paddingRight="12dp"
+            android:paddingTop="8dp" />
+
+        <TextView
+            android:id="@+id/car_placeholder_subtitle"
+            style="@style/TextAppearance.E03.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_gravity="center"
-            android:gravity="center_horizontal"
-            android:orientation="vertical">
-
-            <TextView
-                style="@style/TextAppearance.E03.ValueSmall"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="@string/car_placeholder_title" />
-
-            <TextView
-                android:id="@+id/car_placeholder_subtitle"
-                style="@style/TextAppearance.E03.Caption"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="@dimen/space_4"
-                android:text="@string/car_placeholder_subtitle" />
-        </LinearLayout>
+            android:layout_gravity="bottom|center_horizontal"
+            android:layout_marginBottom="@dimen/space_8"
+            android:text="@string/car_placeholder_subtitle" />
     </FrameLayout>
 
     <LinearLayout
