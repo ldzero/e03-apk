@@ -18,7 +18,8 @@
 | I-009 | 环境 | 本机无 Git Bash，且 `E03-APK-DevKit/tools`（jdk、android-sdk）缺失，`scripts/*.sh` 无法执行 | L1/L2 只能手工等价执行（javac/java），构建与 verify 结论需在具备工具链的机器复跑 | AI/人 | RESOLVED（Git Bash 在 `D:\Program Files\Git\bin\bash.exe`；tools 实际在 `D:\E03-APK-DevKit\tools`，仓库内用 junction 指向；`test.sh`/`build.sh`/`verify.sh` 已实跑通过） |
 | I-010 | 需求 | SRS 8.2 第 5 条括号列“协议未知”为失败原因；SRS 8.5 表、R-17 与 CONTRACTS 第 4 节要求“未知 protocol 回退默认并提示” | S2-4 导入校验行为可能存在歧义；当前按 8.5/契约实现：回退 `ble_tpms_v1` 并记录 `unknown_protocol` 警告、不拒绝 | 人 | OPEN（待确认；若需改为拒绝，只改 `TpmsConfigImporter` 与测试） |
 | I-011 | 缺陷（P0，已修复） | S1-1 车控连接线程 `e03-car` 未准备 Looper，真机首次连接抛 `RuntimeException: Can't create handler inside thread ... that has not called Looper.prepare()`，连接 100% 失败 | S1-01~S1-09、S2 全部车控读取/写入不可用 | AI | RESOLVED（`AdaptApiClient.attemptConnect()` 开头 `Looper.myLooper()==null` 时 `Looper.prepare()`，与探针 v9 实测一致；真机复测 `车控连接成功 fn=CarFunctionImpl sensor=SensorImpl carInfo=CarInfo`） |
-| I-012 | 缺陷（P1，已修复） | S1-4 主界面未展示 ISS 状态（SDD 5.1.2 要求“启停 开/关/未知”、SRS FR-05 要求“展示开/关/未知”），TC-S1-04 无法在 UI 验收 | FR-05、TC-S1-04 | AI | RESOLVED（`card_drive_mode.xml` 增加“启停”行 + `iss_current_value`，`MainViewBinder` 按 `snapshot.iss` 绑定 开/关/未知，未知/非实时灰色；待真机复验） |
+| I-012 | 缺陷（P1，已修复） | S1-4 主界面未展示 ISS 状态（SDD 5.1.2 要求“启停 开/关/未知”、SRS FR-05 要求“展示开/关/未知”），TC-S1-04 无法在 UI 验收 | FR-05、TC-S1-04 | AI | RESOLVED（`card_drive_mode.xml` 增加“启停”行 + `iss_current_value`，`MainViewBinder` 按 `snapshot.iss` 绑定 开/关/未知，未知/非实时灰色；真机复验通过） |
+| I-013 | 缺陷（P1，修复中） | ISS 守护写回 0 偶发回读仍为 1（车机模式切换后二次置 1 或写后生效延迟），事件驱动下失败后无重试，ISS 停留在开 | TC-S2-04 可靠性 | AI | FIXING（`CarSession.scheduleIssCheck` 对 ISS=1 追加 2.2s 延迟复核，仍为 1 时再次调用 `IssGuard.onIssChanged`，由状态机按单轮 3 次/连续失败 2 次暂停约束；待真机复测） |
 
 ## 模板
 

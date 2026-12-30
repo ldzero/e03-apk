@@ -29,6 +29,7 @@ public final class CarSession {
     }
 
     private static final long FUEL_POLL_MS = 1000L;
+    private static final long ISS_RECHECK_DELAY_MS = 2200L;
     private static CarSession instance;
 
     private final Settings settings;
@@ -241,12 +242,30 @@ public final class CarSession {
             });
         }
         if (issChanged) {
-            guardExecutor.execute(new Runnable() {
-                @Override
-                public void run() {
-                    issGuard.onIssChanged(iss);
-                }
-            });
+            scheduleIssCheck(iss);
         }
+    }
+
+    /** ISS 变化交给守护；ISS=1 时追加一次延迟复核，覆盖写回失败或车机二次置 1 的情况。 */
+    private void scheduleIssCheck(final int iss) {
+        guardExecutor.execute(new Runnable() {
+            @Override
+            public void run() {
+                issGuard.onIssChanged(iss);
+            }
+        });
+        if (iss != CarConstants.ISS_ON) {
+            return;
+        }
+        guardExecutor.schedule(new Runnable() {
+            @Override
+            public void run() {
+                VehicleSnapshot latest = repository.getSnapshot();
+                if (latest.carConnected && latest.iss == CarConstants.ISS_ON) {
+                    AppLog.i(AppLog.TAG_CAR, "ISS 延迟复核：仍为 1，再次交给守护");
+                    issGuard.onIssChanged(CarConstants.ISS_ON);
+                }
+            }
+        }, ISS_RECHECK_DELAY_MS, TimeUnit.MILLISECONDS);
     }
 }
