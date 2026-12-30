@@ -3,9 +3,9 @@
 | 项目 | 内容 |
 |---|---|
 | 项目名称 | 领克 E03 车机助手（`com.lynkco.e03app`） |
-| 文档版本 | v1.4（设计基线，修订版） |
+| 文档版本 | v1.5（设计基线，修订版） |
 | 编写日期 | 2026-12-29 |
-| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.4 |
+| 对应需求 | [E03-APK-需求规格说明书](E03-APK-需求规格说明书.md) v1.5 |
 | 平台 | Android 10（API 29），1280×720 横屏，普通签名 APK |
 | 参考工程 | `E03-APK-DevKit/reference/probe-v9`（已真机验证的探针） |
 
@@ -18,6 +18,7 @@
 | v1.2 | 2026-12-29 | 执行工具链排除：重建单提交历史，`.git` 降至约 25MB，待推送约 89MB；更新资源策略与风险 |
 | v1.3 | 2026-12-29 | 新增蓝牙传感器配对（快速配置导入/手动逐轮扫描）设计；新增 `TpmsPowerPolicy` 可替换低功耗策略框架，参数待实车标定 |
 | v1.4 | 2026-12-29 | 撤回具体低功耗策略/参数/接口设计，仅保留“策略待实车测试后补充”的约束；配对流程保持不变 |
+| v1.5 | 2026-12-30 | 驾驶模式记忆改为单开关恢复 + 上电启动保护窗口重试；ISS 守护限定经济/舒适并支持上电强制关闭；油箱默认 50L + 标定覆盖开关；车速口径明确为 km/h 直用不乘 3.6 |
 
 > 本文档定义架构、模块、接口、状态机、数据结构、构建与协作方式，是分步开发的施工图。需求口径以 SRS 为准；本文档中的类名、接口、键名在开发中保持稳定，变更需同步更新本文档。
 
@@ -422,48 +423,64 @@ static final int INFO_FUEL_CAPACITY = 2097408;     // ICarInfo.FLT_INFO_FUEL_CAP
 | 挡位/点火/手刹 | `SENSOR_TYPE_GEAR` 等 | notavailable | — | 不作为依赖 |
 
 > 数据来源：`reference/probe-v9/captures/20261229-173738-pre-reboot-v9/digest.md`。`supported=active` 不代表数值一定有效，仍需做 0/NaN 哨兵判定。
+>
+> **车速口径（v1.5 明确）**：`ISensor.getSensorLatestValue(1048832)` 在 E03 上直接返回 **km/h**，`CarRepository` 原样写入 `speedKph`，**禁止再乘 3.6**，仅做 NaN/负值/哨兵过滤；驻车判定 `speedKph < 1`。与 `lynkco-oem-enhancer` 的 m/s 口径不同，不得混用（ADR-0009）。
 
-### 5.4 驾驶模式记忆（M-05）
+### 5.4 驾驶模式恢复（M-05）
 
 #### 5.4.1 状态机
 
 ```text
-DISABLED ──用户开启──► IDLE
-IDLE ──服务启动/重连/模式恢复──► EVALUATING
-EVALUATING ──当前值==目标值──► IDLE
-EVALUATING ──当前值合法且!=目标──► PARK_CHECK
+DISABLED ──用户开启「恢复上次驾驶模式」──► IDLE
+IDLE ──首次连接/上电──► onStartup(): 打开启动保护窗口(15s) + 记录 last_drive_mode 作为目标
+IDLE ──窗口内重试(每1s)──► EVALUATING
+EVALUATING ──当前值==last_drive_mode──► IDLE（结束恢复）
+EVALUATING ──当前值合法且!=last──► PARK_CHECK
 PARK_CHECK ──车速<1 km/h──► WRITING
-PARK_CHECK ──车速>=1或不可读──► IDLE（记录“非驻车/未知”）
-WRITING ──回读一致──► IDLE（记录成功）
-WRITING ──回读不一致──► RETRY(最多1次) ──仍失败──► SUSPENDED
-SUSPENDED ──用户手动操作/重连──► IDLE
+PARK_CHECK ──车速>=1或不可读──► IDLE（保留 pending，窗口内每1s重试；窗口结束放弃并记录 notParked）
+WRITING ──回读一致──► IDLE（startupPending=false，记录成功）
+WRITING ──回读不一致──► RETRY(最多1次) ──仍失败──► SUSPENDED（至下次上电/重连）
+SUSPENDED ──重连──► IDLE
 任意 ──用户关闭──► DISABLED（取消未完成写入）
 ```
 
 #### 5.4.2 触发与规则
 
-1. 触发点仅三处：服务启动首次连接、车控重连成功、当前模式由非法恢复合法；
-2. 运行期收到模式变化回调：若变化值合法且**非本应用写入**（写入后 2 秒标记窗口内忽略），更新 `drive_target_mode`，不写回；
-3. 写前校验：当前模式必须为三个合法 ID 之一；目标模式必须合法；
-3.1 **驻车校验**：`CarRepository.speedKph < 1` 才允许写入；车速不可读或 ≥1 时放弃并记录 `notParked`，UI 提示“请停车后恢复模式”；
-3.2 用户在车机上主动切换模式只更新目标值，应用不写回，行驶中也一样；
-4. 写入冷却 3 秒，单轮最多 1 次重试；
-5. 写入审计字段：`before/target/accepted/after/elapsedMs/trigger`；
-6. 关闭开关时立即取消待执行写入。
+1. **单开关**：`restore_last_drive_mode`（默认 true）；旧 `drive_memory_enabled`/`drive_target_mode` 废弃，仅 `last_drive_mode` 读取时对旧 `drive_target_mode` 做一次性迁移兜底；
+2. **持续记录**：运行期每次合法模式变化（车机手动或应用手动按钮成功）更新 `last_drive_mode`；应用自身写入后 2 秒回声窗口内忽略；上电启动保护窗口内的 ECU 默认值不得覆盖 `last_drive_mode`；
+3. 触发：服务启动/车控首次连接成功时 `onStartup()` 打开 **15 秒启动保护窗口**并立即评估；窗口内每 1 秒重试一次（信号未就绪/非驻车不放弃）；窗口结束调用 `onStartupWindowEnd()` 停止恢复；
+4. 写前校验：当前模式必须为三个合法 ID 之一；记忆值必须合法；
+4.1 **驻车校验**：`speedKph < 1` 才允许写入；车速不可读或 ≥1 时保留 pending 并在窗口内重试，窗口结束放弃并记录 `notParked`，UI 提示“请停车后恢复模式”；
+4.2 窗口结束后用户在车机上主动切换模式只更新 `last_drive_mode`，应用不写回、不拉回；
+5. 写入冷却 3 秒，单次评估最多 1 次重试；写入失败暂停至下次上电/重连；
+6. 写入审计字段：`before/target/accepted/after/elapsedMs/trigger`（trigger=connect/startup_retry/manual）；
+7. 关闭开关时立即停止恢复流程；
+8. 端到端“点火即恢复”依赖 S5 自启通道，当前 S5 未实现时由服务/应用启动触发。
 
 #### 5.4.3 伪代码（不使用 lambda）
 
 ```java
+void onStartup() {
+    if (!settings.isRestoreEnabled()) return;
+    startupPending = true;
+    startupWindowUntilMs = clock.now() + STARTUP_WINDOW_MS; // 15000
+    evaluate("connect");
+}
 void evaluate(String trigger) {
-    if (!settings.isDriveMemoryEnabled()) return;
-    int target = settings.getDriveTargetMode();
-    if (!CarConstants.isValidMode(target)) return;
+    if (!settings.isRestoreEnabled()) return;
+    if (now > startupWindowUntilMs) { startupPending = false; log.i("startupWindowExpired"); return; }
+    int target = settings.getLastMode();
+    if (!isValidMode(target)) return;
     Float speed = gateway.readSensor(SENSOR_CAR_SPEED);
-    if (speed == null || speed.floatValue() >= 1f) { log.w("notParked"); return; }
+    if (speed == null || speed >= 1f) { log.w("notParked"); return; } // 保留 pending
     Integer current = gateway.readFunction(FUNC_DRIVE_MODE);
-    if (current == null || !isValidMode(current)) { log.w(...); return; }
-    if (current == target) return;
+    if (current == null || !isValidMode(current)) return;
+    if (current == target) { startupPending = false; return; }
     apply(target, current, trigger);
+}
+void onModeObserved(int mode) {
+    if (!isValidMode(mode) || startupPending || isEcho()) return;
+    settings.setLastMode(mode);
 }
 ```
 
@@ -473,28 +490,30 @@ void evaluate(String trigger) {
 
 ```text
 DISABLED ──开启──► MONITOR
-MONITOR ──驾驶模式变化──► WINDOW_OPEN(8s)
+MONITOR/任意 ──模式=经济/舒适（含上电首次合法）──► WINDOW_OPEN(8s) → 若当前 ISS==1 立即按干预流程处理
 WINDOW_OPEN ──ISS==1──► INTERVENING
 INTERVENING ──写0成功/回读0──► COOLDOWN(2s) ──► MONITOR
 INTERVENING ──失败──► FAIL_COUNT+1；连续2次──► SUSPENDED
 WINDOW_OPEN ──8s超时──► MONITOR
+任意 ──模式=运动──► MONITOR（关闭窗口，不写 ISS）
 任意 ──关闭──► DISABLED
 ```
 
 #### 5.5.2 规则
 
-- 仅拦截“驾驶模式变化后 8 秒内 ISS 变 1”；
+- **作用域**：仅经济/舒适模式生效；切到运动模式关闭窗口、不写 ISS；不记忆/不恢复 ISS 偏好；
+- **窗口**：进入经济/舒适、经济↔舒适变化、上电后首次合法经济/舒适都会开启 8 秒窗口；窗口内 ISS=1（含切换时已为 1 或上电默认 1）即写回 0；
 - **只写 `0`，绝不写 `1`**；ISS 关闭动作允许在行驶中执行（与驾驶模式写入的安全等级不同），但必须用户显式开启并受冷却/限次约束；
 - 写前回读确认 ISS==1；写 `0` 后 1 秒回读；
-- 冷却 2 秒；单轮最多 3 次写回；失败 2 次暂停 60 秒；
-- 窗口外 ISS 变化只记录，不干预；
-- 所有判断在 `carExecutor` 串行执行，避免并发写。
+- 冷却 2 秒；单轮最多 3 次写回；失败 2 次暂停至下次模式变化/上电；
+- 窗口外 ISS 变化只记录，不干预（尊重用户手动开启）；
+- 所有判断在 `carExecutor`/guard 单线程串行执行，避免并发写。
 
 ### 5.6 油量/续航/里程（M-07）
 
 - 首次连接成功立即读一次，之后 30 秒周期；
-- 油箱容量优先 `CarInfoReader.readFuelCapacityMl()`（`INFO_FUEL_CAPACITY`，实测 55000mL）；读不到时用 `Settings.tankCapacityL`（默认 55L）；
-- `fuelMl` → `fuelL = round(fuelMl/1000, 1)`；百分比 = `fuelL / tankCapacity * 100`，限制 0~100；
+- 油箱容量：`Settings.tank_capacity_override`（默认 true）为真时优先用 `Settings.tank_capacity_l`（默认 50L，范围 40~80）；为假时优先 `CarInfoReader.readTankCapacityMl()`（`INFO_FUEL_CAPACITY`，实测 55000mL），读不到回退标定值；标定值/开关变更后重置容量缓存立即重算；
+- `fuelMl` → `fuelL = round(fuelMl/1000, 1)`；百分比 = `fuelL / tankCapacity * 100`，限制 0~100（默认 22L/50L = 44%）；
 - 读数 `<=0` 或 `NaN` 视为不可用，保留上次有效值并更新时间戳；
 - 续航 `rangeKm` 取整；若 `rangeKm==0 && fuelL>5`，判为“暂不可用”显示 `--`，不得显示 0 km；
 - 总里程保留 1 位；
@@ -807,14 +826,17 @@ public interface FunctionWatcher {
 public interface DriveModeController {
     int readMode();                       // MODE_* / MODE_UNKNOWN
     boolean requestApply(int mode);       // UI 手动切换，内部校验+回读
-    void evaluate(String trigger);        // 记忆触发点
-    void setMemoryEnabled(boolean enabled);
-    void setTargetMode(int mode);
+    void onStartup();                     // 上电/首次连接：打开启动保护窗口并评估
+    void evaluate(String trigger);        // 启动窗口内重试/评估
+    void onStartupWindowEnd();            // 启动保护窗口结束，停止恢复
+    void onModeObserved(int mode);        // 运行期模式观察（窗口外更新 last_drive_mode）
+    void setRestoreEnabled(boolean enabled);
+    boolean isStartupPending();
 }
 
 public interface IssGuard {
     void setEnabled(boolean enabled);
-    void onDriveModeChanged(int mode);
+    void onDriveModeChanged(int mode);    // 仅经济/舒适开窗口；运动关窗口不写
     void onIssChanged(int iss);
     boolean isIntervening();
 }
@@ -918,33 +940,34 @@ BootChannel → CoreService.onStartCommand
   → AppLog 初始化
   → CarGateway.connect()（carExecutor）
       → Car.create → watcher → connect → 轮询句柄
-  → 成功：CarRepository 首次读取 → DriveModeGuard.evaluate("boot")
+  → 成功：CarRepository 首次读取 → DriveModeGuard.onStartup()（15s 启动保护窗口，窗口内每1s重试）
+                → IssGuard.onDriveModeChanged(mode)（经济/舒适开8s窗口并检查 ISS；运动关闭）
                 → FuelReader.refresh()
                 → TpmsManager.start()（已绑定）
   → 失败：DEGRADED，退避重连，UI 显示未连接
 ```
 
-### 8.2 驾驶模式记忆
+### 8.2 驾驶模式恢复
 
 ```text
-触发(boot/reconnect/recover)
-  → settings.memoryEnabled?
-  → target 合法?
-  → read current
-  → current 合法且 != target?
-  → write(target) → 等待 1s → read back
-  → 一致：audit 成功；不一致：重试 1 次 → 失败 SUSPENDED
+首次连接/重连 → DriveModeGuard.onStartup()
+  → restoreEnabled? → 打开 15s 启动保护窗口，目标 = last_drive_mode
+  → 每 1s 重试 evaluate("startup_retry")（窗口内）
+  → 驻车且 current 合法且 != last? → write(last) → 等待 1s → read back
+  → 一致：audit 成功，startupPending=false；不一致：重试 1 次 → 失败 SUSPENDED
+  → 窗口结束：onStartupWindowEnd() 停止恢复；运行期模式变化只更新 last_drive_mode，不写回
 ```
 
 ### 8.3 启停守护
 
 ```text
-onFunctionChanged(FUNC_DRIVE_MODE)
+onFunctionChanged(FUNC_DRIVE_MODE) 或首次连接
   → 回调值不可信 → 延时 100ms 回读
-  → mode 合法 → IssGuard.onDriveModeChanged(mode)
-      → 开启 8s 窗口
+  → mode 合法且为经济/舒适 → IssGuard.onDriveModeChanged(mode)
+      → 开启 8s 窗口 → 若当前 ISS==1 立即回读确认 → write(0) → 回读
+  → mode=运动 → 关闭窗口，不写 ISS
 onFunctionChanged(FUNC_ENGINE_STOP_START) 或 2s 轮询
-  → iss==1 且在窗口内 → 回读确认 → write(0) → 回读
+  → iss==1 且在窗口内 → 回读确认 → write(0) → 回读（失败按 2.2s 延迟复核重试）
   → 成功：COOLDOWN 2s；失败计数；超限 SUSPENDED
 ```
 
@@ -968,8 +991,8 @@ BLE notification
 |---|---|---|
 | CoreService | STOPPED/STARTING/RUNNING/DEGRADED/STOPPING | 心跳时间 |
 | AdaptApi | DISCONNECTED/CONNECTING/CONNECTED/RECONNECTING | 否 |
-| DriveModeGuard | DISABLED/IDLE/EVALUATING/PARK_CHECK/WRITING/RETRY/SUSPENDED | 开关/目标模式 |
-| IssGuard | DISABLED/MONITOR/WINDOW_OPEN/INTERVENING/COOLDOWN/SUSPENDED | 开关 |
+| DriveModeGuard | DISABLED/IDLE/EVALUATING/PARK_CHECK/WRITING/RETRY/SUSPENDED（+ 启动保护窗口 pending） | 恢复开关/last_drive_mode |
+| IssGuard | DISABLED/MONITOR/WINDOW_OPEN/INTERVENING/COOLDOWN/SUSPENDED | 开关（无 ISS 偏好记忆） |
 | TpmsGattSession | UNBOUND/IDLE/CONNECTING/DISCOVERING/SUBSCRIBING/CONNECTED/BACKOFF/ERROR | 绑定 MAC |
 | TpmsPairing | IDLE/QUICK_PREVIEW/APPLYING/MANUAL_SCAN/MANUAL_CONFIRM/DONE/ERROR | 绑定 MAC/来源 |
 | UI 数据态 | LIVE/STALE/EMPTY/ERROR | 时间戳 |

@@ -1,7 +1,7 @@
 # 冻结契约（CONTRACTS）
 
 > 本文件是代码必须遵守的稳定接口与常量。**修改任何一项都需要先更新 SRS/SDD、写 ADR，并通知人确认。**
-> 最后更新：2026-12-29
+> 最后更新：2026-12-30（v1.5 需求修订，见 ADR-0007/0008/0009）
 
 ## 1. 应用身份
 
@@ -43,7 +43,10 @@ int INFO_FUEL_CAPACITY = 2097408;     // mL，实测 55000
 
 - 驾驶模式回调值不可信，必须延时 50~150ms 用 `getFunctionValue` 复核。
 - 驾驶模式写入仅在车速 <1 km/h；车速不可读时禁止写。
-- ISS 守护只写 0，不写 1。
+- **车速口径**：`SENSOR_CAR_SPEED=1048832` 原始值即 `km/h`，直接使用，禁止乘 3.6；仅过滤 NaN/负值/哨兵。
+- 驾驶模式恢复：单开关 `restore_last_drive_mode`（默认 true）；上电/首次连接进入 15 秒启动保护窗口，窗口内忽略 ECU 默认模式并按 1 秒重试；窗口外只记录 `last_drive_mode` 不写回。
+- ISS 守护只写 0，不写 1；仅经济/舒适模式生效（经济↔舒适、进入经济/舒适、上电后保持关闭），运动模式关闭窗口不写；无 ISS 偏好记忆。
+- 油箱容量：`tank_capacity_override`（默认 true）时用户标定值 `tank_capacity_l`（默认 50L，范围 40~80）优先于 `INFO_FUEL_CAPACITY`（实测 55000mL=55L）；关闭覆盖后回退 ICarInfo 优先。
 - 环境温度、挡位、点火、手刹不可用，不得作为依赖。
 - 续航 0 且油量 >5L 视为不可用，显示 `--`。
 
@@ -51,10 +54,11 @@ int INFO_FUEL_CAPACITY = 2097408;     // mL，实测 55000
 
 | 键 | 类型 | 默认 | 说明 |
 |---|---|---|---|
-| `drive_memory_enabled` | bool | false | 驾驶模式记忆 |
-| `drive_target_mode` | int | 570491138 | 目标模式 |
-| `iss_guard_enabled` | bool | false | 启停守护 |
-| `tank_capacity_l` | int | 55 | 油箱容量兜底值 |
+| `restore_last_drive_mode` | bool | true | 恢复上次驾驶模式（单开关） |
+| `last_drive_mode` | int | 570491138 | 通电期间最后一次有效模式；缺失时回退旧 `drive_target_mode` |
+| `iss_guard_enabled` | bool | false | 启停守护（仅经济/舒适生效，只写 0） |
+| `tank_capacity_l` | int | 50 | 油箱容量用户标定值（L，40~80） |
+| `tank_capacity_override` | bool | true | 标定值优先于 ICarInfo（关闭后回退 ICarInfo 优先） |
 | `tpms_unit` | string | bar | bar/psi/kpa |
 | `tpms_low_threshold_bar` | float | 2.0 | 低压阈值 |
 | `tpms_high_threshold_bar` | float | 3.2 | 高压阈值 |
@@ -63,6 +67,8 @@ int INFO_FUEL_CAPACITY = 2097408;     // mL，实测 55000
 | `tpms_config_version` | int | 0 | 导入配置版本 |
 | `widget_state_json` | string | 空 | 小工具快照 |
 | `prefs_version` | int | 1 | 配置版本 |
+
+> 废弃键：`drive_memory_enabled`、`drive_target_mode`（仅作 `last_drive_mode` 迁移兜底，不再写入新语义；见 ADR-0007）。
 
 ## 4. 配对配置（JSON，v1）
 
@@ -96,7 +102,7 @@ int INFO_FUEL_CAPACITY = 2097408;     // mL，实测 55000
   "serviceAlive": true,
   "speedKph": 0,
   "fuelMl": 22000,
-  "tankMl": 55000,
+  "tankMl": 50000,
   "rangeKm": 431,
   "tyres": [
     {"p": 0, "mac": "AA:BB:CC:DD:EE:01", "kpa": 240, "c": 32, "b": 92, "alarm": 0, "seen": 1767000000000}
@@ -130,15 +136,19 @@ public interface FunctionWatcher {
 public interface DriveModeController {
     int readMode();
     boolean requestApply(int mode);
+    void onStartup();
     void evaluate(String trigger);
-    void setMemoryEnabled(boolean enabled);
-    void setTargetMode(int mode);
+    void onStartupWindowEnd();
+    void onModeObserved(int mode);
+    void setRestoreEnabled(boolean enabled);
+    boolean isStartupPending();
 }
 
 public interface IssGuard {
     void setEnabled(boolean enabled);
     void onDriveModeChanged(int mode);
     void onIssChanged(int iss);
+    boolean isIntervening();
 }
 
 public interface TpmsSource {

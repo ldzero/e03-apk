@@ -13,6 +13,9 @@
 | [0004](0004-tpms-abstraction.md) | TPMS 协议抽象，Mock 仅 debug | 接受 |
 | [0005](0005-low-power-deferred.md) | 低功耗策略待实车测试后补充 | 接受 |
 | [0006](0006-tools-excluded.md) | 工具链移出 Git，离线分发 | 接受 |
+| [0007](0007-drive-restore-and-iss-scope.md) | 驾驶模式单开关恢复与 ISS 守护限定经济/舒适 | 接受 |
+| [0008](0008-tank-capacity-override.md) | 油箱容量用户标定优先（默认 50L、覆盖开关默认开） | 接受 |
+| [0009](0009-speed-kmh-direct.md) | 车速原始值即 km/h 直接使用，不乘 3.6 | 接受 |
 
 ## 模板
 
