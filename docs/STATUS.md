@@ -7,13 +7,13 @@
 
 | 项 | 值 |
 |---|---|
-| 当前阶段 | S0/S1 实机验收完成并打 Tag `v0.1.0`、`v0.2.0`；S2 逻辑侧（S2-1/S2-2/S2-4 Importer/S2-6 逻辑）L2 完成，待 UI/服务接入与实车 L3/L4 |
-| 当前任务 | S0-6 / S0-7 / S1-7 已 DONE（真机设备 `1EC8DD8A702`，Android 10 / API 29） |
-| 下一任务 | S2 接入：细化 S2-3 卡并把 `DriveModeGuard`/`IssGuard`/`Settings` 接入 `MainViewBinder`/`CoreService`（模式按钮、记忆/开关、结果提示、驻车锁定），设备在线可即时 L3/L4 |
-| 代码状态 | S0/S1 全部模块 + 两个修复：`AdaptApiClient` 连接线程 `Looper.prepare()`（I-011）、`MainViewBinder`/`card_drive_mode.xml` 展示 ISS 启停状态（I-012）；S2 逻辑类已实现但**尚未接入 UI/服务** |
-| 构建状态 | `scripts/test.sh` 全部 L2 通过；`dist/e03-app-0.1.0-2dcf586.apk`（87486 字节，md5 `da1d8ec92e7cf856e04c10f97512688e`）；`verify.sh` PASS |
+| 当前阶段 | S0/S1 实机验收完成并打 Tag `v0.1.0`、`v0.2.0`；S2-1/S2-2 接入 + S2-3 真机通过（TC-S2-01/02/04/05/10） |
+| 当前任务 | S2 控制接入与实车验证（设备 `1EC8DD8A702`，Android 10 / API 29）；S2-1/2/3 已 DONE，S2-4 配对 UI 待做 |
+| 下一任务 | S2-4 `TpmsPairingController` + `ACTION_OPEN_DOCUMENT` 读取 + 预览 UI（`TC-S2-06/07/09`）；或先补 `S0-4` 日志导出 UI 入口与 S2-6 `LockMaskView` |
+| 代码状态 | `CoreService` 持有 `CarSession`（连接/500ms 轮询/1s 油量/守卫）；`AdaptApiClient.writeFunction` 两参 `setFunctionValue`（模式降级三参 zone=2→1，ISS 仅两参）；`MainViewBinder` 接线模式按钮/记忆开关/启停守护开关/结果提示；`SharedPrefsStore` 持久化（`71ad6bb`/`6c03537`/`617cde6`） |
+| 构建状态 | `scripts/test.sh` 全部 L2 通过；`dist/e03-app-0.1.0-617cde6.apk`（md5 `f2c9b8fb0354156c0cdda1563ca143ef`，95678 字节）；`verify.sh` PASS |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，**未推送**（I-003） |
-| 最近提交 | `2dcf586`（fix(ui) ISS 展示）+ 本次 docs/evidence 提交；Tag `v0.1.0`、`v0.2.0` |
+| 最近提交 | `617cde6`（fix(s2) ISS 延迟复核 I-013）+ 本次 docs/evidence 提交；Tag `v0.1.0`、`v0.2.0` |
 
 ## 2. 已完成
 
@@ -36,7 +36,18 @@
   - `TC-S1-02` PARTIAL：退避重连（1s→30s）与服务停启恢复通过；真实车控链路断开/重启车机项豁免待人工（I-007）
 - **S1-7**：Tag `v0.2.0`
 - 修复缺陷：I-011（`AdaptApiClient` 连接线程补 `Looper.prepare()`，P0）、I-012（主界面补 ISS 启停展示行，P1）
-- 证据归档：`docs/evidence/S0/`（TC-S0-02/04/05/06/07）、`docs/evidence/S1/`（TC-S1-01~09 新增实机目录）
+- **S2 接入与实车控制**（2026-12-30）：
+  - `71ad6bb`：车控会话下沉 `CoreService`/`CarSession`；新增 `SharedPrefsStore`；`AdaptApiClient.writeFunction` 真机写入通道（两参优先）
+  - `6c03537`：模式按钮/记忆开关/启停守护开关/写结果提示接线（S2-3）
+  - `617cde6`：ISS 守护延迟复核修复 I-013
+  - `TC-S2-01` 驾驶模式记忆 PASS（点击运动→AUDIT→`adb reboot`→连接自动恢复写入 `trigger=connect`）
+  - `TC-S2-02` 不抢占手动切换 PASS（手动切舒适→目标跟随、无写回；重启后 `target=570491138` 不恢复运动）
+  - `TC-S2-03` BLOCKED（安全规则不做行驶写入；L2 `notParked` + UI 预检查覆盖）
+  - `TC-S2-04` ISS 守护连续切换 PASS（每次联动 ISS 写回 0，间隔≥6s，单轮 1/3；I-013 修复后复测 2/2）
+  - `TC-S2-05` 窗口外手动 ISS PASS（只记录不干预，UI 启停 开）
+  - `TC-S2-10` 写入审计 PARTIAL（模式/ISS 审计字段完整；配对审计待 S2-4）
+  - 回归：服务停止/启动后 `CarSession stop/start` 连接恢复正常，S1 能力未退化
+- 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`
 
 ## 3. 待人工确认 / 阻塞
 
@@ -70,14 +81,18 @@
 | 2026-12-30 | TC-S1-05/06/09 油量/续航/绑定 | `docs/evidence/S1/TC-S1-05/`、`TC-S1-06/`、`TC-S1-09/` 各自 `20261230-1126/` |
 | 2026-12-30 | TC-S1-07 权限引导 | `docs/evidence/S1/TC-S1-07/20261230-1126/` |
 | 2026-12-30 | TC-S1-08 降级/过期/恢复 | `docs/evidence/S1/TC-S1-08/20261230-1132/` |
+| 2026-12-30 | S2 接入 S2-3/S2-1/S2-2 真机（连接/写入/审计/重启） | `docs/evidence/S2/TC-S2-01/20261230-1214/`、`TC-S2-02/20261230-1224/` |
+| 2026-12-30 | TC-S2-03 行车拒绝（BLOCKED，安全约束） | `docs/evidence/S2/TC-S2-03/20261230-1200/` |
+| 2026-12-30 | TC-S2-04/05 ISS 守护写回与窗口外不干预 | `docs/evidence/S2/TC-S2-04/20261230-1209/`、`TC-S2-05/20261230-1211/` |
+| 2026-12-30 | TC-S2-10 写入审计（模式/ISS） | `docs/evidence/S2/TC-S2-10/20261230-1208/` |
 
 ## 5. 下一步
 
-1. **S2 接入（优先）**：把 `DriveModeGuard`/`IssGuardStateMachine`/`Settings` 接入 `MainViewBinder` 与 `CoreService`（模式按钮→`requestApply`、记忆/守护开关写 Prefs、写结果审计与 UI 提示、`LockMaskView` 驻车锁定）；按模板细化 S2-3 卡。设备在线，驻车写入已获负责人授权，可即时做 `TC-S2-01~05`、`TC-S2-10`。
-2. **S2-4 剩余**：`TpmsPairingController` + `ACTION_OPEN_DOCUMENT` 读取 + 预览 UI（`TC-S2-06/07/09`）；`TC-S2-05/07/08` 等 BLE 依赖 I-001。
-3. **S0-3 补齐**：给 `AppLog.export()` 增加 UI 入口（关于/日志诊断卡“查看”），补 `TC-S0-04` L3 导出证据。
-4. 历史离线池剩余低价值候选（S2-3 结果模型、`UnitConverter` 压力换算）并入上述任务处理。
-5. 人侧事项：I-010 契约确认、I-003 首次推送、I-006 签名密钥、I-007 剩余 L4。
+1. **S2-4 配对 UI（优先）**：实现 `TpmsPairingController` + `ACTION_OPEN_DOCUMENT`（`application/json`）读取 ≤64KB → `TpmsConfigImporter` 解析校验 → 预览对话框（轮位/MAC/协议/警告）→ 确认原子应用；补 `TC-S2-06/07/09` 真机与 `TC-S2-10` 配对审计；`TC-S2-08` 依赖真实 BLE 传感器（I-001）。
+2. **S2-6 行驶遮罩**：实现 `LockMaskView`（车速 ≥1 覆盖驾驶模式/设置/传感器区并拦截触摸，文案“行驶中不可操作 / 停车后即可操作”）；当前仅点击时预检查 + Toast。
+3. **S0-4 日志导出 UI**：关于/日志诊断卡“查看”调用 `AppLog.export()`，补 `TC-S0-04` L3 导出证据。
+4. **S2-8 收尾**：补齐 S2-4/5/6/7 后按 `TC-S2-*` 全量验收并打 Tag `v0.3.0`；S2-7 模拟协议联调需 debug 构建。
+5. 人侧事项：I-010 契约确认、I-003 首次推送、I-006 签名密钥、I-007 剩余 L4（含 TC-S2-03 行驶拒绝）。
 
 ## 6. 已知风险提醒
 
@@ -86,5 +101,8 @@
 - `E03-APK-DevKit/tools/` 不在 Git 中，异地 clone 后需按 `ENV.md` 恢复；Git Bash 在 `D:\Program Files\Git\bin\bash.exe`，tools 经 junction 指向 `D:\E03-APK-DevKit\tools`。
 - 车机 `cmd notification list_listeners` 不支持，残留检查改用 `settings get secure enabled_notification_listeners`。
 - 车机信号在刚上电/未唤醒时油量可能短时读 0.0 L、ISS/模式为上次缓存；等待信号激活后为 22.0 L / 实时。
-- S2 逻辑类（`DriveModeGuard`/`IssGuardStateMachine`/`Settings`）目前**未接入 UI/服务**，`TC-S2-01~05` 无法执行；接入后需回归 TC-S1-03/04/08。
+- 车机重启后默认驾驶模式为舒适/经济（实测两次重启），这是记忆恢复有意义的场景；S5 自启未实现，重启后需人工打开应用才会执行恢复。
+- 切到“运动”时车机不会联动开启 ISS（实测），只有部分模式切换会联动开启；ISS 守护测试按实际联动次数验证。
+- `TC-S2-03` 行驶拒绝受安全规则限制未做真车行驶测试，仅有 L2 与 UI 预检查；需人工在安全场地补验。
+- `LockMaskView` 行驶遮罩尚未实现，目前为点击时预检查 + Toast。
 - `E03-APK-DevKit/env.sh` 导出的 `E03_PYTHON` 指向 WindowsApps `python3`；脚本已改为优先使用 `python` 3.10。

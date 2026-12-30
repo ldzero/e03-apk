@@ -2,7 +2,7 @@
 
 > 一次只做一个任务。任务卡在 `docs/tasks/Sx.md`，验收用例在 `docs/testcases/Sx.md`。
 > 状态：`TODO` / `DOING` / `BLOCKED` / `DONE`
-> 最后更新：2026-12-30（S0/S1 实机验收完成并打 Tag；S2 逻辑侧完成，待 UI/服务接入）
+> 最后更新：2026-12-30（S0/S1 实机验收与 Tag 完成；S2-1/S2-2 接入 + S2-3 真机通过）
 
 ## 1. 阶段总览
 
@@ -10,7 +10,7 @@
 |---|---|---|---|---|
 | S0 | 工程骨架、构建、日志、服务空壳、静态主界面 | [tasks/S0.md](tasks/S0.md) | [testcases/S0.md](testcases/S0.md) | DONE（Tag `v0.1.0`；TC-S0-04 L3 导出待 UI 入口） |
 | S1 | 主界面只读：车控、模式/ISS、油量/续航、权限引导 | [tasks/S1.md](tasks/S1.md) | [testcases/S1.md](testcases/S1.md) | DONE（Tag `v0.2.0`；TC-S1-02 真断线豁免待人工） |
-| S2 | 主界面控制：模式记忆、ISS 守护、快速/手动配对 | [tasks/S2.md](tasks/S2.md) | [testcases/S2.md](testcases/S2.md) | DOING（逻辑 L2 完成；UI/服务接入与 L3/L4 待做） |
+| S2 | 主界面控制：模式记忆、ISS 守护、快速/手动配对 | [tasks/S2.md](tasks/S2.md) | [testcases/S2.md](testcases/S2.md) | DOING（S2-1/2/3 真机通过；S2-4 配对 UI、S2-6 遮罩、S2-5/7 待做） |
 | S3 | 1×2 桌面小工具 | [tasks/S3.md](tasks/S3.md) | [testcases/S3.md](testcases/S3.md) | DOING |
 | S4 | TPMS 真实协议闭环（低功耗策略待测试后补充） | 阶段启动时按模板细化 | [testcases/S4.md](testcases/S4.md) | TODO |
 | S5 | 自启动、保活、全量验收、发布 | 阶段启动时按模板细化 | [testcases/S5.md](testcases/S5.md) | TODO |
@@ -47,16 +47,16 @@
 
 | ID | 任务 | 依赖 | 状态 |
 |---|---|---|---|
-| S2-1 | `DriveModeGuard` 校验/写入/回读/限次 | S1-7 | DONE（逻辑 L2 通过；UI/服务接入与 L3/L4 待 S2-3/设备） |
-| S2-2 | `IssGuard` 窗口/冷却/限次 | S1-7 | DONE（逻辑 L2 通过；UI/服务接入与 L3/L4 待 S2-3/设备） |
-| S2-3 | 写入审计与 UI 结果提示 | S2-1/S2-2 | TODO |
-| S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | DOING（`TpmsConfigImporter` + L2 完成；Controller/UI/L3/L4 待设备） |
-| S2-5 | 手动逐轮扫描配对向导 | S2-4 | TODO |
-| S2-6 | 车速驻车锁定（写入/设置/配对） | S2-1~S2-5 | DOING（写入侧与导入门禁 L2 完成；设置/UI 锁定待设备） |
+| S2-1 | `DriveModeGuard` 校验/写入/回读/限次 | S1-7 | DONE（逻辑 L2 + 真机 TC-S2-01/02；TC-S2-03 行驶项待人工） |
+| S2-2 | `IssGuard` 窗口/冷却/限次 | S1-7 | DONE（逻辑 L2 + 真机 TC-S2-04/05；I-013 修复） |
+| S2-3 | 写入审计与 UI 结果提示 | S2-1/S2-2 | DONE（真机：模式按钮/开关/结果提示/审计；TC-S2-10 部分） |
+| S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | DOING（`TpmsConfigImporter` + L2 完成；Controller/URI/预览 UI 待实现） |
+| S2-5 | 手动逐轮扫描配对向导 | S2-4 | TODO（需真实 BLE 传感器 I-001） |
+| S2-6 | 车速驻车锁定（写入/设置/配对） | S2-1~S2-5 | DOING（写入侧/导入门禁 L2+真机间接通过；`LockMaskView` 遮罩待实现） |
 | S2-7 | 模拟协议联调（debug 专用，UI 标注） | S2-5 | TODO |
-| S2-8 | 真机控制验收 + Tag `v0.3.0` | S2-1~S2-7 | TODO |
+| S2-8 | 真机控制验收 + Tag `v0.3.0` | S2-1~S2-7 | TODO（S2-1/2/3 已真机通过；待 S2-4/5/6/7） |
 
-任务卡：[tasks/S2.md](tasks/S2.md)（S2-1/S2-2/S2-4/S2-6 已细化；其余在设备到位、依赖满足后按模板细化）
+任务卡：[tasks/S2.md](tasks/S2.md)（S2-1/S2-2/S2-3/S2-4/S2-6 已细化）
 
 ### 4.2 S3 桌面小工具（Tag `v0.4.0`）
 

@@ -1,0 +1,39 @@
+12-30 12:08:06.467 I/E03/UI  (19498): 点击切换驾驶模式: 570491137
+12-30 12:08:06.475 I/E03/CAR (19498): 写入 func=570491136 target=570491137 两参 返回=true
+12-30 12:08:07.476 I/E03/CAR (19498): AUDIT func=570491136 before=570491138 target=570491137 accepted=true after=570491137 elapsedMs=1003
+12-30 12:08:07.476 I/E03/CAR (19498): AUDIT_CTX trigger=manual attempt=1 accepted=true
+12-30 12:09:07.161 I/E03/UI  (19498): 点击切换驾驶模式: 570491139
+12-30 12:09:07.164 I/E03/CAR (19498): 写入 func=570491136 target=570491139 两参 返回=true
+12-30 12:09:08.166 I/E03/CAR (19498): AUDIT func=570491136 before=570491137 target=570491139 accepted=true after=570491139 elapsedMs=1002
+12-30 12:09:08.166 I/E03/CAR (19498): AUDIT_CTX trigger=manual attempt=1 accepted=true
+12-30 12:09:13.617 I/E03/UI  (19498): 点击切换驾驶模式: 570491138
+12-30 12:09:13.622 I/E03/CAR (19498): 写入 func=570491136 target=570491138 两参 返回=true
+12-30 12:09:14.623 I/E03/CAR (19498): AUDIT func=570491136 before=570491139 target=570491138 accepted=true after=570491138 elapsedMs=1002
+12-30 12:09:14.623 I/E03/CAR (19498): AUDIT_CTX trigger=manual attempt=1 accepted=true
+12-30 12:09:14.626 I/E03/CAR (19498): 写入 func=537002240 target=0 两参 返回=true
+12-30 12:09:15.627 I/E03/CAR (19498): AUDIT func=537002240 before=1 target=0 accepted=true after=0 elapsedMs=1001
+12-30 12:09:20.095 I/E03/UI  (19498): 点击切换驾驶模式: 570491137
+12-30 12:09:20.098 I/E03/CAR (19498): 写入 func=570491136 target=570491137 两参 返回=true
+12-30 12:09:21.099 I/E03/CAR (19498): AUDIT func=570491136 before=570491138 target=570491137 accepted=true after=570491137 elapsedMs=1002
+12-30 12:09:21.099 I/E03/CAR (19498): AUDIT_CTX trigger=manual attempt=1 accepted=true
+12-30 12:09:21.101 I/E03/CAR (19498): 写入 func=537002240 target=0 两参 返回=true
+12-30 12:09:22.102 I/E03/CAR (19498): AUDIT func=537002240 before=1 target=0 accepted=true after=0 elapsedMs=1001
+12-30 12:22:44.843 I/E03/CAR ( 5841): 写入 func=570491136 target=570491139 两参 返回=true
+12-30 12:22:45.844 I/E03/CAR ( 5841): AUDIT func=570491136 before=570491138 target=570491139 accepted=true after=570491139 elapsedMs=1003
+12-30 12:22:45.845 I/E03/CAR ( 5841): AUDIT_CTX trigger=connect attempt=1 accepted=true
+12-30 12:32:52.367 I/E03/UI  ( 7002): 点击切换驾驶模式: 570491138
+12-30 12:32:52.371 I/E03/CAR ( 7002): 写入 func=570491136 target=570491138 两参 返回=true
+12-30 12:32:53.373 I/E03/CAR ( 7002): AUDIT func=570491136 before=570491137 target=570491138 accepted=true after=570491138 elapsedMs=1003
+12-30 12:32:53.373 I/E03/CAR ( 7002): AUDIT_CTX trigger=manual attempt=1 accepted=true
+12-30 12:32:53.386 I/E03/CAR ( 7002): 写入 func=537002240 target=0 两参 返回=true
+12-30 12:32:54.387 I/E03/CAR ( 7002): AUDIT func=537002240 before=1 target=0 accepted=true after=0 elapsedMs=1001
+12-30 12:32:59.845 I/E03/UI  ( 7002): 点击切换驾驶模式: 570491139
+12-30 12:32:59.848 I/E03/CAR ( 7002): 写入 func=570491136 target=570491139 两参 返回=true
+12-30 12:33:00.850 I/E03/CAR ( 7002): AUDIT func=570491136 before=570491138 target=570491139 accepted=true after=570491139 elapsedMs=1002
+12-30 12:33:00.850 I/E03/CAR ( 7002): AUDIT_CTX trigger=manual attempt=1 accepted=true
+12-30 12:33:07.322 I/E03/UI  ( 7002): 点击切换驾驶模式: 570491137
+12-30 12:33:07.326 I/E03/CAR ( 7002): 写入 func=570491136 target=570491137 两参 返回=true
+12-30 12:33:08.327 I/E03/CAR ( 7002): AUDIT func=570491136 before=570491139 target=570491137 accepted=true after=570491137 elapsedMs=1003
+12-30 12:33:08.327 I/E03/CAR ( 7002): AUDIT_CTX trigger=manual attempt=1 accepted=true
+12-30 12:33:08.333 I/E03/CAR ( 7002): 写入 func=537002240 target=0 两参 返回=true
+12-30 12:33:09.334 I/E03/CAR ( 7002): AUDIT func=537002240 before=1 target=0 accepted=true after=0 elapsedMs=1002

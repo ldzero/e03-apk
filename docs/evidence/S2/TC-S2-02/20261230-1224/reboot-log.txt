@@ -1,0 +1,56 @@
+12-30 12:25:54.965 D/FileUtils( 3050): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/versions
+12-30 12:25:54.965 D/FileUtils( 3050): readAssetsString with file not existed:channelres_10002503231_geelyE03/res/versions
+12-30 12:25:54.969 D/FileUtils( 3209): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/versions
+12-30 12:25:54.969 D/FileUtils( 3209): readAssetsString with file not existed:channelres_10002503231_geelyE03/res/versions
+12-30 12:26:05.127 D/VersionManager( 4578): initChannelPath, channel = 10002503231 apkPath = channelres_10002503231_geelyE03/ testPath = /storage/emulated/0/tencent/wecarflow/testcfg/ cloudPath = /data/user/0/com.tencent.wecarflow/files/ isEnableDefault = true
+12-30 12:26:05.137 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/versions
+12-30 12:26:05.138 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/res/versions
+12-30 12:26:05.164 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/nettest_config.json
+12-30 12:26:05.166 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/cloud_res.cfg
+12-30 12:26:05.169 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/account_ui_config.json
+12-30 12:26:05.173 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/configuration.json
+12-30 12:26:05.183 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/taeslog_config.json
+12-30 12:26:07.098 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/cloud_res.cfg
+12-30 12:26:07.098 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/nettest_config.json
+12-30 12:26:07.099 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/taeslog_config.json
+12-30 12:26:07.100 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/account_ui_config.json
+12-30 12:26:07.105 D/FileUtils( 4578): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/configuration.json
+12-30 12:26:07.426 D/VersionManager( 4869): initChannelPath, channel = 10002503231 apkPath = channelres_10002503231_geelyE03/ testPath = /storage/emulated/0/tencent/wecarflow/testcfg/ cloudPath = /data/user/0/com.tencent.wecarflow/files/ isEnableDefault = true
+12-30 12:26:07.437 D/FileUtils( 4869): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/versions
+12-30 12:26:07.437 D/FileUtils( 4869): readAssetsString with file not existed:channelres_10002503231_geelyE03/res/versions
+12-30 12:26:07.449 D/FileUtils( 4869): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/cloud_res.cfg
+12-30 12:26:07.455 D/FileUtils( 4869): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/taeslog_config.json
+12-30 12:26:07.456 D/FileUtils( 4869): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/nettest_config.json
+12-30 12:26:07.461 D/FileUtils( 4869): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/account_ui_config.json
+12-30 12:26:07.467 D/FileUtils( 4869): readAssetsString with file not existed:channelres_10002503231_geelyE03/cfg/configuration.json
+12-30 12:26:40.333 I/E03/UI  ( 5419): 主界面启动核心服务
+12-30 12:26:40.369 I/E03/CORE( 5419): CoreService onCreate
+12-30 12:26:40.373 I/E03/CORE( 5419): CoreService started in foreground
+12-30 12:26:40.373 I/E03/CAR ( 5419): ISS 守护开关: true state=1
+12-30 12:26:40.375 I/E03/CAR ( 5419): 尝试连接 AdaptAPI
+12-30 12:26:40.375 I/E03/CAR ( 5419): CarRepository start poll=500ms
+12-30 12:26:40.375 I/E03/CORE( 5419): CarSession start memory=true target=570491138 issGuard=true
+12-30 12:26:40.378 W/E03/CAR ( 5419): 车控未连接，标记数据不可用
+12-30 12:26:40.449 I/E03/CAR ( 5419): Car.create() = com.ecarx.xui.adaptapi.Car.CarImpl
+12-30 12:26:40.451 I/E03/CAR ( 5419): 连接回调 onConnected
+12-30 12:26:40.451 I/E03/CAR ( 5419): registerConnectWatcher 成功
+12-30 12:26:40.454 I/E03/CAR ( 5419): registerFunctionValueWatcher 成功
+12-30 12:26:40.455 I/E03/CAR ( 5419): 车控连接成功 fn=CarFunctionImpl sensor=SensorImpl carInfo=CarInfo
+12-30 12:26:40.569 I/E03/CAR ( 5419): ISS 回调 zone=1 value=0
+12-30 12:26:40.573 I/E03/CAR ( 5419): 车控已连接
+12-30 12:26:40.573 I/E03/CAR ( 5419): 模式记忆恢复可用 state=1
+12-30 12:26:40.573 I/E03/CAR ( 5419): 模式 变更: -1 -> 570491138
+12-30 12:26:40.573 I/E03/CAR ( 5419): ISS 变更: -1 -> 0
+12-30 12:26:40.574 D/E03/CAR ( 5419): 记忆无需写入：当前已是目标模式 570491138
+12-30 12:26:40.584 I/E03/CAR ( 5419): 模式回调 zone=1 value=0
+12-30 12:26:40.585 I/E03/CAR ( 5419): 模式回调 zone=1 value=1
+12-30 12:26:40.586 I/E03/CAR ( 5419): 模式回调 zone=1 value=0
+12-30 12:26:40.586 I/E03/CAR ( 5419): 模式回调 zone=1 value=0
+12-30 12:26:40.587 I/E03/CAR ( 5419): 模式回调 zone=1 value=0
+12-30 12:26:40.588 I/E03/CAR ( 5419): 模式回调 zone=1 value=0
+12-30 12:26:40.588 I/E03/CAR ( 5419): 模式回调 zone=1 value=0
+12-30 12:26:40.589 I/E03/CAR ( 5419): 模式回调 zone=1 value=0
+12-30 12:26:40.589 I/E03/CAR ( 5419): 模式回调 zone=1 value=0
+12-30 12:26:40.590 I/E03/CAR ( 5419): 模式回调 zone=1 value=570491137
+12-30 12:26:40.591 I/E03/CAR ( 5419): 模式回调 zone=1 value=0
+12-30 12:26:41.380 I/E03/CAR ( 5419): 油箱容量=55.0L
