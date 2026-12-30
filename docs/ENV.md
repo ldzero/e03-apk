@@ -56,6 +56,8 @@ python --version
 | `env.sh` 里 Python38 路径不存在 | 正常，使用 `python` 即可 |
 | 路径含空格/中文 | 构建目录必须纯 ASCII，仓库路径当前为 `D:\test\E03-APK-DevKit` |
 | `tools/` 缺失 | 按第 2 节恢复，不要尝试联网下载 |
+| 本机 tools 不在仓库内 | 实际位于 `D:\E03-APK-DevKit\tools`；仓库内用目录 junction `E03-APK-DevKit/tools` 指向它（已 gitignore），`env.sh` 相对路径即可生效 |
+| Git Bash 不在 PATH | 直接调用 `D:\Program Files\Git\bin\bash.exe -lc '...'` |
 | `adb devices` 为空 | 检查 USB 调试、车机授权、驱动 |
 
 ## 5. 构建与签名

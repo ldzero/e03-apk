@@ -15,6 +15,8 @@
 | I-006 | 外部依赖 | 发布签名密钥与证书指纹未提供/未记录 | 无法发布、不能覆盖升级 | 人 | OPEN |
 | I-007 | 流程 | 实车 L4 测试（模式/ISS/胎压/自启）未执行 | 阶段验收无法完成 | 人 | BLOCKED |
 | I-008 | 环境 | 当前无已连接 ADB 设备/模拟器 | S0-3/S0-4/S0-5 的 L3 证据待补，S0-6 阻塞 | 人 | BLOCKED |
+| I-009 | 环境 | 本机无 Git Bash，且 `E03-APK-DevKit/tools`（jdk、android-sdk）缺失，`scripts/*.sh` 无法执行 | L1/L2 只能手工等价执行（javac/java），构建与 verify 结论需在具备工具链的机器复跑 | AI/人 | RESOLVED（Git Bash 在 `D:\Program Files\Git\bin\bash.exe`；tools 实际在 `D:\E03-APK-DevKit\tools`，仓库内用 junction 指向；`test.sh`/`build.sh`/`verify.sh` 已实跑通过） |
+| I-010 | 需求 | SRS 8.2 第 5 条括号列“协议未知”为失败原因；SRS 8.5 表、R-17 与 CONTRACTS 第 4 节要求“未知 protocol 回退默认并提示” | S2-4 导入校验行为可能存在歧义；当前按 8.5/契约实现：回退 `ble_tpms_v1` 并记录 `unknown_protocol` 警告、不拒绝 | 人 | OPEN（待确认；若需改为拒绝，只改 `TpmsConfigImporter` 与测试） |
 
 ## 模板
 
