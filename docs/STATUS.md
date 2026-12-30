@@ -11,7 +11,7 @@
 | 当前任务 | 离线纯逻辑完成（UnitConverter / S3-5 / S3-4 / S2-4 预览审计 / S2-6 `DriveLockPolicy`）+ Android 侧离线编码：S0-4 导出入口、S2-4 配对 UI、S3-2/3 小工具、S2-6 `LockMaskView`、S3-4 `WidgetPublisher`、S3-6 重启/重装引导、I-016 小工具 1×2/1×1 双形态与纵向调高完成；L1/L2 通过 |
 | 下一任务 | S3 离线项（S3-1~S3-6 + I-016）已完成，S3-7 真机验收 + Tag `v0.4.0` 待设备；设备在线后优先验证小工具 3 满高/6 半高、长按调高切换与引导对话框；复测 `TC-S2-01/02/04/04b/05/11/12`、补 L3（`TC-S0-04`、`TC-S2-06/07/09/10`、`TC-S3-01~07`、`TC-S2-03`）并推进 S2-8/S3/S2-7/S5-1~S5-5；传感器到位后 S4 + S2-5 → S5-6 发布 |
 | 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI；新增纯逻辑 `UnitConverter` 压力换算、`WidgetStatusResolver`（小工具展示态）、`WidgetPublishPolicy`（小工具推送节流）、`TpmsImportPreview`/`TpmsPairingAudit`（S2-4 预览与配对审计）、`DriveLockPolicy`（S2-6 行车锁定：非驻车即锁，行驶/不可读文案）；设置卡“日志诊断”行可点击后台导出日志并 Toast 路径/失败；新增 `TpmsPairingController`（`ACTION_OPEN_DOCUMENT` 读取 ≤64KB → 解析 → 预览对话框 → 确认原子应用 → `AUDIT_PAIR` 审计 + `getFilesDir()/tpms/imported-config.json` 副本）与设置卡配对来源摘要/快速配对入口（`DriveLockPolicy` 锁定门禁）；新增小工具 1×2 布局 `widget_tpms_fuel.xml` + `tpms_widget_info.xml` + 占位预览图（S3-2）；新增 `WidgetRenderer`/`TpmsWidgetProvider` 并注册唯一允许的 receiver（S3-3，`verify.sh` 组件基线同步细化）；新增自绘 `LockMaskView` 并叠加驾驶模式卡与设置卡（S2-6，车辆状态只读卡不遮挡），模式/设置/配对入口统一用 `DriveLockPolicy` 锁定；新增 `WidgetPublisher` 并在 `CarSession` 接线（S3-4：车况/油量/服务存活 → 缓存 → 节流 → 主线程渲染推送；胎压入口待 S4/S2-7）；`CoreService.isRunning()` + Provider 重启后 `serviceAlive` 修正、设置卡“桌面小工具”引导与 `requestPinAppWidget` 按钮（不支持时弹 launcher 实际入口 `AlertDialog`）、小工具顶栏 `单位 · HH:mm`（S3-6）；I-016：`tpms_widget_info.xml` `minResizeWidth/Height=120/80dp`、`resizeMode=vertical`；新增 `widget_tpms_fuel_compact.xml` 紧凑布局，`WidgetRenderer.isCompact` 按 `appWidgetOptions` 选择，Provider `onAppWidgetOptionsChanged` 调高重绘；满高/半高字号与内边距按约 400×520 / 400×250px 槽位调整 |
-| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / DriveLockPolicy 65 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 / TpmsConfigImporter 16 / TpmsImportPreview 97 / UnitConverter 22 / WidgetStatusResolver 28 / WidgetPublishPolicy 30 等）；`dist/e03-app-0.1.0-5f1b36b.apk`（120642 字节，构建时 HEAD 为 `5f1b36b`，工作区含 I-016 双布局改动）；`verify.sh` PASS |
+| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / DriveLockPolicy 65 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 / TpmsConfigImporter 16 / TpmsImportPreview 97 / UnitConverter 22 / WidgetStatusResolver 28 / WidgetSizeResolver 12 / WidgetPublishPolicy 30 / WidgetLayoutConsistency 等）；`dist/e03-app-0.1.0-cd458e6.apk`（120642 字节，构建时 HEAD 为 `cd458e6`，工作区含本地测试补充）；`verify.sh` PASS |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，已推送 `main`（`a706cd2..e3bf1e3`，I-003 关闭） |
 | 最近提交 | `64bb83f`（feat(s3) S3-4 逻辑侧）+ `e6a683b`（feat(s3) S3-5 逻辑侧）+ `99244de`（feat(s3) UnitConverter 压力换算）+ `2008d82`（docs(plan) v1.8 门禁与 TPMS 指南）；此前 `d617917`（docs 推送记录）、`e3bf1e3`（docs v1.7）、`9b20d79`（feat(s2) v1.6）；Tag `v0.1.0`、`v0.2.0` |
 
@@ -112,6 +112,10 @@
   - 代码：`tpms_widget_info.xml` `resizeMode=vertical`、`minResizeWidth/Height=120/80dp`；重写 `widget_tpms_fuel.xml`（满高，约 400×520px 字号）、新增 `widget_tpms_fuel_compact.xml`（半高 3:2，约 400×250px）；`WidgetRenderer.isCompact` 按 `appWidgetOptions` 选布局；Provider `onAppWidgetOptionsChanged` 调高重绘；Publisher 按实例选布局；S3-6 不支持 pin 时弹 launcher 入口引导对话框
   - L1/L2：`build.sh`/`verify.sh` PASS、L2 全通过；L4 目检/调高刷新待设备
   - 证据：`docs/evidence/S3/TC-S3-07/20261230-1734/result.md`
+- **本地可测任务审计与 L2 补充（2026-12-30，设备离线）**：
+  - 审计确认无仅靠桌面完成的剩余功能任务；补齐 I-016 新增逻辑的本地测试：`WidgetSizeResolver`（纯逻辑）+ `WidgetSizeResolverTests` 12 断言、`WidgetLayoutConsistencyTests`（双布局 id 一致/仅 RemoteViews 控件/声明校验）
+  - `test.sh`/`build.sh`/`verify.sh` 全通过；未发现功能缺陷需修复
+  - 证据：`docs/evidence/S3/L2/20261230-1739/result.md`
 - 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`、`docs/evidence/S2/L2/20261230-1550/`、`docs/evidence/S3/L2/20261230-1630/`
 
 ## 3. 待人工确认 / 阻塞
@@ -163,6 +167,7 @@
 | 2026-12-30 | S3-4 WidgetPublisher 服务推送 L1/L2（L3/L4 待设备） | `docs/evidence/S3/TC-S3-02/20261230-1709/result.md` |
 | 2026-12-30 | S3-6 重启保留/重装引导 L1（L4 待设备） | `docs/evidence/S3/TC-S3-03/20261230-1711/result.md` |
 | 2026-12-30 | I-016 小工具 1×2/1×1 双形态与纵向调高 L1（L4 待设备） | `docs/evidence/S3/TC-S3-07/20261230-1734/result.md` |
+| 2026-12-30 | 本地可测审计 + I-016 尺寸判定/布局一致性 L2 | `docs/evidence/S3/L2/20261230-1739/result.md` |
 
 ## 5. 下一步
 

@@ -11,6 +11,7 @@ import com.lynkco.e03app.MainActivity;
 import com.lynkco.e03app.R;
 import com.lynkco.e03app.data.TyreState;
 import com.lynkco.e03app.data.UnitConverter;
+import com.lynkco.e03app.data.WidgetSizeResolver;
 import com.lynkco.e03app.data.WidgetSnapshot;
 import com.lynkco.e03app.data.WidgetStatusResolver;
 import com.lynkco.e03app.util.AppLog;
@@ -110,16 +111,11 @@ public final class WidgetRenderer {
             if (options == null) {
                 return false;
             }
-            int width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
-            int height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
-            if (width <= 0 || height <= 0) {
-                width = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0);
-                height = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
-            }
-            if (width <= 0 || height <= 0) {
-                return false;
-            }
-            return height < width;
+            int minWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_WIDTH, 0);
+            int minHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MIN_HEIGHT, 0);
+            int maxWidth = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_WIDTH, 0);
+            int maxHeight = options.getInt(AppWidgetManager.OPTION_APPWIDGET_MAX_HEIGHT, 0);
+            return WidgetSizeResolver.isCompact(minWidth, minHeight, maxWidth, maxHeight);
         } catch (RuntimeException e) {
             AppLog.w(AppLog.TAG_WIDGET, "读取小工具尺寸失败: " + e.getClass().getSimpleName());
             return false;
