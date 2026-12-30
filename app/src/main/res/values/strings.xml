@@ -86,6 +86,15 @@
     <string name="action_plus">+</string>
     <string name="section_tpms_pairing">蓝牙传感器配对</string>
     <string name="pairing_source">来源：未配对</string>
+    <string name="pairing_source_quick">快速导入</string>
+    <string name="pairing_source_manual">手动</string>
+    <string name="pairing_source_format">来源：%1$s · 已绑定 %2$d/4 轮</string>
+    <string name="title_tpms_preview">快速配置预览</string>
+    <string name="action_apply">应用</string>
+    <string name="action_cancel">取消</string>
+    <string name="toast_pairing_applied">已应用 %1$d 轮绑定</string>
+    <string name="toast_pairing_not_parked">请停车后操作</string>
+    <string name="toast_pairing_storage_failed">保存失败，原绑定未改变</string>
     <string name="action_quick_pairing">快速设置（导入配置）</string>
     <string name="action_manual_pairing">手动设置（逐轮扫描）</string>
     <string name="hint_pairing_parking">停车后可操作</string>

@@ -22,7 +22,7 @@
 | v1.6 | 2026-12-30 | 适配 ECU 1~2s / Android 约 15s 启动时序：上电会话判定（Android 开机 120s 内）、首连基线/运动采纳、窗口内用户切换采纳并停止恢复、中途启动跳过自动恢复与上电 ISS 关闭（ADR-0010） |
 | v1.7 | 2026-12-30 | 校正冷启动实测口径（`boot_completed` 17.5s、Launcher 20s、bootanim 退出 25.3s、桌面卡片 23~30s）；明确普通 APK 最早约 19~25s 由系统绑定通道拉起、无法缩短整体开机时间；S5 自启须通过 Intent 标记开机触发（见 KNOWN-LIMITS 第 7 节） |
 | v1.8 | 2026-12-30 | 阶段依赖调整：S2-5 真机绑定验收与 S4 后置至传感器到位后；S2-7 与 S5-1~S5-5 提前；补充 `UnitConverter.formatPressure` 非法值口径、小工具纯逻辑 `WidgetStatusResolver`/`WidgetPublishPolicy` 职责（S3-4/S3-5 逻辑侧先行）、S2-4 预览/审计纯逻辑 `TpmsImportPreview`/`TpmsPairingAudit` |
-| v1.9 | 2026-12-30 | 按 I-015 决议（方案 A）统一行车锁定口径：新增纯逻辑 `DriveLockPolicy`（锁定 = `!DriveModeGuard.isParked`，车速 ≥1 km/h 或不可读）；`LockMaskView`、写入预检查、配对入口共用该判定；不可读时文案“无法确认驻车状态 / 停车后即可操作” |
+| v1.9 | 2026-12-30 | 按 I-015 决议（方案 A）统一行车锁定口径：新增纯逻辑 `DriveLockPolicy`（锁定 = `!DriveModeGuard.isParked`，车速 ≥1 km/h 或不可读）；`LockMaskView`、写入预检查、配对入口共用该判定；不可读时文案“无法确认驻车状态 / 停车后即可操作”；补充 S2-4 `TpmsPairingController` 读取/确认/副本/审计实现说明与日志导出入口 |
 
 > 本文档定义架构、模块、接口、状态机、数据结构、构建与协作方式，是分步开发的施工图。需求口径以 SRS 为准；本文档中的类名、接口、键名在开发中保持稳定，变更需同步更新本文档。
 
@@ -625,7 +625,7 @@ public interface TpmsProtocol {
 - 仅驻车（车速 <1 km/h）可进入；UI 与 Controller 双重校验；
 - 导入文件复制到 `getFilesDir()/tpms/imported-config.json`，便于复现与诊断；
 - 日志：来源、轮位、MAC、结果、耗时；不记录文件全文。
-- 纯逻辑辅助（可桌面测试）：`TpmsImportPreview` 将 `TpmsConfigImporter.Result` 转为预览行（轮位中文标签/显示名/MAC/协议回退标记）与中文警告（未知协议回退、车型不一致、未知警告码保留），`confirm(Settings, speedKph, elapsedMs)` 经 `TpmsConfigImporter.apply` 应用并返回 `TpmsPairingAudit`；审计行格式 `AUDIT_PAIR source=<quick|manual> before=<轮位=MAC 摘要> target=... accepted=<bool> after=... elapsedMs=<ms> reason=<none|notParked|storage>`，摘要按 FL/FR/RL/RR 固定顺序、空为 `none`；`TpmsPairingController` 仅负责 URI 读取、预览对话框与调用上述纯逻辑。
+- 纯逻辑辅助（可桌面测试）：`TpmsImportPreview` 将 `TpmsConfigImporter.Result` 转为预览行（轮位中文标签/显示名/MAC/协议回退标记）与中文警告（未知协议回退、车型不一致、未知警告码保留），`confirm(Settings, speedKph, elapsedMs)` 经 `TpmsConfigImporter.apply` 应用并返回 `TpmsPairingAudit`；审计行格式 `AUDIT_PAIR source=<quick|manual> before=<轮位=MAC 摘要> target=... accepted=<bool> after=... elapsedMs=<ms> reason=<none|notParked|storage>`，摘要按 FL/FR/RL/RR 固定顺序、空为 `none`；`TpmsPairingController`（Android 侧）负责 `ACTION_OPEN_DOCUMENT` URI 读取（上限 `MAX_BYTES+1`，后台线程）、预览对话框（框架 `AlertDialog`）、确认后在后台线程调用上述纯逻辑以补齐耗时，成功时保存 `getFilesDir()/tpms/imported-config.json` 副本并输出审计日志；入口先按 `DriveLockPolicy` 判定锁定。`TpmsImportPreview.rawJson` 仅用于诊断副本，不写日志。
 
 #### 5.7.7 低功耗策略（暂不设计，待实车测试）
 

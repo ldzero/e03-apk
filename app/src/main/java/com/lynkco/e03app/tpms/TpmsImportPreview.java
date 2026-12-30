@@ -47,6 +47,8 @@ public final class TpmsImportPreview {
 
     public final List<Row> rows;
     public final List<String> warnings;
+    /** 校验通过的原始配置文本，仅用于保存诊断副本（不写日志）。 */
+    public final String rawJson;
 
     private final TpmsConfigImporter.Result result;
     private final Map<TpmsPosition, String> targetBindings;
@@ -57,6 +59,7 @@ public final class TpmsImportPreview {
         this.rows = Collections.unmodifiableList(rows);
         this.warnings = Collections.unmodifiableList(warnings);
         this.targetBindings = Collections.unmodifiableMap(targetBindings);
+        this.rawJson = result.rawJson;
     }
 
     /** 校验失败的 Result 不可预览，返回 null；UI 直接展示 Result.reasonCode/message。 */

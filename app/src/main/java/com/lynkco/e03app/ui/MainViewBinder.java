@@ -2,7 +2,11 @@ package com.lynkco.e03app.ui;
 
 import android.app.Activity;
 import android.app.ActivityManager;
+import android.app.AlertDialog;
 import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
@@ -16,14 +20,20 @@ import com.lynkco.e03app.R;
 import com.lynkco.e03app.car.AdaptApiClient;
 import com.lynkco.e03app.car.CarConstants;
 import com.lynkco.e03app.car.CarRepository;
+import com.lynkco.e03app.car.DriveLockPolicy;
 import com.lynkco.e03app.car.DriveModeGuard;
 import com.lynkco.e03app.car.FuelReader;
 import com.lynkco.e03app.core.CarSession;
 import com.lynkco.e03app.core.CoreService;
 import com.lynkco.e03app.core.ServiceController;
+import com.lynkco.e03app.data.AppPrefs;
 import com.lynkco.e03app.data.Freshness;
 import com.lynkco.e03app.data.Settings;
 import com.lynkco.e03app.data.VehicleSnapshot;
+import com.lynkco.e03app.tpms.TpmsConfigImporter;
+import com.lynkco.e03app.tpms.TpmsImportPreview;
+import com.lynkco.e03app.tpms.TpmsPairingAudit;
+import com.lynkco.e03app.tpms.TpmsPairingController;
 import com.lynkco.e03app.util.AppLog;
 import com.lynkco.e03app.util.Clock;
 
@@ -35,6 +45,8 @@ import java.util.Locale;
 
 /** 主界面局部刷新绑定；页面不可见时停止 UI 定时器与后台刷新，统一处理降级/过期状态。 */
 public class MainViewBinder {
+    public static final int REQUEST_CODE_TPMS_IMPORT = 1001;
+
     private static final long UI_TICK_MS = 500L;
     private static final String TEXT_NO_DATA = "暂无数据";
     private static final String TEXT_STALE = "数据过期";
@@ -89,6 +101,9 @@ public class MainViewBinder {
     private final TextView tankPlusButton;
     private final Switch tankOverrideSwitch;
     private final View logExportRow;
+    private final View quickPairingRow;
+    private final TextView pairingSourceValue;
+    private final TpmsPairingController pairingController;
 
     private final int colorInk;
     private final int colorDim;
@@ -168,6 +183,9 @@ public class MainViewBinder {
         tankPlusButton = activity.findViewById(R.id.tank_plus_button);
         tankOverrideSwitch = activity.findViewById(R.id.tank_override_switch);
         logExportRow = activity.findViewById(R.id.log_export_row);
+        quickPairingRow = activity.findViewById(R.id.quick_pairing_row);
+        pairingSourceValue = activity.findViewById(R.id.pairing_source_value);
+        pairingController = new TpmsPairingController(activity, session.getSettings());
 
         colorInk = context.getColor(R.color.ink);
         colorDim = context.getColor(R.color.dim);
@@ -251,6 +269,14 @@ public class MainViewBinder {
                 }
             });
         }
+        if (quickPairingRow != null) {
+            quickPairingRow.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View view) {
+                    openTpmsImportPicker();
+                }
+            });
+        }
     }
 
     public void start() {
@@ -322,6 +348,7 @@ public class MainViewBinder {
         updateDriveModeCard(state, snapshot);
         updateServiceCard(serviceRunning);
         updateTankSettings();
+        updatePairingSummary();
     }
 
     private int computeState(boolean serviceRunning, boolean connected,
@@ -716,6 +743,129 @@ public class MainViewBinder {
                 });
             }
         }, "e03-log-export").start();
+    }
+
+    /** 展示 TPMS 配对来源与已绑定轮数（none 或未绑定显示“来源：未配对”）。 */
+    private void updatePairingSummary() {
+        if (pairingSourceValue == null) {
+            return;
+        }
+        Settings settings = session.getSettings();
+        String source = settings.getTpmsPairingSource();
+        int count = settings.getAllTpmsMacs().size();
+        String text;
+        if (AppPrefs.SOURCE_NONE.equals(source) || count == 0) {
+            text = activity.getString(R.string.pairing_source);
+        } else {
+            String sourceLabel = AppPrefs.SOURCE_QUICK.equals(source)
+                    ? activity.getString(R.string.pairing_source_quick)
+                    : activity.getString(R.string.pairing_source_manual);
+            text = activity.getString(R.string.pairing_source_format, sourceLabel, count);
+        }
+        setText(pairingSourceValue, text);
+    }
+
+    /** 快速配对入口：锁定（非驻车）时拒绝，驻车时打开系统文件选择（无新权限）。 */
+    private void openTpmsImportPicker() {
+        VehicleSnapshot snapshot = repository.getSnapshot();
+        DriveLockPolicy.State lock = DriveLockPolicy.resolve(snapshot.speedKph);
+        if (lock.locked) {
+            Toast.makeText(activity, lock.title + "，" + lock.subtitle,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.setType("*/*");
+        intent.putExtra(Intent.EXTRA_MIME_TYPES, new String[]{"application/json", "text/plain"});
+        intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+        AppLog.i(AppLog.TAG_TPMS, "打开快速配置文件选择");
+        activity.startActivityForResult(intent, REQUEST_CODE_TPMS_IMPORT);
+    }
+
+    /** Activity 回调入口：读取并校验所选配置 URI。 */
+    public void importTpmsConfig(Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        pairingController.importConfig(uri.toString(), new TpmsPairingController.ImportCallback() {
+            @Override
+            public void onPreview(final TpmsImportPreview preview) {
+                if (activity.isFinishing()) {
+                    return;
+                }
+                showTpmsPreviewDialog(preview);
+            }
+
+            @Override
+            public void onRejected(String reason) {
+                if (activity.isFinishing()) {
+                    return;
+                }
+                Toast.makeText(activity, reason, Toast.LENGTH_LONG).show();
+            }
+        });
+    }
+
+    private void showTpmsPreviewDialog(final TpmsImportPreview preview) {
+        new AlertDialog.Builder(activity)
+                .setTitle(R.string.title_tpms_preview)
+                .setMessage(buildPreviewMessage(preview))
+                .setPositiveButton(R.string.action_apply, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        confirmTpmsImport(preview);
+                    }
+                })
+                .setNegativeButton(R.string.action_cancel, null)
+                .show();
+    }
+
+    private String buildPreviewMessage(TpmsImportPreview preview) {
+        StringBuilder builder = new StringBuilder();
+        for (TpmsImportPreview.Row row : preview.rows) {
+            builder.append(row.positionLabel).append(' ').append(row.displayName)
+                    .append('\n').append(row.mac).append(" · ").append(row.protocol);
+            if (row.protocolFallback) {
+                builder.append("（未知协议，已回退）");
+            }
+            builder.append("\n\n");
+        }
+        for (String warning : preview.warnings) {
+            builder.append("注意：").append(warning).append('\n');
+        }
+        return builder.toString().trim();
+    }
+
+    private void confirmTpmsImport(final TpmsImportPreview preview) {
+        final Float speedKph = repository.getSnapshot().speedKph;
+        DriveLockPolicy.State lock = DriveLockPolicy.resolve(speedKph);
+        if (lock.locked) {
+            Toast.makeText(activity, lock.title + "，" + lock.subtitle,
+                    Toast.LENGTH_SHORT).show();
+            return;
+        }
+        pairingController.confirmImport(preview, speedKph,
+                new TpmsPairingController.ConfirmCallback() {
+                    @Override
+                    public void onResult(TpmsPairingAudit audit) {
+                        if (activity.isFinishing()) {
+                            return;
+                        }
+                        if (audit.accepted) {
+                            Toast.makeText(activity, activity.getString(
+                                    R.string.toast_pairing_applied, preview.rows.size()),
+                                    Toast.LENGTH_LONG).show();
+                        } else if (TpmsConfigImporter.ERR_NOT_PARKED.equals(audit.reasonCode)) {
+                            Toast.makeText(activity, R.string.toast_pairing_not_parked,
+                                    Toast.LENGTH_LONG).show();
+                        } else {
+                            Toast.makeText(activity, R.string.toast_pairing_storage_failed,
+                                    Toast.LENGTH_LONG).show();
+                        }
+                        updatePairingSummary();
+                    }
+                });
     }
 
     private String modeName(int mode) {

@@ -50,6 +50,11 @@ public final class TpmsPairingAudit {
         return builder.length() == 0 ? TEXT_NONE : builder.toString();
     }
 
+    /** 复制一份并替换耗时（用于外部计时后补齐审计耗时）。 */
+    public TpmsPairingAudit withElapsedMs(long elapsedMs) {
+        return new TpmsPairingAudit(source, before, target, accepted, after, reasonCode, elapsedMs);
+    }
+
     /** 单行审计日志：AUDIT_PAIR source=... before=... target=... accepted=... after=... elapsedMs=... reason=... */
     public String format() {
         return "AUDIT_PAIR source=" + source

@@ -50,7 +50,7 @@
 | S2-1 | `DriveModeGuard` 校验/写入/回读/限次 | S1-7 | DONE（逻辑 L2 + 真机 TC-S2-01/02；TC-S2-03 行驶项待人工） |
 | S2-2 | `IssGuard` 窗口/冷却/限次 | S1-7 | DONE（逻辑 L2 + 真机 TC-S2-04/05；I-013 修复） |
 | S2-3 | 写入审计与 UI 结果提示 | S2-1/S2-2 | DONE（真机：模式按钮/开关/结果提示/审计；TC-S2-10 部分） |
-| S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | DOING（`TpmsConfigImporter` + 预览/审计纯逻辑 + L2 完成；Controller/URI/预览 UI 待实现） |
+| S2-4 | `TpmsPairingController` + `TpmsConfigImporter` 快速配置 | S1-7 | DOING（纯逻辑 L2 + `TpmsPairingController`/URI/预览对话框 L1 完成；`TC-S2-06/07/09` 真机 L3/L4 待设备） |
 | S2-5 | 手动逐轮扫描配对向导 | S2-4 | BLOCKED（真机绑定验收 `TC-S2-08` 后置到 S4 收尾阶段，依赖真实传感器 I-001；不阻塞 S2-8 其余项） |
 | S2-6 | 车速驻车锁定（写入/设置/配对） | S2-1~S2-5（已放宽：逻辑侧先做） | DOING（写入侧/导入门禁 L2+真机间接通过；`DriveLockPolicy` 锁态纯逻辑 L2 完成；`LockMaskView` 遮罩待实现） |
 | S2-7 | 模拟协议联调（debug 专用，UI 标注） | TpmsProtocol 抽象（原 S2-5 依赖放宽，不依赖真实传感器；见 v1.8 门禁） | TODO（提前：设备在线即可执行） |

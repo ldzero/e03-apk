@@ -1,6 +1,8 @@
 package com.lynkco.e03app;
 
 import android.app.Activity;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
 
 import com.lynkco.e03app.ui.MainViewBinder;
@@ -47,6 +49,18 @@ public class MainActivity extends Activity {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults);
         if (permissionCard != null) {
             permissionCard.refresh();
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (binder == null || requestCode != MainViewBinder.REQUEST_CODE_TPMS_IMPORT) {
+            return;
+        }
+        Uri uri = resultCode == RESULT_OK && data != null ? data.getData() : null;
+        if (uri != null) {
+            binder.importTpmsConfig(uri);
         }
     }
 }
