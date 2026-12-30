@@ -1,0 +1,380 @@
+ACTIVITY MANAGER ACTIVITIES (dumpsys activity activities)
+Display #0 (activities from top to bottom):
+
+  Stack #7: type=standard mode=fullscreen
+  isSleeping=false
+  mBounds=Rect(0, 0 - 0, 0)
+    Task id #5745
+    mBounds=Rect(0, 0 - 0, 0)
+    mMinWidth=-1
+    mMinHeight=-1
+    mLastNonFullscreenBounds=null
+    * TaskRecord{f080608 #5745 A=com.lynkco.e03app U=0 StackId=7 sz=1}
+      userId=0 effectiveUid=u0a22 mCallingUid=0 mUserSetupComplete=true mCallingPackage=null
+      affinity=com.lynkco.e03app
+      intent={flg=0x10000000 cmp=com.lynkco.e03app/.MainActivity}
+      mActivityComponent=com.lynkco.e03app/.MainActivity
+      autoRemoveRecents=false isPersistable=true numFullscreen=1 activityType=1
+      rootWasReset=false mNeverRelinquishIdentity=true mReuseTask=false mLockTaskAuth=LOCK_TASK_AUTH_PINNABLE
+      Activities=[ActivityRecord{3f35fab u0 com.lynkco.e03app/.MainActivity t5745}]
+      askedCompatMode=false inRecents=true isAvailable=true
+      mRootProcess=ProcessRecord{adc77bd 7994:com.lynkco.e03app/u0a22}
+      stackId=7
+      hasBeenVisible=true mResizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION mSupportsPictureInPicture=false isResizeable=true lastActiveTime=718940 (inactive for 3s)
+      * Hist #0: ActivityRecord{3f35fab u0 com.lynkco.e03app/.MainActivity t5745}
+          packageName=com.lynkco.e03app processName=com.lynkco.e03app
+          launchedFromUid=0 launchedFromPackage=null userId=0
+          app=ProcessRecord{adc77bd 7994:com.lynkco.e03app/u0a22}
+          Intent { flg=0x10000000 cmp=com.lynkco.e03app/.MainActivity }
+          frontOfTask=true task=TaskRecord{f080608 #5745 A=com.lynkco.e03app U=0 StackId=7 sz=1}
+          taskAffinity=com.lynkco.e03app
+          mActivityComponent=com.lynkco.e03app/.MainActivity
+          baseDir=/data/app/com.lynkco.e03app-qxgkq2-GPq_gP85c9gW6_Q==/base.apk
+          dataDir=/data/user/0/com.lynkco.e03app
+          stateNotNeeded=false componentSpecified=true mActivityType=standard
+          compat={160dpi always-compat} labelRes=0x7f080007 icon=0x7f070000 theme=0x7f090000
+          mLastReportedConfigurations:
+           mGlobalConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6}
+           mOverrideConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.1}
+          CurrentConfiguration={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.1}
+          taskDescription: label="null" icon=null iconResource=0 iconFilename=null primaryColor=ff212121
+           backgroundColor=ff303030
+           statusBarColor=0
+           navigationBarColor=ff06070a
+          launchFailed=false launchCount=1 lastLaunchTime=-10s411ms
+          haveState=false icicle=null
+          state=RESUMED stopped=false delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=true sleeping=false idle=true mStartingWindowState=STARTING_WINDOW_SHOWN
+          fullscreen=true noDisplay=false immersive=false launchMode=0
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=standard
+           nowVisible=true lastVisibleTime=-9s980ms
+          resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+          mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+
+    Running activities (most recent first):
+      TaskRecord{f080608 #5745 A=com.lynkco.e03app U=0 StackId=7 sz=1}
+        Run #0: ActivityRecord{3f35fab u0 com.lynkco.e03app/.MainActivity t5745}
+
+    mResumedActivity: ActivityRecord{3f35fab u0 com.lynkco.e03app/.MainActivity t5745}
+
+  Stack #0: type=home mode=fullscreen
+  isSleeping=false
+  mBounds=Rect(0, 0 - 0, 0)
+
+    Task id #5739
+    mBounds=Rect(0, 0 - 0, 0)
+    mMinWidth=-1
+    mMinHeight=-1
+    mLastNonFullscreenBounds=null
+    * TaskRecord{5a47c33 #5739 I=ecarx.launcher3/.Launcher U=0 StackId=0 sz=1}
+      userId=0 effectiveUid=1000 mCallingUid=0 mUserSetupComplete=true mCallingPackage=null
+      intent={act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=ecarx.launcher3/.Launcher}
+      mActivityComponent=ecarx.launcher3/.Launcher
+      autoRemoveRecents=false isPersistable=true numFullscreen=0 activityType=2
+      rootWasReset=false mNeverRelinquishIdentity=true mReuseTask=false mLockTaskAuth=LOCK_TASK_AUTH_PINNABLE
+      Activities=[ActivityRecord{f3a77a2 u0 ecarx.launcher3/.Launcher t5739}]
+      askedCompatMode=false inRecents=true isAvailable=true
+      mRootProcess=ProcessRecord{5b14658 2289:ecarx.launcher3/1000}
+      stackId=0
+      hasBeenVisible=true mResizeMode=RESIZE_MODE_UNRESIZEABLE mSupportsPictureInPicture=false isResizeable=false lastActiveTime=711890 (inactive for 10s)
+      * Hist #0: ActivityRecord{f3a77a2 u0 ecarx.launcher3/.Launcher t5739}
+          packageName=ecarx.launcher3 processName=ecarx.launcher3
+          launchedFromUid=0 launchedFromPackage=null userId=0
+          app=ProcessRecord{5b14658 2289:ecarx.launcher3/1000}
+          Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=ecarx.launcher3/.Launcher }
+          frontOfTask=true task=TaskRecord{5a47c33 #5739 I=ecarx.launcher3/.Launcher U=0 StackId=0 sz=1}
+          taskAffinity=null
+          mActivityComponent=ecarx.launcher3/.Launcher
+          baseDir=/system/priv-app/XCLauncher3/XCLauncher3.apk
+          dataDir=/data/user/0/ecarx.launcher3
+          stateNotNeeded=true componentSpecified=false mActivityType=home
+          compat={160dpi always-compat} labelRes=0x7f0e0038 icon=0x7f0d0000 theme=0x7f0f0103
+          mLastReportedConfigurations:
+           mGlobalConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6}
+           mOverrideConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.2}
+          CurrentConfiguration={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=home mAlwaysOnTop=undefined mRotation=ROTATION_0} s.13}
+          RequestedOverrideConfiguration={0.0 ?mcc?mnc ?localeList ?layoutDir ?swdp ?wdp ?hdp ?density ?lsize ?long ?ldr ?wideColorGamut ?orien ?uimode ?night ?touch ?keyb/?/? ?nav/? winConfig={ mBounds=Rect(0, 0 - 0, 0) mAppBounds=null mWindowingMode=undefined mDisplayWindowingMode=undefined mActivityType=home mAlwaysOnTop=undefined mRotation=undefined}}
+          taskDescription: label="null" icon=null iconResource=0 iconFilename=null primaryColor=ffe6e6e6
+           backgroundColor=fff3f3f3
+           statusBarColor=ff000000
+           navigationBarColor=ff000000
+          launchFailed=false launchCount=0 lastLaunchTime=-11m44s944ms
+          haveState=true icicle=Bundle[mParcelledData.dataSize=10084]
+          state=STOPPED stopped=true delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=false sleeping=false idle=true mStartingWindowState=STARTING_WINDOW_NOT_SHOWN
+          fullscreen=false noDisplay=false immersive=false launchMode=3
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=home
+           nowVisible=false lastVisibleTime=-13s655ms
+          connections=com.android.server.wm.ActivityServiceConnectionsHolder@73aea59
+          resizeMode=RESIZE_MODE_UNRESIZEABLE
+          mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+
+    Running activities (most recent first):
+      TaskRecord{5a47c33 #5739 I=ecarx.launcher3/.Launcher U=0 StackId=0 sz=1}
+        Run #0: ActivityRecord{f3a77a2 u0 ecarx.launcher3/.Launcher t5739}
+
+    mLastPausedActivity: ActivityRecord{f3a77a2 u0 ecarx.launcher3/.Launcher t5739}
+
+  Stack #5: type=standard mode=fullscreen
+  isSleeping=false
+  mBounds=Rect(0, 0 - 0, 0)
+
+    Task id #5743
+    mBounds=Rect(0, 0 - 0, 0)
+    mMinWidth=-1
+    mMinHeight=-1
+    mLastNonFullscreenBounds=null
+    * TaskRecord{e4ae3f5 #5743 A=com.android.settings U=0 StackId=5 sz=3}
+      userId=0 effectiveUid=1000 mCallingUid=1000 mUserSetupComplete=true mCallingPackage=com.ecarx.btphone
+      affinity=com.android.settings
+      intent={cat=[android.intent.category.DEFAULT] flg=0x10000000 cmp=com.android.settings/.Settings}
+      origActivity=com.android.settings/.Settings
+      mActivityComponent=com.android.settings/.homepage.SettingsHomepageActivity
+      autoRemoveRecents=false isPersistable=true numFullscreen=3 activityType=1
+      rootWasReset=false mNeverRelinquishIdentity=true mReuseTask=false mLockTaskAuth=LOCK_TASK_AUTH_PINNABLE
+      Activities=[ActivityRecord{1527d2c u0 com.android.settings/.Settings t5743}, ActivityRecord{8be78ef u0 com.android.settings/.SubSettings t5743}, ActivityRecord{109cda9 u0 com.android.settings/.SubSettings t5743}]
+      askedCompatMode=false inRecents=true isAvailable=true
+      mRootProcess=ProcessRecord{6513e6d 4334:com.android.settings/1000}
+      stackId=5
+      hasBeenVisible=true mResizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION mSupportsPictureInPicture=false isResizeable=true lastActiveTime=468297 (inactive for 254s)
+      * Hist #2: ActivityRecord{109cda9 u0 com.android.settings/.SubSettings t5743}
+          packageName=com.android.settings processName=com.android.settings
+          launchedFromUid=1000 launchedFromPackage=com.android.settings userId=0
+          app=ProcessRecord{6513e6d 4334:com.android.settings/1000}
+          Intent { act=android.intent.action.MAIN cmp=com.android.settings/.SubSettings (has extras) }
+          frontOfTask=false task=TaskRecord{e4ae3f5 #5743 A=com.android.settings U=0 StackId=5 sz=3}
+          taskAffinity=com.android.settings
+          mActivityComponent=com.android.settings/.SubSettings
+          baseDir=/system/product/priv-app/Settings/Settings.apk
+          dataDir=/data/user_de/0/com.android.settings
+          stateNotNeeded=false componentSpecified=true mActivityType=standard
+          compat={160dpi always-compat} labelRes=0x7f120ce3 icon=0x7f08014e theme=0x7f1302ac
+          mLastReportedConfigurations:
+           mGlobalConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6}
+           mOverrideConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.4}
+          CurrentConfiguration={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.9}
+          taskDescription: label="null" icon=null iconResource=2131231054 iconFilename=null primaryColor=ff090a0c
+           backgroundColor=ff090a0c
+           statusBarColor=ff090a0c
+           navigationBarColor=0
+          launchFailed=false launchCount=0 lastLaunchTime=-8m50s827ms
+          haveState=true icicle=Bundle[mParcelledData.dataSize=17628]
+          state=STOPPED stopped=true delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=false sleeping=false idle=true mStartingWindowState=STARTING_WINDOW_NOT_SHOWN
+          fullscreen=true noDisplay=false immersive=false launchMode=0
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=standard
+           nowVisible=false lastVisibleTime=-8m49s933ms
+          resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+          mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      * Hist #1: ActivityRecord{8be78ef u0 com.android.settings/.SubSettings t5743}
+          packageName=com.android.settings processName=com.android.settings
+          launchedFromUid=1000 launchedFromPackage=com.android.settings userId=0
+          app=ProcessRecord{6513e6d 4334:com.android.settings/1000}
+          Intent { act=android.intent.action.MAIN cmp=com.android.settings/.SubSettings (has extras) }
+          frontOfTask=false task=TaskRecord{e4ae3f5 #5743 A=com.android.settings U=0 StackId=5 sz=3}
+          taskAffinity=com.android.settings
+          mActivityComponent=com.android.settings/.SubSettings
+          baseDir=/system/product/priv-app/Settings/Settings.apk
+          dataDir=/data/user_de/0/com.android.settings
+          stateNotNeeded=false componentSpecified=true mActivityType=standard
+          compat={160dpi always-compat} labelRes=0x7f120ce3 icon=0x7f08014e theme=0x7f1302ac
+          mLastReportedConfigurations:
+           mGlobalConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6}
+           mOverrideConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.4}
+          CurrentConfiguration={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.15}
+          taskDescription: label="null" icon=null iconResource=2131231054 iconFilename=null primaryColor=ff090a0c
+           backgroundColor=ff090a0c
+           statusBarColor=ff090a0c
+           navigationBarColor=0
+          launchFailed=false launchCount=0 lastLaunchTime=-8m55s512ms
+          haveState=true icicle=Bundle[mParcelledData.dataSize=5100]
+          state=STOPPED stopped=true delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=false sleeping=false idle=true mStartingWindowState=STARTING_WINDOW_NOT_SHOWN
+          fullscreen=true noDisplay=false immersive=false launchMode=0
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=standard
+           nowVisible=false lastVisibleTime=-8m54s872ms
+          resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+          mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+      * Hist #0: ActivityRecord{1527d2c u0 com.android.settings/.Settings t5743}
+          packageName=com.android.settings processName=com.android.settings
+          launchedFromUid=1000 launchedFromPackage=com.ecarx.btphone userId=0
+          app=ProcessRecord{6513e6d 4334:com.android.settings/1000}
+          Intent { cat=[android.intent.category.DEFAULT] flg=0x10000000 cmp=com.android.settings/.Settings }
+          frontOfTask=true task=TaskRecord{e4ae3f5 #5743 A=com.android.settings U=0 StackId=5 sz=3}
+          taskAffinity=com.android.settings
+          mActivityComponent=com.android.settings/.homepage.SettingsHomepageActivity
+          baseDir=/system/product/priv-app/Settings/Settings.apk
+          dataDir=/data/user_de/0/com.android.settings
+          stateNotNeeded=false componentSpecified=true mActivityType=standard
+          compat={160dpi always-compat} labelRes=0x7f120ce4 icon=0x7f08014e theme=0x7f1302a8
+          mLastReportedConfigurations:
+           mGlobalConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6}
+           mOverrideConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.3}
+          CurrentConfiguration={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.19}
+          taskDescription: label="null" icon=null iconResource=0 iconFilename=null primaryColor=ff090a0c
+           backgroundColor=ff090a0c
+           statusBarColor=ff090a0c
+           navigationBarColor=0
+          launchFailed=false launchCount=0 lastLaunchTime=-9m4s940ms
+          haveState=true icicle=Bundle[mParcelledData.dataSize=6644]
+          state=STOPPED stopped=true delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=false sleeping=false idle=true mStartingWindowState=STARTING_WINDOW_REMOVED
+          fullscreen=true noDisplay=false immersive=false launchMode=2
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=standard
+           nowVisible=false lastVisibleTime=-9m4s243ms
+          resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+          mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+
+    Running activities (most recent first):
+      TaskRecord{e4ae3f5 #5743 A=com.android.settings U=0 StackId=5 sz=3}
+        Run #2: ActivityRecord{109cda9 u0 com.android.settings/.SubSettings t5743}
+        Run #1: ActivityRecord{8be78ef u0 com.android.settings/.SubSettings t5743}
+        Run #0: ActivityRecord{1527d2c u0 com.android.settings/.Settings t5743}
+
+    mLastPausedActivity: ActivityRecord{109cda9 u0 com.android.settings/.SubSettings t5743}
+
+  Stack #4: type=standard mode=fullscreen
+  isSleeping=false
+  mBounds=Rect(0, 0 - 0, 0)
+
+    Task id #5742
+    mBounds=Rect(0, 0 - 0, 0)
+    mMinWidth=-1
+    mMinHeight=-1
+    mLastNonFullscreenBounds=null
+    * TaskRecord{f0b6849 #5742 A=com.ecarx.btphone U=0 StackId=4 sz=1}
+      userId=0 effectiveUid=1000 mCallingUid=1000 mUserSetupComplete=true mCallingPackage=ecarx.launcher3
+      affinity=com.ecarx.btphone
+      intent={act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.ecarx.btphone/.ui.MainActivity}
+      mActivityComponent=com.ecarx.btphone/.ui.MainActivity
+      autoRemoveRecents=false isPersistable=true numFullscreen=1 activityType=1
+      rootWasReset=true mNeverRelinquishIdentity=true mReuseTask=false mLockTaskAuth=LOCK_TASK_AUTH_PINNABLE
+      Activities=[ActivityRecord{6300b02 u0 com.ecarx.btphone/.ui.MainActivity t5742}]
+      askedCompatMode=false inRecents=true isAvailable=true
+      mRootProcess=ProcessRecord{ffcdda3 4419:com.ecarx.btphone/1000}
+      stackId=4
+      hasBeenVisible=true mResizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION mSupportsPictureInPicture=false isResizeable=true lastActiveTime=177383 (inactive for 544s)
+      * Hist #0: ActivityRecord{6300b02 u0 com.ecarx.btphone/.ui.MainActivity t5742}
+          packageName=com.ecarx.btphone processName=com.ecarx.btphone
+          launchedFromUid=1000 launchedFromPackage=ecarx.launcher3 userId=0
+          app=ProcessRecord{ffcdda3 4419:com.ecarx.btphone/1000}
+          Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.ecarx.btphone/.ui.MainActivity bnds=[105,115][257,304] (has extras) }
+          frontOfTask=true task=TaskRecord{f0b6849 #5742 A=com.ecarx.btphone U=0 StackId=4 sz=1}
+          taskAffinity=com.ecarx.btphone
+          mActivityComponent=com.ecarx.btphone/.ui.MainActivity
+          baseDir=/system/priv-app/XCBTPhone3/XCBTPhone3.apk
+          dataDir=/data/user/0/com.ecarx.btphone
+          stateNotNeeded=false componentSpecified=true mActivityType=standard
+          compat={160dpi always-compat} labelRes=0x7f0b0067 icon=0x7f0700a3 theme=0x7f0c00a1
+          mLastReportedConfigurations:
+           mGlobalConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6}
+           mOverrideConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.3}
+          CurrentConfiguration={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.7}
+          taskDescription: label="null" icon=null iconResource=0 iconFilename=null primaryColor=ff212121
+           backgroundColor=ff303030
+           statusBarColor=ff000000
+           navigationBarColor=ff000000
+          launchFailed=false launchCount=0 lastLaunchTime=-11m6s503ms
+          haveState=true icicle=Bundle[mParcelledData.dataSize=10820]
+          state=STOPPED stopped=true delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=false sleeping=false idle=true mStartingWindowState=STARTING_WINDOW_NOT_SHOWN
+          fullscreen=true noDisplay=false immersive=false launchMode=2
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=standard
+           nowVisible=false lastVisibleTime=-11m5s690ms
+          resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+          mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+
+    Running activities (most recent first):
+      TaskRecord{f0b6849 #5742 A=com.ecarx.btphone U=0 StackId=4 sz=1}
+        Run #0: ActivityRecord{6300b02 u0 com.ecarx.btphone/.ui.MainActivity t5742}
+
+    mLastPausedActivity: ActivityRecord{6300b02 u0 com.ecarx.btphone/.ui.MainActivity t5742}
+
+  Stack #3: type=standard mode=fullscreen
+  isSleeping=false
+  mBounds=Rect(0, 0 - 0, 0)
+
+    Task id #5741
+    mBounds=Rect(0, 0 - 0, 0)
+    mMinWidth=-1
+    mMinHeight=-1
+    mLastNonFullscreenBounds=null
+    * TaskRecord{86918a2 #5741 A=ecarx.launcher3 U=0 StackId=3 sz=1}
+      userId=0 effectiveUid=1000 mCallingUid=u0a50 mUserSetupComplete=true mCallingPackage=com.android.systemui
+      affinity=ecarx.launcher3
+      intent={flg=0x10000000 cmp=ecarx.launcher3/.AppPane}
+      mActivityComponent=ecarx.launcher3/.AppPane
+      autoRemoveRecents=false isPersistable=true numFullscreen=1 activityType=1
+      rootWasReset=false mNeverRelinquishIdentity=true mReuseTask=false mLockTaskAuth=LOCK_TASK_AUTH_PINNABLE
+      Activities=[ActivityRecord{9d146d u0 ecarx.launcher3/.AppPane t5741}]
+      askedCompatMode=false inRecents=true isAvailable=true
+      mRootProcess=ProcessRecord{986da2 2413:ecarx.launcher3:appsvr/1000}
+      stackId=3
+      hasBeenVisible=true mResizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION mSupportsPictureInPicture=false isResizeable=true lastActiveTime=55826 (inactive for 666s)
+      * Hist #0: ActivityRecord{9d146d u0 ecarx.launcher3/.AppPane t5741}
+          packageName=ecarx.launcher3 processName=ecarx.launcher3:appsvr
+          launchedFromUid=10050 launchedFromPackage=com.android.systemui userId=0
+          app=ProcessRecord{986da2 2413:ecarx.launcher3:appsvr/1000}
+          Intent { flg=0x10000000 cmp=ecarx.launcher3/.AppPane (has extras) }
+          frontOfTask=true task=TaskRecord{86918a2 #5741 A=ecarx.launcher3 U=0 StackId=3 sz=1}
+          taskAffinity=ecarx.launcher3
+          mActivityComponent=ecarx.launcher3/.AppPane
+          baseDir=/system/priv-app/XCLauncher3/XCLauncher3.apk
+          dataDir=/data/user/0/ecarx.launcher3
+          stateNotNeeded=false componentSpecified=true mActivityType=standard
+          compat={160dpi always-compat} labelRes=0x7f0e0038 icon=0x7f0d0000 theme=0x7f0f0123
+          mLastReportedConfigurations:
+           mGlobalConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6}
+           mOverrideConfig={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.1}
+          CurrentConfiguration={1.0 ?mcc?mnc [zh_CN] ldltr sw720dp w1280dp h586dp 160dpi lrg land car night finger -keyb/v/h -nav/h winConfig={ mBounds=Rect(0, 0 - 1280, 720) mAppBounds=Rect(0, 0 - 1280, 629) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=standard mAlwaysOnTop=undefined mRotation=ROTATION_0} s.5}
+          taskDescription: label="null" icon=null iconResource=0 iconFilename=null primaryColor=ffe6e6e6
+           backgroundColor=fff3f3f3
+           statusBarColor=ff000000
+           navigationBarColor=ff000000
+          launchFailed=false launchCount=0 lastLaunchTime=-11m8s31ms
+          haveState=true icicle=Bundle[mParcelledData.dataSize=5032]
+          state=STOPPED stopped=true delayedResume=false finishing=false
+          keysPaused=false inHistory=true visible=false sleeping=false idle=true mStartingWindowState=STARTING_WINDOW_NOT_SHOWN
+          fullscreen=true noDisplay=false immersive=false launchMode=3
+          frozenBeforeDestroy=false forceNewConfig=false
+          mActivityType=standard
+           nowVisible=false lastVisibleTime=-11m7s624ms
+          resizeMode=RESIZE_MODE_RESIZEABLE_VIA_SDK_VERSION
+          mLastReportedMultiWindowMode=false mLastReportedPictureInPictureMode=false
+
+    Running activities (most recent first):
+      TaskRecord{86918a2 #5741 A=ecarx.launcher3 U=0 StackId=3 sz=1}
+        Run #0: ActivityRecord{9d146d u0 ecarx.launcher3/.AppPane t5741}
+
+    mLastPausedActivity: ActivityRecord{9d146d u0 ecarx.launcher3/.AppPane t5741}
+
+ ResumedActivity:ActivityRecord{3f35fab u0 com.lynkco.e03app/.MainActivity t5745}
+
+  ResumedActivity: ActivityRecord{3f35fab u0 com.lynkco.e03app/.MainActivity t5745}
+
+ActivityStackSupervisor state:
+  topDisplayFocusedStack=ActivityStack{6365747 stackId=7 type=standard mode=fullscreen visible=true translucent=false, 1 tasks}
+  displayId=0 stacks=5
+   mHomeStack=ActivityStack{25799f2 stackId=0 type=home mode=fullscreen visible=false translucent=true, 1 tasks}
+   mPreferredTopFocusableStack=ActivityStack{6365747 stackId=7 type=standard mode=fullscreen visible=true translucent=false, 1 tasks}
+   mLastFocusedStack=ActivityStack{6365747 stackId=7 type=standard mode=fullscreen visible=true translucent=false, 1 tasks}
+  mCurTaskIdForUser={0=5745}
+  mUserStackInFront={}
+  isHomeRecentsComponent=false  KeyguardController:
+    mKeyguardShowing=false
+    mAodShowing=false
+    mKeyguardGoingAway=false
+    Occluded=false DismissingKeyguardActivity=null at display=0
+    mDismissalRequested=false
+    mVisibilityTransactionDepth=0
+  LockTaskController
+    mLockTaskModeState=NONE
+    mLockTaskModeTasks=
+    mLockTaskPackages (userId:packages)=
+      u0:[]

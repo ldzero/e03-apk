@@ -1,0 +1,16 @@
+﻿== pm list packages ==
+
+== activity services ==
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  (nothing)
+== notification listeners ==
+Unknown command: list_listeners
+== accessibility ==
+com.ecarx.xiaokagui/com.ecarx.xiaoka.service.XKGUIAppWatcherService:com.ecarx.systemui.plugin/.navigationbar.AppWatcherService:com.ecarx.xiaoka/.service.XKAppWatcherService:com.ecarx.xiaoka.carcontrol/.service.AppWatcherService:ecarx.naviservice/.common.AppWatcherService
+== appwidget ==
+
+== deviceidle whitelist ==
+
+== running processes ==
+root         12836  5861 0 11:40:18 ?     00:00:00 sh -c ps -ef | grep lynkco
+root         12839 12836 0 11:40:18 ?     00:00:00 grep lynkco

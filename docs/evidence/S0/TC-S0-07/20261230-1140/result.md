@@ -1,0 +1,22 @@
+# TC-S0-07 卸载清理
+
+- 结果：PASS
+- 执行者：AI（L3）
+- 时间：2026-12-30 11:40（车机时间）
+- 构建：卸载对象为 `5ab4746`+Looper 修复构建（versionName 0.1.0）
+- 设备：领克 E03（Android 10 / API 29）
+- 前置：应用运行过并已授予定位权限、加入电池优化白名单、拥有前台服务通知
+- 步骤：`am force-stop com.lynkco.e03app` → `adb uninstall com.lynkco.e03app` → 逐项检查残留
+- 期望：无残留；无崩溃
+- 实际：
+  - 卸载输出 `Success`
+  - `pm list packages com.lynkco.e03app` 为空
+  - `dumpsys activity services com.lynkco.e03app` 为 `(nothing)`，无服务/前台通知残留
+  - `dumpsys deviceidle whitelist | grep lynkco` 为空（电池白名单已随卸载清除）
+  - `settings get secure enabled_accessibility_services` 仅剩系统原有服务，无本应用
+  - `dumpsys appwidget | grep lynkco` 为空
+  - 无本应用进程残留
+- 证据文件：`residue.txt`
+- 备注：
+  - 该 ROM 的 `cmd notification list_listeners` 返回 `Unknown command: list_listeners`，改用 `settings get secure enabled_notification_listeners`（值仍为系统原有 `ecarx.xsf.notificationcenter/...`，无本应用）
+  - 卸载后同一 APK 重新安装（run3）验证正常

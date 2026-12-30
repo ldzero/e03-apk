@@ -1,0 +1,13 @@
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{4f26314 u0 com.lynkco.e03app/.core.CoreService}
+    intent={act=com.lynkco.e03app.action.START cmp=com.lynkco.e03app/.core.CoreService}
+    packageName=com.lynkco.e03app
+    processName=com.lynkco.e03app
+    baseDir=/data/app/com.lynkco.e03app-qxgkq2-GPq_gP85c9gW6_Q==/base.apk
+    dataDir=/data/user/0/com.lynkco.e03app
+    app=ProcessRecord{adc77bd 7994:com.lynkco.e03app/u0a22}
+    isForeground=true foregroundId=1001 foregroundNoti=Notification(channel=e03_core pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0xff2fe3c8 category=service vis=PRIVATE)
+    createTime=-19s850ms startingBgTimeout=--
+    lastActivity=-19s850ms restartTime=-19s850ms createdFromFg=true
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=1
