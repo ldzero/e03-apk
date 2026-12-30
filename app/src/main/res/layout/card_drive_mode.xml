@@ -77,8 +77,8 @@
             android:layout_marginRight="@dimen/space_4"
             android:layout_weight="1"
             android:background="@drawable/bg_surface_box"
-            android:clickable="false"
-            android:focusable="false"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:text="@string/mode_economy" />
 
@@ -91,8 +91,8 @@
             android:layout_marginRight="@dimen/space_4"
             android:layout_weight="1"
             android:background="@drawable/bg_surface_box"
-            android:clickable="false"
-            android:focusable="false"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:text="@string/mode_comfort" />
 
@@ -104,8 +104,8 @@
             android:layout_marginLeft="@dimen/space_4"
             android:layout_weight="1"
             android:background="@drawable/bg_surface_box"
-            android:clickable="false"
-            android:focusable="false"
+            android:clickable="true"
+            android:focusable="true"
             android:gravity="center"
             android:text="@string/mode_sport" />
     </LinearLayout>
@@ -146,10 +146,10 @@
         </LinearLayout>
 
         <Switch
+            android:id="@+id/memory_switch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="false"
-            android:enabled="false"
             android:minHeight="@dimen/touch_target"
             android:minWidth="@dimen/touch_target"
             android:showText="false" />
@@ -184,10 +184,10 @@
         </LinearLayout>
 
         <Switch
+            android:id="@+id/iss_guard_switch"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:checked="false"
-            android:enabled="false"
             android:minHeight="@dimen/touch_target"
             android:minWidth="@dimen/touch_target"
             android:showText="false" />
@@ -231,6 +231,7 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/write_result_text"
             style="@style/TextAppearance.E03.Caption"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"

@@ -137,6 +137,7 @@ public final class CarSession {
             fuelScheduler.scheduleWithFixedDelay(fuelTask, 0L, FUEL_POLL_MS, TimeUnit.MILLISECONDS);
             repository.start();
             AppLog.i(AppLog.TAG_CORE, "CarSession start memory=" + settings.isDriveMemoryEnabled()
+                    + " target=" + settings.getDriveTargetMode()
                     + " issGuard=" + settings.isIssGuardEnabled());
         }
     }

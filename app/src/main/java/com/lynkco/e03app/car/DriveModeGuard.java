@@ -159,7 +159,7 @@ public class DriveModeGuard implements DriveModeController {
             return false;
         }
         if (settings.isMemoryEnabled()) {
-            settings.setTargetMode(mode);
+            setTargetMode(mode);
         }
         return true;
     }

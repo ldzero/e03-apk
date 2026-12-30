@@ -6,13 +6,17 @@ import android.content.Context;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.widget.CompoundButton;
 import android.widget.ProgressBar;
+import android.widget.Switch;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import com.lynkco.e03app.R;
 import com.lynkco.e03app.car.AdaptApiClient;
 import com.lynkco.e03app.car.CarConstants;
 import com.lynkco.e03app.car.CarRepository;
+import com.lynkco.e03app.car.DriveModeGuard;
 import com.lynkco.e03app.car.FuelReader;
 import com.lynkco.e03app.core.CarSession;
 import com.lynkco.e03app.core.CoreService;
@@ -68,6 +72,9 @@ public class MainViewBinder {
     private final TextView dataUpdated;
     private final TextView modeCurrentValue;
     private final TextView issCurrentValue;
+    private final TextView writeResultText;
+    private final Switch memorySwitch;
+    private final Switch issGuardSwitch;
     private final TextView modeEcoButton;
     private final TextView modeComfortButton;
     private final TextView modeSportButton;
@@ -110,6 +117,10 @@ public class MainViewBinder {
 
     private boolean uiStarted;
     private boolean autoStartRequested;
+    private boolean bindingSwitches;
+    private boolean memorySwitchState;
+    private boolean issGuardSwitchState;
+    private String writeResultMessage;
 
     public MainViewBinder(Activity activity) {
         this.activity = activity;
@@ -135,6 +146,9 @@ public class MainViewBinder {
         dataUpdated = activity.findViewById(R.id.data_updated);
         modeCurrentValue = activity.findViewById(R.id.mode_current_value);
         issCurrentValue = activity.findViewById(R.id.iss_current_value);
+        writeResultText = activity.findViewById(R.id.write_result_text);
+        memorySwitch = activity.findViewById(R.id.memory_switch);
+        issGuardSwitch = activity.findViewById(R.id.iss_guard_switch);
         modeEcoButton = activity.findViewById(R.id.mode_eco_button);
         modeComfortButton = activity.findViewById(R.id.mode_comfort_button);
         modeSportButton = activity.findViewById(R.id.mode_sport_button);
@@ -160,6 +174,42 @@ public class MainViewBinder {
                 retryData();
             }
         });
+        modeEcoButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                onModeButtonClicked(CarConstants.MODE_ECO);
+            }
+        });
+        modeComfortButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                onModeButtonClicked(CarConstants.MODE_COMFORT);
+            }
+        });
+        modeSportButton.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                onModeButtonClicked(CarConstants.MODE_SPORT);
+            }
+        });
+        memorySwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (bindingSwitches) {
+                    return;
+                }
+                onMemorySwitchChanged(isChecked);
+            }
+        });
+        issGuardSwitch.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
+            @Override
+            public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+                if (bindingSwitches) {
+                    return;
+                }
+                onIssGuardSwitchChanged(isChecked);
+            }
+        });
     }
 
     public void start() {
@@ -167,6 +217,8 @@ public class MainViewBinder {
             return;
         }
         uiStarted = true;
+        memorySwitchState = session.getSettings().isDriveMemoryEnabled();
+        issGuardSwitchState = session.getSettings().isIssGuardEnabled();
         repository.addListener(vehicleListener);
         if (!autoStartRequested) {
             autoStartRequested = true;
@@ -473,6 +525,13 @@ public class MainViewBinder {
         setTextColor(issCurrentValue,
                 live && iss != CarConstants.ISS_UNKNOWN ? colorAccent : colorDim);
 
+        updateSwitch(memorySwitch, memorySwitchState, live);
+        updateSwitch(issGuardSwitch, issGuardSwitchState, live);
+        String resultText = (live || state == STATE_STALE) && writeResultMessage != null
+                ? writeResultMessage : activity.getString(R.string.write_result_placeholder);
+        setText(writeResultText, resultText);
+        setTextColor(writeResultText, live ? colorInk : colorDim);
+
         if (showCore && !Float.isNaN(snapshot.speedKph) && snapshot.speedKph >= 0f) {
             setText(carSpeedValue, activity.getString(R.string.car_speed_format,
                     Math.round(snapshot.speedKph)));
@@ -494,6 +553,88 @@ public class MainViewBinder {
         } else {
             setText(carConnectionHint, activity.getString(R.string.hint_car_disconnected));
             setTextColor(carConnectionHint, colorDim);
+        }
+    }
+
+    private void onModeButtonClicked(final int mode) {
+        VehicleSnapshot snapshot = repository.getSnapshot();
+        if (!snapshot.carConnected) {
+            writeResultMessage = activity.getString(R.string.write_result_failed);
+            return;
+        }
+        if (!DriveModeGuard.isParked(snapshot.speedKph)) {
+            AppLog.w(AppLog.TAG_UI, "模式切换拒绝：notParked speed=" + snapshot.speedKph);
+            Toast.makeText(activity, R.string.toast_park_only, Toast.LENGTH_SHORT).show();
+            writeResultMessage = activity.getString(R.string.write_result_failed);
+            return;
+        }
+        AppLog.i(AppLog.TAG_UI, "点击切换驾驶模式: " + mode);
+        writeResultMessage = activity.getString(R.string.write_result_pending);
+        session.requestModeApply(mode, new CarSession.ModeApplyCallback() {
+            @Override
+            public void onResult(final int appliedMode, final boolean ok) {
+                mainHandler.post(new Runnable() {
+                    @Override
+                    public void run() {
+                        handleModeApplyResult(appliedMode, ok);
+                    }
+                });
+            }
+        });
+    }
+
+    private void handleModeApplyResult(int mode, boolean ok) {
+        if (ok) {
+            writeResultMessage = activity.getString(R.string.write_result_success, modeName(mode));
+            AppLog.i(AppLog.TAG_UI, "驾驶模式切换成功: " + modeName(mode));
+        } else {
+            writeResultMessage = activity.getString(R.string.write_result_failed);
+            AppLog.w(AppLog.TAG_UI, "驾驶模式切换失败: " + mode);
+        }
+    }
+
+    private void onMemorySwitchChanged(boolean enabled) {
+        memorySwitchState = enabled;
+        int currentMode = repository.getSnapshot().driveMode;
+        AppLog.i(AppLog.TAG_UI, "驾驶模式记忆开关: " + enabled + " currentMode=" + currentMode);
+        session.setDriveMemoryEnabled(enabled, currentMode);
+        writeResultMessage = null;
+    }
+
+    private void onIssGuardSwitchChanged(boolean enabled) {
+        issGuardSwitchState = enabled;
+        AppLog.i(AppLog.TAG_UI, "启停守护开关: " + enabled);
+        session.setIssGuardEnabled(enabled);
+        writeResultMessage = null;
+    }
+
+    private String modeName(int mode) {
+        if (mode == CarConstants.MODE_ECO) {
+            return activity.getString(R.string.mode_economy);
+        }
+        if (mode == CarConstants.MODE_COMFORT) {
+            return activity.getString(R.string.mode_comfort);
+        }
+        if (mode == CarConstants.MODE_SPORT) {
+            return activity.getString(R.string.mode_sport);
+        }
+        return activity.getString(R.string.mode_unknown);
+    }
+
+    private void updateSwitch(Switch view, boolean checked, boolean enabled) {
+        if (view == null) {
+            return;
+        }
+        if (view.isEnabled() != enabled) {
+            view.setEnabled(enabled);
+        }
+        if (view.isChecked() != checked) {
+            bindingSwitches = true;
+            try {
+                view.setChecked(checked);
+            } finally {
+                bindingSwitches = false;
+            }
         }
     }
 
