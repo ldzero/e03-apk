@@ -318,7 +318,7 @@ res/
 - 快速设置：`ACTION_OPEN_DOCUMENT`（`application/json`/`text/plain`）选择文件 → 解析 → 校验 → 预览对话框（轮位/MAC/名称/协议）→ 确认应用；失败展示具体原因；
 - 手动设置：按 FL→FR→RL→RR 逐轮向导，每轮单独扫描 10 秒，选择设备、冲突检查、二次确认；支持跳过/重扫/取消；
 - 扫描对话框：`AlertDialog` + `ListView`（框架），10 秒倒计时，点击设备绑定到当前轮位；
-- 行车锁定（I-015 方案 A）：锁定判定统一为**非驻车**，即 `DriveLockPolicy.resolve(speedKph)` 的 `locked = !DriveModeGuard.isParked(speedKph)`；车速 `0 ≤ speed < 1` 为 `UNLOCKED`（不锁）；车速 `≥1 km/h` 为 `LOCKED_DRIVING`（文案“行驶中不可操作 / 停车后即可操作”）；车速不可读（`null`/`NaN`/`Infinite`/负值）为 `LOCKED_SPEED_UNKNOWN`（文案“无法确认驻车状态 / 停车后即可操作”）。锁定时驾驶模式选择、设置卡（记忆/守护/油箱/单位等控件）、配对入口与传感器行覆盖 `LockMaskView`，拦截触摸；文案不出现“P 挡”。纯逻辑 `DriveLockPolicy` 可桌面 JVM 测试（与写入/导入门禁同源）；小工具展示过期阈值仍按行驶 `>1 km/h` 60s / 驻车 300s（SRS L337），不在锁定口径内；
+- 行车锁定（I-015 方案 A）：锁定判定统一为**非驻车**，即 `DriveLockPolicy.resolve(speedKph)` 的 `locked = !DriveModeGuard.isParked(speedKph)`；车速 `0 ≤ speed < 1` 为 `UNLOCKED`（不锁）；车速 `≥1 km/h` 为 `LOCKED_DRIVING`（文案“行驶中不可操作 / 停车后即可操作”）；车速不可读（`null`/`NaN`/`Infinite`/负值）为 `LOCKED_SPEED_UNKNOWN`（文案“无法确认驻车状态 / 停车后即可操作”）。锁定时驾驶模式卡与设置卡（记忆/守护/油箱/单位/配对入口等控件）覆盖 `LockMaskView`，拦截触摸；车辆状态只读卡不遮挡（行车中仍可查看胎压/油量/续航，SC-06）；文案不出现“P 挡”。`LockMaskView` 为自定义 `FrameLayout`（半透明圆角遮罩 `bg_lock_mask` + Canvas 自绘锁图标 + 两行文案），显隐与文案由 `DriveLockPolicy` 驱动；纯逻辑 `DriveLockPolicy` 可桌面 JVM 测试（与写入/导入门禁同源）；小工具展示过期阈值仍按行驶 `>1 km/h` 60s / 驻车 300s（SRS L337），不在锁定口径内；
 - 服务开关：启动/停止 `CoreService`，按钮状态随心跳刷新。
 
 #### 5.1.4 主界面刷新策略

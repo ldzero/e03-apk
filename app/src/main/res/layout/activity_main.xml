@@ -143,20 +143,40 @@
                     android:layout_marginRight="@dimen/column_gap_half"
                     android:layout_weight="1.15" />
 
-                <include
-                    layout="@layout/card_drive_mode"
+                <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginLeft="@dimen/column_gap_half"
                     android:layout_marginRight="@dimen/column_gap_half"
-                    android:layout_weight="1" />
+                    android:layout_weight="1">
 
-                <include
-                    layout="@layout/card_settings"
+                    <include
+                        layout="@layout/card_drive_mode"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <com.lynkco.e03app.ui.LockMaskView
+                        android:id="@+id/lock_mask_drive_mode"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
+
+                <FrameLayout
                     android:layout_width="0dp"
                     android:layout_height="match_parent"
                     android:layout_marginLeft="@dimen/column_gap_half"
-                    android:layout_weight="0.95" />
+                    android:layout_weight="0.95">
+
+                    <include
+                        layout="@layout/card_settings"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+
+                    <com.lynkco.e03app.ui.LockMaskView
+                        android:id="@+id/lock_mask_settings"
+                        android:layout_width="match_parent"
+                        android:layout_height="match_parent" />
+                </FrameLayout>
             </LinearLayout>
         </LinearLayout>
     </LinearLayout>

@@ -21,7 +21,6 @@ import com.lynkco.e03app.car.AdaptApiClient;
 import com.lynkco.e03app.car.CarConstants;
 import com.lynkco.e03app.car.CarRepository;
 import com.lynkco.e03app.car.DriveLockPolicy;
-import com.lynkco.e03app.car.DriveModeGuard;
 import com.lynkco.e03app.car.FuelReader;
 import com.lynkco.e03app.core.CarSession;
 import com.lynkco.e03app.core.CoreService;
@@ -104,6 +103,8 @@ public class MainViewBinder {
     private final View quickPairingRow;
     private final TextView pairingSourceValue;
     private final TpmsPairingController pairingController;
+    private final LockMaskView lockMaskDriveMode;
+    private final LockMaskView lockMaskSettings;
 
     private final int colorInk;
     private final int colorDim;
@@ -186,6 +187,8 @@ public class MainViewBinder {
         quickPairingRow = activity.findViewById(R.id.quick_pairing_row);
         pairingSourceValue = activity.findViewById(R.id.pairing_source_value);
         pairingController = new TpmsPairingController(activity, session.getSettings());
+        lockMaskDriveMode = activity.findViewById(R.id.lock_mask_drive_mode);
+        lockMaskSettings = activity.findViewById(R.id.lock_mask_settings);
 
         colorInk = context.getColor(R.color.ink);
         colorDim = context.getColor(R.color.dim);
@@ -346,9 +349,21 @@ public class MainViewBinder {
         updateTopBar(serviceRunning, state, snapshot, fuel);
         updateVehicleCard(connected, state, snapshot, fuel);
         updateDriveModeCard(state, snapshot);
+        updateLockMasks(snapshot);
         updateServiceCard(serviceRunning);
         updateTankSettings();
         updatePairingSummary();
+    }
+
+    /** S2-6 行车锁定：驾驶模式卡与设置卡覆盖 LockMaskView（读取区不遮挡，行车仍可查看）。 */
+    private void updateLockMasks(VehicleSnapshot snapshot) {
+        DriveLockPolicy.State lock = DriveLockPolicy.resolve(snapshot.speedKph);
+        if (lockMaskDriveMode != null) {
+            lockMaskDriveMode.applyState(lock);
+        }
+        if (lockMaskSettings != null) {
+            lockMaskSettings.applyState(lock);
+        }
     }
 
     private int computeState(boolean serviceRunning, boolean connected,
@@ -631,7 +646,7 @@ public class MainViewBinder {
             writeResultMessage = activity.getString(R.string.write_result_failed);
             return;
         }
-        if (!DriveModeGuard.isParked(snapshot.speedKph)) {
+        if (DriveLockPolicy.isLocked(snapshot.speedKph)) {
             AppLog.w(AppLog.TAG_UI, "模式切换拒绝：notParked speed=" + snapshot.speedKph);
             Toast.makeText(activity, R.string.toast_park_only, Toast.LENGTH_SHORT).show();
             writeResultMessage = activity.getString(R.string.write_result_failed);

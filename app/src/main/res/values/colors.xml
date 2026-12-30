@@ -13,4 +13,5 @@
     <color name="nav_active_bg">#1F2FE3C8</color>
     <color name="ic_launcher_background">#FF06070A</color>
     <color name="transparent">#00000000</color>
+    <color name="lock_mask_bg">#D906070A</color>
 </resources>
