@@ -70,6 +70,7 @@ public class MainViewBinder {
     private final TextView tankValue;
     private final TextView dataUpdated;
     private final TextView modeCurrentValue;
+    private final TextView issCurrentValue;
     private final TextView modeEcoButton;
     private final TextView modeComfortButton;
     private final TextView modeSportButton;
@@ -151,6 +152,7 @@ public class MainViewBinder {
         tankValue = activity.findViewById(R.id.tank_value);
         dataUpdated = activity.findViewById(R.id.data_updated);
         modeCurrentValue = activity.findViewById(R.id.mode_current_value);
+        issCurrentValue = activity.findViewById(R.id.iss_current_value);
         modeEcoButton = activity.findViewById(R.id.mode_eco_button);
         modeComfortButton = activity.findViewById(R.id.mode_comfort_button);
         modeSportButton = activity.findViewById(R.id.mode_sport_button);
@@ -510,6 +512,19 @@ public class MainViewBinder {
         updateModeButton(modeEcoButton, live && mode == CarConstants.MODE_ECO);
         updateModeButton(modeComfortButton, live && mode == CarConstants.MODE_COMFORT);
         updateModeButton(modeSportButton, live && mode == CarConstants.MODE_SPORT);
+
+        int iss = showCore ? snapshot.iss : CarConstants.ISS_UNKNOWN;
+        String issText;
+        if (iss == CarConstants.ISS_ON) {
+            issText = activity.getString(R.string.iss_on);
+        } else if (iss == CarConstants.ISS_OFF) {
+            issText = activity.getString(R.string.iss_off);
+        } else {
+            issText = activity.getString(R.string.iss_unknown);
+        }
+        setText(issCurrentValue, issText);
+        setTextColor(issCurrentValue,
+                live && iss != CarConstants.ISS_UNKNOWN ? colorAccent : colorDim);
 
         if (showCore && !Float.isNaN(snapshot.speedKph) && snapshot.speedKph >= 0f) {
             setText(carSpeedValue, activity.getString(R.string.car_speed_format,

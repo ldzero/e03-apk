@@ -51,6 +51,10 @@
     <string name="mode_economy">经济</string>
     <string name="mode_comfort">舒适</string>
     <string name="mode_sport">运动</string>
+    <string name="label_iss">启停</string>
+    <string name="iss_on">开</string>
+    <string name="iss_off">关</string>
+    <string name="iss_unknown">未知</string>
     <string name="label_mode_memory">驾驶模式记忆</string>
     <string name="hint_mode_memory">仅在停车时写入</string>
     <string name="label_iss_guard">启停守护</string>
