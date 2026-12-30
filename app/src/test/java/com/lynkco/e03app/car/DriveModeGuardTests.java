@@ -18,7 +18,10 @@ public final class DriveModeGuardTests {
         testExternalModeFollowsLast();
         testStartupWindowIgnoresDefaultObservation();
         testManualApplyUpdatesLastWhenRestoreDisabled();
-        System.out.println("DriveModeGuardTests: 10 cases passed");
+        testMidSessionStartSkipsRestore();
+        testSportAtBootAdopted();
+        testUserChangeDuringWindowAdopted();
+        System.out.println("DriveModeGuardTests: 13 cases passed");
     }
 
     private static DriveModeGuard newGuard(FakeCarGateway gateway, TestClock clock,
@@ -33,7 +36,7 @@ public final class DriveModeGuardTests {
         FakeSettings settings = new FakeSettings(false, CarConstants.MODE_SPORT);
         DriveModeGuard guard = newGuard(gateway, new TestClock(1000L), settings);
 
-        guard.onStartup();
+        guard.onStartup(true);
         guard.evaluate("startup_retry");
 
         check(gateway.writeCount == 0, "恢复关闭时不得写入");
@@ -48,7 +51,7 @@ public final class DriveModeGuardTests {
         FakeSettings settings = new FakeSettings(true, CarConstants.MODE_COMFORT);
         DriveModeGuard guard = newGuard(gateway, new TestClock(1000L), settings);
 
-        guard.onStartup();
+        guard.onStartup(true);
 
         check(gateway.writeCount == 0, "当前即上次模式时不得写入");
         check(!guard.isStartupPending(), "同值应结束恢复流程");
@@ -63,7 +66,7 @@ public final class DriveModeGuardTests {
         TestClock clock = new TestClock(1000L);
         DriveModeGuard guard = newGuard(gateway, clock, settings);
 
-        guard.onStartup();
+        guard.onStartup(true);
         check(gateway.writeCount == 0, "行车中不得写入模式");
         check(guard.isStartupPending(), "非驻车应保留待恢复状态");
         check(guard.getState() == DriveModeGuard.STATE_IDLE, "暂缓后应回到 IDLE");
@@ -95,7 +98,7 @@ public final class DriveModeGuardTests {
         TestClock clock = new TestClock(1000L);
         DriveModeGuard guard = newGuard(gateway, clock, settings);
 
-        guard.onStartup();
+        guard.onStartup(true);
         clock.now = 1000L + WINDOW_MS + 1L;
         guard.evaluate("startup_retry");
         check(!guard.isStartupPending(), "窗口结束应放弃恢复");
@@ -118,7 +121,7 @@ public final class DriveModeGuardTests {
         TestClock clock = new TestClock(1000L);
         DriveModeGuard guard = newGuard(gateway, clock, settings);
 
-        guard.onStartup();
+        guard.onStartup(true);
 
         check(gateway.writeCount == 1, "应写入一次");
         check(gateway.readFunction(CarConstants.FUNC_DRIVE_MODE).intValue()
@@ -137,7 +140,7 @@ public final class DriveModeGuardTests {
         FakeSettings settings = new FakeSettings(true, CarConstants.MODE_SPORT);
         DriveModeGuard guard = newGuard(gateway, new TestClock(1000L), settings);
 
-        guard.onStartup();
+        guard.onStartup(true);
 
         check(gateway.writeCount == 2, "回读不一致应重试一次（共 2 次写入）");
         check(guard.getState() == DriveModeGuard.STATE_SUSPENDED, "连续失败应暂停");
@@ -153,7 +156,7 @@ public final class DriveModeGuardTests {
         TestClock clock = new TestClock(1000L);
         DriveModeGuard guard = newGuard(gateway, clock, settings);
 
-        guard.onStartup();
+        guard.onStartup(true);
         check(gateway.writeCount == 1, "首次应写入");
 
         gateway.functions.put(CarConstants.FUNC_DRIVE_MODE, CarConstants.MODE_ECO);
@@ -175,7 +178,7 @@ public final class DriveModeGuardTests {
         TestClock clock = new TestClock(1000L);
         DriveModeGuard guard = newGuard(gateway, clock, settings);
 
-        guard.onStartup();
+        guard.onStartup(true);
         check(gateway.writeCount == 0, "同值启动不应写入");
 
         clock.now = 3000L;
@@ -186,16 +189,16 @@ public final class DriveModeGuardTests {
 
     private static void testStartupWindowIgnoresDefaultObservation() {
         FakeCarGateway gateway = new FakeCarGateway();
-        gateway.functions.put(CarConstants.FUNC_DRIVE_MODE, CarConstants.MODE_SPORT);
+        gateway.functions.put(CarConstants.FUNC_DRIVE_MODE, CarConstants.MODE_COMFORT);
         gateway.sensors.put(CarConstants.SENSOR_CAR_SPEED, 12f);
         FakeSettings settings = new FakeSettings(true, CarConstants.MODE_SPORT);
         TestClock clock = new TestClock(1000L);
         DriveModeGuard guard = newGuard(gateway, clock, settings);
 
-        guard.onStartup();
+        guard.onStartup(true);
         check(guard.isStartupPending(), "非驻车应保留待恢复");
         guard.onModeObserved(CarConstants.MODE_COMFORT);
-        check(settings.last == CarConstants.MODE_SPORT, "启动保护窗口内不得覆盖上次模式");
+        check(settings.last == CarConstants.MODE_SPORT, "窗口内重复 ECU 基线不得覆盖上次模式");
 
         guard.onStartupWindowEnd();
         guard.onModeObserved(CarConstants.MODE_COMFORT);
@@ -213,6 +216,61 @@ public final class DriveModeGuardTests {
         check(guard.readMode() == CarConstants.MODE_COMFORT, "应切到舒适模式");
         check(settings.last == CarConstants.MODE_COMFORT, "手动切换成功应更新上次模式");
         check(!guard.requestApply(999), "非法模式应被拒绝");
+    }
+
+    /** v1.6：服务行程中途启动（非上电会话）不得用上次记忆覆盖用户当次模式。 */
+    private static void testMidSessionStartSkipsRestore() {
+        FakeCarGateway gateway = new FakeCarGateway();
+        gateway.functions.put(CarConstants.FUNC_DRIVE_MODE, CarConstants.MODE_ECO);
+        gateway.sensors.put(CarConstants.SENSOR_CAR_SPEED, 0f);
+        FakeSettings settings = new FakeSettings(true, CarConstants.MODE_SPORT);
+        DriveModeGuard guard = newGuard(gateway, new TestClock(500000L), settings);
+
+        guard.onStartup(false);
+
+        check(gateway.writeCount == 0, "非上电会话不得自动写回模式");
+        check(!guard.isStartupPending(), "非上电会话不应打开恢复窗口");
+        guard.onModeObserved(CarConstants.MODE_ECO);
+        check(settings.last == CarConstants.MODE_ECO, "非上电会话应正常跟随当前模式");
+    }
+
+    /** v1.6：上电首次即为运动（ECU 默认不会运动）视为用户在 Android 启动期间选择，直接采纳。 */
+    private static void testSportAtBootAdopted() {
+        FakeCarGateway gateway = new FakeCarGateway();
+        gateway.functions.put(CarConstants.FUNC_DRIVE_MODE, CarConstants.MODE_SPORT);
+        gateway.sensors.put(CarConstants.SENSOR_CAR_SPEED, 0f);
+        FakeSettings settings = new FakeSettings(true, CarConstants.MODE_ECO);
+        DriveModeGuard guard = newGuard(gateway, new TestClock(1000L), settings);
+
+        guard.onStartup(true);
+
+        check(gateway.writeCount == 0, "上电首次运动不得被上次记忆覆盖");
+        check(settings.last == CarConstants.MODE_SPORT, "应采纳运动为上次模式");
+        check(!guard.isStartupPending(), "采纳后应结束恢复流程");
+        check(guard.getState() == DriveModeGuard.STATE_IDLE, "采纳后应为 IDLE");
+    }
+
+    /** v1.6：窗口内模式偏离 ECU 基线视为用户手动切换，采纳并停止恢复。 */
+    private static void testUserChangeDuringWindowAdopted() {
+        FakeCarGateway gateway = new FakeCarGateway();
+        gateway.functions.put(CarConstants.FUNC_DRIVE_MODE, CarConstants.MODE_ECO);
+        gateway.sensors.put(CarConstants.SENSOR_CAR_SPEED, 12f);
+        FakeSettings settings = new FakeSettings(true, CarConstants.MODE_SPORT);
+        TestClock clock = new TestClock(1000L);
+        DriveModeGuard guard = newGuard(gateway, clock, settings);
+
+        guard.onStartup(true);
+        check(guard.isStartupPending(), "非驻车应保留待恢复");
+
+        clock.now = 2000L;
+        guard.onModeObserved(CarConstants.MODE_COMFORT);
+        check(settings.last == CarConstants.MODE_COMFORT, "偏离基线应采纳用户切换");
+        check(!guard.isStartupPending(), "采纳用户切换后应停止恢复");
+
+        gateway.sensors.put(CarConstants.SENSOR_CAR_SPEED, 0f);
+        clock.now = 3000L;
+        guard.evaluate("startup_retry");
+        check(gateway.writeCount == 0, "采纳用户模式后不得再写回旧记忆");
     }
 
     private static void check(boolean condition, String message) {

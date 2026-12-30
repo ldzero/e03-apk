@@ -7,13 +7,13 @@
 
 | 项 | 值 |
 |---|---|
-| 当前阶段 | S0/S1 实机验收完成并打 Tag `v0.1.0`、`v0.2.0`；S2-1/S2-2 接入 + S2-3 真机通过；S2-9 需求修订 v1.5 代码与 L1/L2 完成（设备离线，L3/L4 待复测） |
-| 当前任务 | S2-9（需求修订 v1.5）：单开关「恢复上次驾驶模式」+启动保护窗口、ISS 守护仅经济/舒适+上电关闭、油箱 50L+标定覆盖开关、车速 km/h 口径回归；L1/L2 通过 |
+| 当前阶段 | S0/S1 实机验收完成并打 Tag `v0.1.0`、`v0.2.0`；S2-1/S2-2 接入 + S2-3 真机通过；S2-9 需求修订 v1.5/v1.6 代码与 L1/L2 完成（设备离线，L3/L4 待复测） |
+| 当前任务 | S2-9（需求修订 v1.5 + v1.6 上电时序适配）：单开关恢复+启动保护窗口+上电会话/基线采纳/中途启动保护、ISS 仅经济/舒适+上电关闭、油箱 50L+标定覆盖开关、车速 km/h 口径回归；L1/L2 通过 |
 | 下一任务 | 设备在线后：复测 `TC-S2-01/02/04/04b/05/11/12`；然后 S2-4 配对 UI（`TC-S2-06/07/09`）、S2-6 `LockMaskView`、S0-4 日志导出入口 |
-| 代码状态 | `DriveModeGuard` 改为单开关恢复+15s 启动保护窗口（`onStartup`/`evaluate`/`onStartupWindowEnd`/`onModeObserved`）；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 支持标定优先与动态重算；设置页新增油箱标定 UI；`CarSession` 启动窗口每 1s 重试与油箱配置变更刷新 |
-| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 10 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 等）；`dist/e03-app-0.1.0-bd39f77.apk`（99774 字节，构建时 HEAD 为 `bd39f77`，工作区含全部 S2-9 改动）；`verify.sh` PASS |
+| 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI |
+| 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 等）；`dist/e03-app-0.1.0-0c89d55.apk`（99774 字节，构建时 HEAD 为 `0c89d55`，工作区含 v1.6 改动）；`verify.sh` PASS |
 | 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，**未推送**（I-003） |
-| 最近提交 | `a1f56f3`（feat(s2) S2-9 代码/测试/证据/状态）+ `bd39f77`（docs(contract) 需求修订 v1.5）；Tag `v0.1.0`、`v0.2.0` |
+| 最近提交 | `0c89d55`（docs(contract) v1.6 上电时序适配）+ 本次 v1.6 代码/测试/证据；此前 `a1f56f3`（feat(s2) v1.5）、`bd39f77`（docs v1.5）；Tag `v0.1.0`、`v0.2.0` |
 
 ## 2. 已完成
 
@@ -53,7 +53,12 @@
   - L1：`build.sh`、`verify.sh` PASS；L2：`test.sh` 全量通过（DriveModeGuard 10 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9）
   - ADB 常驻诉求：普通 APK 无法保证（init 覆盖 `persist.sys.usb.config`），记录 I-014 与 ENV 处理建议，不 root/不改系统分区
   - 待设备：TC-S2-01/02/04/04b/05/11/12 真机复测
-- 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`
+- **S2-9 v1.6 上电时序适配（2026-12-30）**：
+  - 背景：ECU 约 1~2s 启动即显示默认模式，Android 车机约 15s 启动（ADR-0010）
+  - 代码：`onStartup(boolean powerOnCycle)`；上电会话判定 `elapsedRealtime()<120s`；窗口内首次合法读数为 ECU 基线，偏离基线或首次即运动（ECU 默认不会运动）视为用户选择并采纳、停止恢复；中途启动跳过自动恢复与上电关闭 ISS
+  - L1/L2：`test.sh`（DriveModeGuard 13 用例）、`build.sh`、`verify.sh` 全通过；证据 `docs/evidence/S2/L2/20261230-1550/`
+  - 待设备：上电期间用户切运动采纳、中途启动不覆盖、上电 ISS 关闭与运动不写
+- 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`、`docs/evidence/S2/L2/20261230-1550/`
 
 ## 3. 待人工确认 / 阻塞
 
@@ -93,6 +98,7 @@
 | 2026-12-30 | TC-S2-04/05 ISS 守护写回与窗口外不干预 | `docs/evidence/S2/TC-S2-04/20261230-1209/`、`TC-S2-05/20261230-1211/` |
 | 2026-12-30 | TC-S2-10 写入审计（模式/ISS） | `docs/evidence/S2/TC-S2-10/20261230-1208/` |
 | 2026-12-30 | S2-9 v1.5 需求修订 L1/L2 | `docs/evidence/S2/L2/20261230-1535/result.md` |
+| 2026-12-30 | S2-9 v1.6 上电时序适配 L1/L2 | `docs/evidence/S2/L2/20261230-1550/result.md` |
 
 ## 5. 下一步
 

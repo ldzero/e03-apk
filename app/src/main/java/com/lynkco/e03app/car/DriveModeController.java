@@ -6,7 +6,7 @@ public interface DriveModeController {
 
     boolean requestApply(int mode);
 
-    void onStartup();
+    void onStartup(boolean powerOnCycle);
 
     void evaluate(String trigger);
 

@@ -1,6 +1,7 @@
 package com.lynkco.e03app.core;
 
 import android.content.Context;
+import android.os.SystemClock;
 
 import com.lynkco.e03app.car.AdaptApiClient;
 import com.lynkco.e03app.car.CarConstants;
@@ -32,6 +33,8 @@ public final class CarSession {
     private static final long FUEL_POLL_MS = 1000L;
     private static final long ISS_RECHECK_DELAY_MS = 2200L;
     private static final long STARTUP_RETRY_MS = 1000L;
+    /** Android 开机后 120 秒内视为上电会话（ECU 约 1~2s、车机约 15s 启动，ADR-0010）。 */
+    private static final long POWER_ON_SESSION_WINDOW_MS = 120000L;
     private static CarSession instance;
 
     private final Settings settings;
@@ -278,13 +281,22 @@ public final class CarSession {
         }
     }
 
-    /** 上电/首次连接序列：开启启动保护窗口并在窗口内每 1 秒重试恢复；经济/舒适上电关闭 ISS。 */
+    /**
+     * 首次连接序列（ADR-0010）：以 Android 开机时长判定是否上电会话；
+     * 仅上电会话执行自动恢复与上电关闭 ISS；服务中途启动跳过两者，只运行期跟随。
+     */
     private void beginStartupSequence(final int startupMode) {
         guardExecutor.execute(new Runnable() {
             @Override
             public void run() {
                 cancelStartupTimers();
-                driveGuard.onStartup();
+                boolean powerOnCycle =
+                        SystemClock.elapsedRealtime() < POWER_ON_SESSION_WINDOW_MS;
+                driveGuard.onStartup(powerOnCycle);
+                if (!powerOnCycle) {
+                    AppLog.i(AppLog.TAG_CAR, "非上电会话：跳过自动恢复与上电关闭 ISS");
+                    return;
+                }
                 int effectiveMode = driveGuard.readMode();
                 if (!DriveModeGuard.isValidMode(effectiveMode)) {
                     effectiveMode = startupMode;

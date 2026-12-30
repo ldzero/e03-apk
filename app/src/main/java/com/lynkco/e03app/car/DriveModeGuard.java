@@ -36,6 +36,8 @@ public class DriveModeGuard implements DriveModeController {
     private long lastWriteAtMs = -1L;
     private long startupWindowUntilMs = -1L;
     private boolean startupPending;
+    /** 上电首次合法模式（ECU 基线）；窗口内偏离基线视为用户手动选择。 */
+    private int startupBaselineMode = CarConstants.MODE_UNKNOWN;
 
     public DriveModeGuard(CarGateway gateway, Clock clock, DriveModeSettings settings) {
         this(gateway, clock, settings, DEFAULT_READBACK_DELAY_MS, DEFAULT_STARTUP_WINDOW_MS);
@@ -95,6 +97,7 @@ public class DriveModeGuard implements DriveModeController {
         settings.setRestoreEnabled(enabled);
         startupPending = false;
         startupWindowUntilMs = -1L;
+        startupBaselineMode = CarConstants.MODE_UNKNOWN;
         state = enabled ? STATE_IDLE : STATE_DISABLED;
         AppLog.i(AppLog.TAG_CAR, "恢复上次驾驶模式开关: " + enabled + " state=" + state);
     }
@@ -104,20 +107,47 @@ public class DriveModeGuard implements DriveModeController {
         return startupPending;
     }
 
-    /** 上电/首次连接：打开启动保护窗口并立即评估；窗口内由上层每 1 秒重试 evaluate。 */
+    /**
+     * 首次连接（上电时序适配，ADR-0010）：
+     * 仅上电会话执行自动恢复；记首次合法模式为 ECU 基线，基线为运动（ECU 默认不会运动）视为用户在
+     * Android 启动期间手动选择并直接采纳；否则打开启动保护窗口并立即评估。
+     * 非上电会话（服务行程中途启动）跳过自动恢复，仅运行期跟随。
+     */
     @Override
-    public synchronized void onStartup() {
+    public synchronized void onStartup(boolean powerOnCycle) {
+        startupBaselineMode = CarConstants.MODE_UNKNOWN;
         if (!settings.isRestoreEnabled()) {
             startupPending = false;
             state = STATE_DISABLED;
             AppLog.d(AppLog.TAG_CAR, "驾驶模式恢复跳过：开关关闭");
             return;
         }
+        if (!powerOnCycle) {
+            startupPending = false;
+            startupWindowUntilMs = -1L;
+            state = STATE_IDLE;
+            AppLog.i(AppLog.TAG_CAR, "非上电会话（服务中途启动），跳过自动恢复");
+            return;
+        }
+        Integer currentRaw = safeReadFunction(CarConstants.FUNC_DRIVE_MODE);
+        int baseline = currentRaw == null ? CarConstants.MODE_UNKNOWN
+                : CarRepository.normalizeDriveMode(currentRaw.intValue());
+        if (isValidMode(baseline)) {
+            startupBaselineMode = baseline;
+            if (baseline == CarConstants.MODE_SPORT) {
+                settings.setLastMode(baseline);
+                startupPending = false;
+                state = STATE_IDLE;
+                AppLog.i(AppLog.TAG_CAR, "adoptSportAtBoot last=" + baseline
+                        + "（视为启动期间用户选择，跳过恢复）");
+                return;
+            }
+        }
         startupPending = true;
         startupWindowUntilMs = clock.now() + startupWindowMs;
         state = STATE_IDLE;
         AppLog.i(AppLog.TAG_CAR, "启动保护窗口开启 " + startupWindowMs + "ms last="
-                + settings.getLastMode());
+                + settings.getLastMode() + " baseline=" + startupBaselineMode);
         evaluate("connect");
     }
 
@@ -168,13 +198,24 @@ public class DriveModeGuard implements DriveModeController {
             AppLog.w(AppLog.TAG_CAR, "恢复评估跳过：当前模式不可读 trigger=" + trigger);
             return;
         }
-        if (current.intValue() == target) {
+        int currentMode = current.intValue();
+        if (startupBaselineMode == CarConstants.MODE_UNKNOWN) {
+            startupBaselineMode = currentMode;
+            if (currentMode == CarConstants.MODE_SPORT) {
+                adoptUserMode(currentMode, "boot_sport");
+                return;
+            }
+        } else if (currentMode != startupBaselineMode) {
+            adoptUserMode(currentMode, "baseline_changed");
+            return;
+        }
+        if (currentMode == target) {
             startupPending = false;
             state = STATE_IDLE;
             AppLog.i(AppLog.TAG_CAR, "恢复完成：当前已是上次模式 " + target);
             return;
         }
-        apply(target, current.intValue(), trigger);
+        apply(target, currentMode, trigger);
     }
 
     /** 启动保护窗口到期：停止恢复，交由运行期跟随逻辑处理。 */
@@ -186,6 +227,17 @@ public class DriveModeGuard implements DriveModeController {
             AppLog.w(AppLog.TAG_CAR, "启动保护窗口结束，未完成恢复 last="
                     + settings.getLastMode());
         }
+    }
+
+    /** 启动期间识别到用户手动选择：立即采纳，停止恢复，不拉回。 */
+    private void adoptUserMode(int mode, String reason) {
+        if (!isValidMode(mode)) {
+            return;
+        }
+        settings.setLastMode(mode);
+        startupPending = false;
+        state = settings.isRestoreEnabled() ? STATE_IDLE : STATE_DISABLED;
+        AppLog.i(AppLog.TAG_CAR, "采纳启动期间用户模式 reason=" + reason + " mode=" + mode);
     }
 
     /** UI 手动切换：同样走驻车校验与回读；成功后同步更新 last_drive_mode。 */
@@ -222,20 +274,30 @@ public class DriveModeGuard implements DriveModeController {
     }
 
     /**
-     * 运行期模式观察：启动保护窗口内（ECU 默认值）与自身写入 2 秒回声窗口内忽略；
-     * 其余合法变化只更新 last_drive_mode，不写回（SDD 5.4.2）。
+     * 运行期模式观察：启动保护窗口内只忽略首次 ECU 基线（重复出现）；若偏离基线或尚未记录基线，
+     * 视为用户手动选择并采纳、停止恢复；自身写入 2 秒回声窗口内忽略；其余合法变化只更新
+     * last_drive_mode，不写回（SDD 5.4.2 / ADR-0010）。
      */
     @Override
     public synchronized void onModeObserved(int mode) {
         if (!isValidMode(mode)) {
             return;
         }
-        if (startupPending) {
-            AppLog.d(AppLog.TAG_CAR, "启动保护窗口内忽略模式观察: " + mode);
-            return;
-        }
         if (lastWriteAtMs >= 0L && clock.now() - lastWriteAtMs < ECHO_IGNORE_MS) {
             AppLog.d(AppLog.TAG_CAR, "忽略模式回调回声: " + mode);
+            return;
+        }
+        if (startupPending) {
+            if (startupBaselineMode == CarConstants.MODE_UNKNOWN) {
+                startupBaselineMode = mode;
+                AppLog.d(AppLog.TAG_CAR, "记录上电基线模式: " + mode);
+                return;
+            }
+            if (mode == startupBaselineMode) {
+                AppLog.d(AppLog.TAG_CAR, "忽略上电基线/ECU 默认模式观察: " + mode);
+                return;
+            }
+            adoptUserMode(mode, "window_user_change");
             return;
         }
         if (settings.getLastMode() != mode) {
