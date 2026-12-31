@@ -1178,19 +1178,21 @@ chore(build): 增加 apksigner 校验
 test(tpms): 增加解析纯逻辑用例
 ```
 
-### 12.3 资源策略（已执行：工具链排除）
+### 12.3 资源策略（2026-12-30 更新：工具链入库）
 
-当前状态：`main` 基线提交（`git log -1` 可查），跟踪 398 个文件，`.git` 约 25MB；`E03-APK-DevKit/tools/` 306MB 仍保留在磁盘但不入库；首次推送打包体积约 25MB（工作区约 89MB）。
+当前状态：`main` 跟踪 1208 个文件；`E03-APK-DevKit/tools/`（JDK 24 + Android SDK，474 文件约 305MB）自 2026-12-30 起纳入 Git（提交 `f6da289`），`.gitattributes` 标记 `tools/**` 为二进制原样保存；车机提取文件 `extracted/`（38 文件约 74MB）与 `reference/`（349 文件约 13MB）随库分发；clone 后可直接构建，无需另行恢复工具链。
 
 | 内容 | 当前处理 |
 |---|---|
 | `app/`、`scripts/`、`docs/` | 入库 |
-| `E03-APK-DevKit/tools/`（JDK/SDK，306MB） | **已排除**（`.gitignore` 忽略），磁盘保留；异地用离线包 + SHA-256 校验 |
+| `E03-APK-DevKit/tools/`（JDK/SDK，约 305MB） | **入库**（`.gitattributes` 二进制原样保存）；单文件 `jdk/lib/modules` 80.4MB，GitHub 建议 <50MB 但未超 100MB 硬限 |
 | `extracted/`、`reference/`（含大 tar/日志，单文件 24~40MB） | 入库；如需进一步压缩可再排除大 tar |
 | UI 设计稿 HTML | 入库 |
 | `dist/`、`build/`、`*.jks`、`__pycache__`、IDE 配置 | `.gitignore` 排除 |
 
-**已执行的瘦身步骤**
+> 历史：2026-12-29 曾按 ADR-0006 排除 tools 并重建干净历史（`.git` 约 25MB）；2026-12-30 负责人决定改为把离线工具链纳入仓库，ADR-0006 已被取代。以下为历史瘦身步骤，仅作记录：
+
+**历史瘦身步骤（2026-12-29，已被上述入库策略取代）**
 
 > `git rm --cached` 只影响下一次提交，不会把 `tools/` 从已有提交中移除；由于远程尚未成功推送，本次采用重建干净历史。
 
@@ -1221,7 +1223,7 @@ git remote add origin <仓库地址>
 git push -u origin main
 ```
 
-> 当前远程推送已暂停，待“工具链是否入库”的资源策略确认后再执行首次全量推送。
+> `main` 已推送至 `origin`（含工具链与车机提取文件，2026-12-30 `f6da289`）。
 
 异地开发：
 

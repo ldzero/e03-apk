@@ -34,6 +34,8 @@ source /d/E03-APK-DevKit/env.sh
 | adb | `tools/android-sdk/platform-tools/adb.exe` |
 | Python 3 | `D:\Programs\Python\Python38\python.exe`（外部依赖，未打包） |
 
+> `tools/` 已随仓库分发（2026-12-30 起纳入 Git，约 305MB），`git clone` 后无需另行恢复工具链；`extracted/` 为从车机只读提取的文件，同样随仓库分发。
+
 ## 已验证的关键结论（先看这些，少走弯路）
 
 - 驾驶模式 `func=570491136`（经济 570491137 / 舒适 570491138 / 运动 570491139）、自动启停 `func=537002240`：普通第三方签名 APK 可读、可写、可监听。

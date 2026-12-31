@@ -51,9 +51,9 @@
 |---|---|
 | Java 8，无 lambda | dx 不 desugar invokedynamic；用匿名类 |
 | 无 AndroidX/Kotlin/Gradle | 仅 android.jar + ecarx.adaptapi.jar |
-| 工具链不在 Git | `tools/` 需按 ENV 恢复 |
+| 仓库体积较大 | `tools/`（约 305MB）与车机提取大文件随库分发，clone 需预留空间；单文件 `jdk/lib/modules` 80.4MB（GitHub 建议 <50MB，未超 100MB 硬限） |
 | 发布密钥由人保管 | AI 不接触 `.jks` |
-| 远程未推送 | 需人执行 `git push` |
+| 远程推送需人工确认 | `main` 当前已推送 `origin`；后续推送按人工确认执行 |
 | 构建路径纯 ASCII | 避免 dx/aapt2 路径问题 |
 
 ## 6. 不可对外宣称的能力

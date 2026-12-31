@@ -96,7 +96,7 @@ bash scripts/device-check.sh
 app/                 正式 APK 源码（S0 创建）
 scripts/             构建/安装/校验/采集脚本（S0 创建）
 docs/                需求、设计、协作、测试、证据
-E03-APK-DevKit/      只读资料包（tools 已被 Git 排除，磁盘保留）
+E03-APK-DevKit/      只读资料包（tools 工具链与 extracted 车机提取文件均已入库）
 dist/                构建产物（Git 忽略）
 ```
 

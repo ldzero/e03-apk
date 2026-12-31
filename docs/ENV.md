@@ -26,15 +26,14 @@ echo "$E03_ANDROID_JAR"
 
 `ecarx.adaptapi.jar` 未由 `env.sh` 导出，构建脚本按上表路径直接引用。
 
-## 2. 工具链不在 Git 中
+## 2. 工具链随仓库分发
 
-`E03-APK-DevKit/tools/` 约 306MB，已从 Git 排除，磁盘保留。异地 clone 后必须单独恢复：
+`E03-APK-DevKit/tools/`（JDK 24.0.2 + Android SDK，474 文件约 305MB）自 2026-12-30 起已纳入 Git（提交 `f6da289`），`.gitattributes` 将 `tools/**` 标记为二进制原样保存。`git clone` 后即可直接构建，无需额外恢复。
 
-- 从原机器复制整个 `E03-APK-DevKit/tools/`；
-- 或使用团队离线压缩包解压到同一路径；
-- 恢复后执行第 3 节检查。
-
-> 不要把 tools 重新加入 Git；如确需远程完整复现，先与负责人确认（ADR-0006）。
+- 历史决策 ADR-0006（工具链排除）已被 2026-12-30 负责人决定取代；
+- 若 clone 后 `tools/` 缺失，执行 `git checkout -- E03-APK-DevKit/tools` 恢复，不要联网下载；
+- 首次 clone 体积较大（含约 305MB 工具链与约 74MB 车机提取文件），请预留磁盘与时间；
+- 恢复/校验后执行第 3 节检查。
 
 ## 3. 自检命令
 
@@ -56,7 +55,7 @@ python --version
 | `env.sh` 里 Python38 路径不存在 | 正常，使用 `python` 即可 |
 | 路径含空格/中文 | 构建目录必须纯 ASCII，仓库路径当前为 `D:\test\E03-APK-DevKit` |
 | `tools/` 缺失 | 按第 2 节恢复，不要尝试联网下载 |
-| 本机 tools 不在仓库内 | 实际位于 `D:\E03-APK-DevKit\tools`；仓库内用目录 junction `E03-APK-DevKit/tools` 指向它（已 gitignore），`env.sh` 相对路径即可生效 |
+| 本机 tools 为目录 junction | 实际位于 `D:\E03-APK-DevKit\tools`，仓库内 junction `E03-APK-DevKit/tools` 指向它；Git 跟踪其内容（clone 后为普通目录），`env.sh` 相对路径即可生效 |
 | Git Bash 不在 PATH | 直接调用 `D:\Program Files\Git\bin\bash.exe -lc '...'` |
 | `adb devices` 为空 | 检查 USB 调试、车机授权、驱动 |
 | 车机重启后 ADB 调试自动关闭（ADB 无法常驻） | 日志 `dmesg.txt:858` 显示 init 启动把 `persist.sys.usb.config` 从 `adb` 覆盖为 `host`，普通 APK 无法保证常驻，且红线不允许 root/改系统分区（I-014）。每次重启后需人工重新打开 ADB 调试；下次在线可尝试 `adb shell settings put global adb_enabled 1` 后 `adb reboot` 验证，若仍被覆盖则记录为平台限制 |

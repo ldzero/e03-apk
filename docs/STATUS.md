@@ -12,7 +12,7 @@
 | 下一任务 | S3 离线项（S3-1~S3-6 + I-016）已完成，S3-7 真机验收 + Tag `v0.4.0` 待设备；设备在线后优先验证小工具 3 满高/6 半高、长按调高切换与引导对话框；复测 `TC-S2-01/02/04/04b/05/11/12`、补 L3（`TC-S0-04`、`TC-S2-06/07/09/10`、`TC-S3-01~07`、`TC-S2-03`）并推进 S2-8/S3/S2-7/S5-1~S5-5；传感器到位后 S4 + S2-5 → S5-6 发布 |
 | 代码状态 | `DriveModeGuard` 单开关恢复+15s 启动保护窗口，v1.6 增加 `onStartup(boolean powerOnCycle)`、ECU 基线/运动采纳、窗口内用户切换采纳；`CarSession` 以 `SystemClock.elapsedRealtime()<120s` 判定上电会话，仅上电会话恢复模式与关闭 ISS；`IssGuardStateMachine` 仅经济/舒适生效、进入时 ISS=1 立即写 0、运动模式关窗口不写；`Settings` 新键 `restore_last_drive_mode`/`last_drive_mode`/`tank_capacity_override`，`tank_capacity_l` 默认 50（40~80）；`FuelReader` 标定优先与动态重算；设置页新增油箱标定 UI；新增纯逻辑 `UnitConverter` 压力换算、`WidgetStatusResolver`（小工具展示态）、`WidgetPublishPolicy`（小工具推送节流）、`TpmsImportPreview`/`TpmsPairingAudit`（S2-4 预览与配对审计）、`DriveLockPolicy`（S2-6 行车锁定：非驻车即锁，行驶/不可读文案）；设置卡“日志诊断”行可点击后台导出日志并 Toast 路径/失败；新增 `TpmsPairingController`（`ACTION_OPEN_DOCUMENT` 读取 ≤64KB → 解析 → 预览对话框 → 确认原子应用 → `AUDIT_PAIR` 审计 + `getFilesDir()/tpms/imported-config.json` 副本）与设置卡配对来源摘要/快速配对入口（`DriveLockPolicy` 锁定门禁）；新增小工具 1×2 布局 `widget_tpms_fuel.xml` + `tpms_widget_info.xml` + 占位预览图（S3-2）；新增 `WidgetRenderer`/`TpmsWidgetProvider` 并注册唯一允许的 receiver（S3-3，`verify.sh` 组件基线同步细化）；新增自绘 `LockMaskView` 并叠加驾驶模式卡与设置卡（S2-6，车辆状态只读卡不遮挡），模式/设置/配对入口统一用 `DriveLockPolicy` 锁定；新增 `WidgetPublisher` 并在 `CarSession` 接线（S3-4：车况/油量/服务存活 → 缓存 → 节流 → 主线程渲染推送；胎压入口待 S4/S2-7）；`CoreService.isRunning()` + Provider 重启后 `serviceAlive` 修正、设置卡“桌面小工具”引导与 `requestPinAppWidget` 按钮（不支持时弹 launcher 实际入口 `AlertDialog`）、小工具顶栏 `单位 · HH:mm`（S3-6）；I-016：`tpms_widget_info.xml` `minResizeWidth/Height=120/80dp`、`resizeMode=vertical`；新增 `widget_tpms_fuel_compact.xml` 紧凑布局，`WidgetRenderer.isCompact` 按 `appWidgetOptions` 选择，Provider `onAppWidgetOptionsChanged` 调高重绘；满高/半高字号与内边距按约 400×520 / 400×250px 槽位调整；**UI/小工具两轮优化**：①三列权重、`CarSilhouetteView` 车模剪影、权限折叠、小工具 2×2 卡片 + 每轮单位；②取消左侧静态导航、全宽三列 1.05/1/1.05、字号阶梯放大（value 40 / mode 34 / body 15 / caption 13）、小工具放大（满高 52sp / 半高 29sp）；L1/L2 通过，真机目检待设备 |
 | 构建状态 | `scripts/test.sh` 全部 L2 通过（DriveModeGuard 13 / DriveLockPolicy 65 / IssGuard 9 / FuelReader 5 / CarRepository 4 / Settings 9 / TpmsConfigImporter 16 / TpmsImportPreview 97 / UnitConverter 22 / WidgetStatusResolver 28 / WidgetSizeResolver 12 / WidgetPublishPolicy 30 / WidgetLayoutConsistency 等）；`dist/e03-app-0.1.0-7d2fc9a.apk`（124738 字节，工作区含第二轮 UI 重排）；`verify.sh` PASS |
-| 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，已推送 `main`（`caa89b5..6dd6285`：两轮 UI/小工具优化——车模剪影、权限折叠、去左侧导航、字号阶梯放大与离线渲染证据） |
+| 远程仓库 | `origin=https://github.com/ldzero/e03-apk.git`，已推送 `main`（`4fb512f..f6da289`：离线工具链 JDK/SDK 474 文件约 305MB 入库；此前 `caa89b5..6dd6285` 两轮 UI/小工具优化） |
 | 最近提交 | `1055239`（test(s3) 小工具尺寸判定/双布局一致性 L2）+ `cd458e6`（feat(s3) I-016 1×2/1×1 双形态与纵向调高）+ `5f1b36b`（docs(issue) 修正 I-016 为 3×2）+ `0c6a3d5`（feat(s3) S3-6 重启/重装引导）；此前 `a5457a9`（S3-4 推送）、`630b9f8`（S2-6 遮罩）、`777b671`（S3-3 渲染）、`7eec229`（S3-2 布局）、`914e61a`（S2-4 配对 UI）、`2f0850d`（S0-4 导出入口）、`16d97ef`（S2-4 预览审计）、`2e93890`（DriveLockPolicy）、`64bb83f`/`e6a683b`/`99244de`（离线纯逻辑）；Tag `v0.1.0`、`v0.2.0` |
 
 ## 2. 已完成
@@ -128,6 +128,11 @@
   - 小工具：1×2 满高品牌 22sp + 时间 17sp、压力 52sp + 每轮单位 17sp、轮位 17sp、卡片内边距 16dp、燃油 24sp、油量/续航 17sp、状态 17sp、进度条 12dp；1×1 半高品牌 15sp + 时间 12sp、压力 29sp + 单位 12sp、轮位 13sp、燃油 18sp、油量/续航与状态 13sp、进度条 8dp、左右权重 1:1
   - 文档：SRS 9.2/9.3/FR-12（取消左侧导航）、SDD 5.1.1/10.1/10.2/10.4/10.5、testcases/S0 TC-S0-06 同步
   - L1/L2：`test.sh`、`build.sh`、`verify.sh` PASS；离线渲染图见 `docs/evidence/UI/20261230-1802/`；真机 `screencap` 目检待设备
+- **离线工具链与车机提取文件入库（2026-12-30）**：
+  - `E03-APK-DevKit/tools/`（JDK 24.0.2 + Android SDK，474 文件约 305MB）自 `.gitignore` 移出并纳入 Git（`.gitattributes` 标记 `tools/**` 二进制原样保存），提交 `f6da289` 已推送 `origin/main`；clone 后可直接构建
+  - 车机提取文件 `E03-APK-DevKit/extracted/`（38 文件约 74MB，含 `framework-jars.tar` 40MB、`logcat-full.txt` 24MB）与 `reference/`（349 文件约 13MB）此前已入库并推送；未复制的原始抓包大文件（约 1.5GB：`selected-system-apks.tar` 1.1GB、`autonavi-amap.tar` 217MB 等）仍留在原始目录，未入库
+  - GitHub 对 `jdk/lib/modules` 80.4MB 给出 >50MB 建议警告（未超 100MB 单文件上限）；首次全量 push 需 305MB 带宽
+  - 文档：ADR-0006 标记被取代、ENV 第 2/4 节、ISSUES I-004 关闭、SDD 12.3、KNOWN-LIMITS、AGENTS 仓库布局同步
 - 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`、`docs/evidence/S2/L2/20261230-1550/`、`docs/evidence/S3/L2/20261230-1630/`
 
 ## 3. 待人工确认 / 阻塞
@@ -200,7 +205,7 @@
 
 - 当前无 `INTERNET`、无 AndroidX、无 lambda，是硬约束。
 - 设备在线期间注意：车控写入只在驻车且用户授权下进行；ISS 守护只写 0；不得抢占手动切换。
-- `E03-APK-DevKit/tools/` 不在 Git 中，异地 clone 后需按 `ENV.md` 恢复；Git Bash 在 `D:\Program Files\Git\bin\bash.exe`，tools 经 junction 指向 `D:\E03-APK-DevKit\tools`。
+- `E03-APK-DevKit/tools/` 已入库（474 文件约 305MB），异地 clone 后可直接构建；本机 tools 为指向 `D:\E03-APK-DevKit\tools` 的 junction（Git 跟踪内容，clone 后为普通目录）；Git Bash 在 `D:\Program Files\Git\bin\bash.exe`。
 - 车机 `cmd notification list_listeners` 不支持，残留检查改用 `settings get secure enabled_notification_listeners`。
 - 车机信号在刚上电/未唤醒时油量可能短时读 0.0 L、ISS/模式为上次缓存；等待信号激活后为 22.0 L / 实时。
 - 车机重启后默认驾驶模式为舒适/经济（实测两次重启），这是恢复上次模式有意义的场景；S5 自启未实现，重启后需人工打开应用才会触发恢复（`CoreService` 启动后进入 15s 启动保护窗口）。
