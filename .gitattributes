@@ -34,3 +34,6 @@
 *.dex   binary
 *.jks   binary
 *.keystore binary
+
+# 离线工具链（JDK/SDK）原样入库，禁止文本/换行转换
+E03-APK-DevKit/tools/** binary
