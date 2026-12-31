@@ -130,8 +130,9 @@
   - L1/L2：`test.sh`、`build.sh`、`verify.sh` PASS；离线渲染图见 `docs/evidence/UI/20261230-1802/`；真机 `screencap` 目检待设备
 - **离线工具链与车机提取文件入库（2026-12-30）**：
   - `E03-APK-DevKit/tools/`（JDK 24.0.2 + Android SDK，474 文件约 305MB）自 `.gitignore` 移出并纳入 Git（`.gitattributes` 标记 `tools/**` 二进制原样保存），提交 `f6da289` 已推送 `origin/main`；clone 后可直接构建
-  - 车机提取文件 `E03-APK-DevKit/extracted/`（38 文件约 74MB，含 `framework-jars.tar` 40MB、`logcat-full.txt` 24MB）与 `reference/`（349 文件约 13MB）此前已入库并推送；未复制的原始抓包大文件（约 1.5GB：`selected-system-apks.tar` 1.1GB、`autonavi-amap.tar` 217MB 等）仍留在原始目录，未入库
-  - GitHub 对 `jdk/lib/modules` 80.4MB 给出 >50MB 建议警告（未超 100MB 单文件上限）；首次全量 push 需 305MB 带宽
+  - 车机提取文件 `E03-APK-DevKit/extracted/`（38 文件约 74MB，含 `framework-jars.tar` 40MB、`logcat-full.txt` 24MB）与 `reference/`（349 文件约 13MB）此前已入库并推送
+  - 原始抓包目录（111 文件约 1.4GB）打包为 `e03-system-capture-20261229-170931.tar`（1,469,390,336 字节，SHA256 `83d48da2…a028`），以 Release 附件上传成功：tag `capture-20261229-170931`、asset id `975332628`、状态 `uploaded`；链接 `https://github.com/ldzero/e03-apk/releases/download/capture-20261229-170931/e03-system-capture-20261229-170931.tar`（未走 Git/LFS，避免超单文件 100MB 与 LFS 1GiB 配额）
+  - GitHub 对 `jdk/lib/modules` 80.4MB 给出 >50MB 建议警告（未超 100MB 单文件上限）；原始 tar 打包件保留本地 `dist/release/`（Git 忽略）
   - 文档：ADR-0006 标记被取代、ENV 第 2/4 节、ISSUES I-004 关闭、SDD 12.3、KNOWN-LIMITS、AGENTS 仓库布局同步
 - 证据归档：`docs/evidence/S0/`、`docs/evidence/S1/`、`docs/evidence/S2/TC-S2-01|02|03|04|05|10/`、`docs/evidence/S2/L2/20261230-1535/`、`docs/evidence/S2/L2/20261230-1550/`、`docs/evidence/S3/L2/20261230-1630/`
 
